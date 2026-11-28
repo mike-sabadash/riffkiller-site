@@ -44,7 +44,7 @@ Full spec: `docs/PRODUCT.md`. Priorities (spec §38): 1) accept a paid order, 2)
 
 ## In progress (claims — one line per agent; remove yours when you stop)
 
-- _nobody_
+- Codex — codex/riffcheck-full-bleed-hero — approved hero rollout — 2026-11-28
 
 ## Open tasks and next action
 
