@@ -475,7 +475,7 @@
     var height = window.innerHeight || document.documentElement.clientHeight;
     accents.forEach(function (el) {
       var rect = el.getBoundingClientRect();
-      var p = Math.max(0, Math.min(1, (height - rect.top) / (height * 0.50)));
+      var p = Math.max(0, Math.min(1, (height - rect.top) / (height * 0.67)));
       p = p * p * (3 - 2 * p);
       el.style.setProperty("--accent-progress", (p * 100).toFixed(2) + "%");
       el.classList.add("accent-reveal");
