@@ -32,7 +32,7 @@ $h = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES);
 ?><!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>Test checkout — Riff Check</title>
-<link rel="stylesheet" href="/css/rc.css?v=11">
+<link rel="stylesheet" href="/css/rc.css?v=12">
 </head><body class="rc-plain">
 <main class="checkout">
   <p class="checkout__mode">Test mode — no money is charged</p>

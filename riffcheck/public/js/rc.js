@@ -172,21 +172,6 @@
     });
     bands.addEventListener('scroll', updateArrows, { passive: true });
     new ResizeObserver(updateArrows).observe(bands);
-    var idle;
-    window.addEventListener('scroll', function () {
-      clearTimeout(idle);
-      var bounds = rail.parentElement.getBoundingClientRect();
-      var start = top.getBoundingClientRect().bottom;
-      var remaining = bounds.bottom - start - rail.offsetHeight;
-      var distance = start - bounds.top;
-      if (distance <= 1 || remaining <= 0 || getComputedStyle(rail).position !== 'sticky') {
-        rail.classList.remove('is-scrolling');
-        return;
-      }
-      rail.style.setProperty('--catalog-progress', (100 * distance / (distance + remaining)) + '%');
-      rail.classList.add('is-scrolling');
-      idle = setTimeout(function () { rail.classList.remove('is-scrolling'); }, 380);
-    }, { passive: true });
   }
   function showGroupOf(input) {
     var g = input.closest('.riff').dataset.group;
