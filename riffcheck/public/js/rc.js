@@ -84,7 +84,7 @@
     if (c.testMode) $('#testBanner').hidden = false;
     var slots = $('#slots');
     if (!c.accepting) slots.textContent = 'I\'m not taking new orders right now.';
-    else if (c.open) slots.innerHTML = '<b>' + esc(T(c.slotsLeft === 1 ? '{n} slot left' : '{n} slots left', { n: c.slotsLeft })) + '</b> ' + esc(T('this week — I take a few orders a week so each one gets proper attention.'));
+    else if (c.open) slots.innerHTML = '<b>' + esc(T(c.slotsLeft === 1 ? '{n} slot left' : '{n} slots left', { n: c.slotsLeft })) + '</b> ' + esc(T('this week'));
     else slots.textContent = T('This week\'s slots are taken. Next opening: {d}.', { d: new Date(c.nextOpen + 'T12:00:00Z').toLocaleDateString(LOC, { weekday: 'long', month: 'short', day: 'numeric' }) });
     renderRiffs(c.riffs);
     renderMethods(c.paymentMethods || []);
