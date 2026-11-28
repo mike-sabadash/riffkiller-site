@@ -2,6 +2,22 @@
 
 Newest on top. Every agent adds one entry per session (format in `context/README.md`). Never delete entries.
 
+## 2026-11-28 15:26 UTC — Codex — one-minute customer video limit
+- Did: set the customer upload limit to 60 seconds and exposed it to the browser via config. Updated EN/RU order and FAQ copy, legal terms, replacement messages and the product spec. The FAQ recommends 15–45 seconds and one or two takes of the riff. Existing uploads and the owner response limit were preserved.
+- Branch / commits: `codex/riffcheck-one-minute-video` at `ea68a29`, PR #110 merged and deployed at `c31dfa3` (run `46159721125`).
+- Verified: 94 PHP checks and lint, including 60 seconds accepted, 61 seconds rejected and a longer owner response accepted. Mobile browser rejected the 61-second fixture and completed a standard mock order with a shorter file. Live config reports 60 seconds, and checked EN/RU FAQ and customer upload hints.
+- Stopped at: live and verified.
+- Next: any agent starts task 6, then task 7.
+- Owner needs to: no action for this release.
+
+## 2026-11-28 15:26 UTC — Codex — deployed catalog scrolling and landing readability
+- Did: removed the horizontal scrollbar and added carousel arrows. The document now owns vertical scrolling, with band tabs pinned inside the catalog and sticky Continue. Kept the native page scrollbar and removed the separate catalog indicator after owner feedback. Removed decorative outlines and used typography and spacing to separate FAQ questions and answers, technique tags and scope notes. Updated the landing and legal support address to lostvoxmusic@gmail.com.
+- Branch / commits: `codex/riffcheck-landing-reading` at `7ec1f00`, PR #108 deployed at `9c37133` (run `46158993169`). Follow-up `codex/riffcheck-typography` at `4030cb7`, PR #109 deployed at `e897293` (run `46159369015`).
+- Verified: 92 PHP checks and lint. Mobile mock order and delivery passed; browser teardown used a timeout in the local runner. Inspected phone-size screenshots, and verified a touch gesture started outside the catalog on an emulated iPhone, desktop wheel scrolling, carousel, sticky release, native scrollbar, borderless FAQ and contact on the live site. Public config still shows $29 and 220 riffs.
+- Stopped at: live and verified.
+- Next: any agent starts task 6, then task 7.
+- Owner needs to: no action for this release.
+
 ## 2026-11-28 14:59 UTC — Codex — deployed riff levels and picker refinements
 - Did: rated the 220 catalog passages on three levels using recording tempo, rhythmic precision and technique. Seed v4 fills missing ratings for matching passages. Replaced the selection outline with a filled label, tinted both scrollbars, switched the callouts to plain display-font numerals and faded the waveform. Incorporated the latest main with the $5 checkout from PR #104 and resolved its asset-version conflict.
 - Branch / commits: `codex/riffcheck-picker-refinement` at `de26899`, PR #107 merged and deployed at `84e9dd5` (run `46157300030`).
