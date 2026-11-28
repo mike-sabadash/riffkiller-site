@@ -3,6 +3,19 @@
 (function () {
   'use strict';
   var RU = {
+    "Playing the right notes, but something still": "Ноты правильные, а звучит всё равно",
+    "sounds wrong?": "не так?",
+    "How it": "Как это",
+    "works": "работает",
+    "Not another": "Не очередной",
+    "generic guitar lesson.": "урок «для всех».",
+    "Who's checking": "Кто проверяет",
+    "your riff?": "ваш рифф?",
+    "One riff.": "Один рифф.",
+    "One focused improvement.": "Одно точное улучшение.",
+    "Get your": "Заказать",
+    "Riff Check": "Riff Check",
+
     // ---- landing --------------------------------------------------------
     'Riff Check — personal video feedback on your guitar riff': 'Riff Check — персональный видеоразбор вашего гитарного риффа',
     'Test mode: payments are simulated and no money is charged.': 'Тестовый режим: оплата имитируется, деньги не списываются.',

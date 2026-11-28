@@ -42,6 +42,10 @@ Full spec: `docs/PRODUCT.md`. Priorities (spec §38): 1) accept a paid order, 2)
 - Customer emails EN/RU, owner notifications (Telegram/email if configured, else admin → Messages), retention cleanup.
 - Tests: `php riffcheck/tests/run.php` (94 checks, also in CI), `riffcheck/tests/e2e.cjs` (iPhone flow, see README).
 
+## Latest landing update
+
+Five visual refinements are recorded in DEVLOG.md under 2026-11-28. The update is released through `codex/riffcheck-final-polish` → PR → main deployment.
+
 ## In progress (claims — one line per agent; remove yours when you stop)
 
 ## Open tasks and next action
