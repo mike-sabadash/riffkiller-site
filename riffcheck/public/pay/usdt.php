@@ -25,7 +25,7 @@ $h = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES);
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#000000">
 <title>Pay with USDT — Riff Check</title>
-<link rel="stylesheet" href="/css/rc.css?v=10">
+<link rel="stylesheet" href="/css/rc.css?v=11">
 </head><body class="rc-plain">
 <main class="checkout" data-token="<?= $h($o['access_token']) ?>" data-expires="<?= (int)$expires ?>">
   <a class="checkout__brand" translate="no" href="/">Riff Check</a>

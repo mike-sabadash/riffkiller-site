@@ -112,8 +112,8 @@
 
   // Riffs grouped by band, in the catalog's order; bands with fewer than 3 riffs go to "More classics".
   function renderRiffs(riffs) {
-    var list = $('#riffList'), bands = $('#bands');
-    if (!riffs.length) { list.insertAdjacentHTML('beforeend', '<p class="notice">The list is being updated. Send a custom request for now.</p>'); return; }
+    var list = $('#riffList'), bands = $('#bands'), rail = $('#catalogRail');
+    if (!riffs.length) { rail.hidden = true; list.insertAdjacentHTML('beforeend', '<p class="notice">The list is being updated. Send a custom request for now.</p>'); return; }
     var count = {}, order = [];
     riffs.forEach(function (r) { if (!count[r.artist]) { count[r.artist] = 0; order.push(r.artist); } count[r.artist]++; });
     var group = function (r) { return count[r.artist] >= 3 ? r.artist : 'More classics'; };
@@ -145,10 +145,48 @@
     });
     bands.addEventListener('click', function (e) {
       var b = e.target.closest('.band'); if (!b) return;
+      if (b.getAttribute('aria-pressed') === 'true') return;
+      var headerBottom = top.getBoundingClientRect().bottom;
+      var offset = $('#catalog').getBoundingClientRect().top - headerBottom;
+      if (getComputedStyle(rail).position === 'sticky' && offset < -1) {
+        window.scrollBy({ top: offset, behavior: 'instant' });
+      }
       $$('.band', bands).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
       $$('.riff', list).forEach(function (l) { l.hidden = l.dataset.group !== b.dataset.group; });
     });
     list.addEventListener('change', function () { clearErr('riffId'); track('riff_selected'); save(); });
+    initCatalogScroll(bands, rail);
+  }
+
+  function initCatalogScroll(bands, rail) {
+    var arrows = $$('.bands__arrow', rail);
+    function updateArrows() {
+      arrows[0].disabled = bands.scrollLeft <= 1;
+      arrows[1].disabled = bands.scrollLeft + bands.clientWidth >= bands.scrollWidth - 1;
+    }
+    arrows.forEach(function (button, i) {
+      button.addEventListener('click', function () {
+        var motion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        bands.scrollBy({ left: bands.clientWidth * (i === 0 ? -.85 : .85), behavior: motion ? 'instant' : 'smooth' });
+      });
+    });
+    bands.addEventListener('scroll', updateArrows, { passive: true });
+    new ResizeObserver(updateArrows).observe(bands);
+    var idle;
+    window.addEventListener('scroll', function () {
+      clearTimeout(idle);
+      var bounds = rail.parentElement.getBoundingClientRect();
+      var start = top.getBoundingClientRect().bottom;
+      var remaining = bounds.bottom - start - rail.offsetHeight;
+      var distance = start - bounds.top;
+      if (distance <= 1 || remaining <= 0 || getComputedStyle(rail).position !== 'sticky') {
+        rail.classList.remove('is-scrolling');
+        return;
+      }
+      rail.style.setProperty('--catalog-progress', (100 * distance / (distance + remaining)) + '%');
+      rail.classList.add('is-scrolling');
+      idle = setTimeout(function () { rail.classList.remove('is-scrolling'); }, 380);
+    }, { passive: true });
   }
   function showGroupOf(input) {
     var g = input.closest('.riff').dataset.group;
