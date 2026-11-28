@@ -10,20 +10,27 @@
 <meta property="og:description" content="Personal video feedback on your guitar riff from a real musician. $29 per riff.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%239355e5'/%3E%3Cpath d='M7 18h3l2-7 3 12 3-15 2 10h5' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preload" href="/fonts/unbounded-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/rc.css?v=3">
+<link rel="stylesheet" href="/css/rc.css?v=5">
 </head>
 <body>
 <div class="test-banner" id="testBanner" hidden>Test mode: payments are simulated and no money is charged.</div>
 <header class="top" id="top">
   <div class="wrap top__in">
-    <a class="mark" href="/" aria-label="Riff Check home">RIFF <span>CHECK</span></a>
+    <a class="mark" href="/" aria-label="Riff Check home">Riff <span>Check</span></a>
     <div class="top__right"><a class="top__lang" data-lang-switch href="?lang=ru" hreflang="ru">RU</a><a class="top__cta" href="#order" data-cta="header">Send your riff</a></div>
   </div>
 </header>
 
 <main>
   <section class="hero">
+    <picture class="hero__img">
+      <source media="(max-width: 700px)" srcset="/img/hero-m.webp" type="image/webp">
+      <source media="(max-width: 700px)" srcset="/img/hero-m.jpg">
+      <source srcset="/img/hero.webp" type="image/webp">
+      <img src="/img/hero.jpg" alt="" width="1703" height="924" fetchpriority="high" decoding="async">
+    </picture>
     <div class="wrap">
       <div class="hero__top">
       <h1 class="hero__title"><span>Play it.</span><span>Send it.</span><span>Improve it.</span></h1>
@@ -199,6 +206,12 @@
           <span class="take__pin" style="left:52%" aria-hidden="true"><b>2</b></span>
           <span class="take__pin" style="left:81%" aria-hidden="true"><b>3</b></span>
           <span class="play" aria-hidden="true"></span>
+          <div class="take__thumbs" aria-hidden="true">
+            <picture><source srcset="/img/take-1.webp" type="image/webp"><img src="/img/take-1.jpg" alt="" width="480" height="329" loading="lazy"></picture>
+            <picture><source srcset="/img/take-2.webp" type="image/webp"><img src="/img/take-2.jpg" alt="" width="480" height="341" loading="lazy"></picture>
+            <picture><source srcset="/img/take-3.webp" type="image/webp"><img src="/img/take-3.jpg" alt="" width="480" height="340" loading="lazy"></picture>
+            <picture><source srcset="/img/take-4.webp" type="image/webp"><img src="/img/take-4.jpg" alt="" width="480" height="329" loading="lazy"></picture>
+          </div>
         </div>
         <ol class="take__notes">
           <li><span>You rush the pickup into bar 2. Count it out loud once, then let the riff breathe.<em>Timing</em></span></li>
@@ -424,7 +437,7 @@
 
 <footer class="foot">
   <div class="wrap foot__in">
-    <div><a class="mark" href="/">RIFF <span>CHECK</span></a><p style="margin:10px 0 0">Questions: <a href="mailto:support@riffkiller.fun">support@riffkiller.fun</a></p></div>
+    <div><a class="mark" href="/">Riff <span>Check</span></a><p style="margin:10px 0 0">Questions: <a href="mailto:support@riffkiller.fun">support@riffkiller.fun</a></p></div>
     <nav aria-label="Legal and social">
       <a href="/legal/privacy.html">Privacy Policy</a>
       <a href="/legal/terms.html">Terms of Service</a>

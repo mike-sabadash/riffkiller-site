@@ -255,6 +255,50 @@ mock_event(rc_one('SELECT * FROM payments WHERE order_id = ?', [$ru['id']]), 'pa
 $m = rc_one("SELECT * FROM notifications WHERE dedupe_key = ?", ['mail:cust:confirmed:' . $ru['id']]);
 ok($m && $m['subject'] === 'Ваш Riff Check подтверждён', 'Russian order gets a Russian email');
 
+echo "lava.top (fake API on localhost)\n";
+$srv = $tmp . '/lava'; mkdir($srv);
+file_put_contents($srv . '/router.php', <<<'PHP'
+<?php
+$p = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH); $q = $_GET;
+header('Content-Type: application/json');
+if (($_SERVER['HTTP_X_API_KEY'] ?? '') !== 'k') { http_response_code(401); exit('{}'); }
+if ($p === '/api/v2/products') {
+  $items = [['type' => 'PRODUCT', 'data' => ['id' => 'visible-1', 'offers' => [['id' => 'offer-visible']]]]];
+  if (($q['feedVisibility'] ?? '') === 'ALL') $items[] = ['type' => 'PRODUCT', 'data' => ['id' => 'prod-hidden', 'type' => 'CONSULTATION', 'offers' => [['id' => 'offer-29']]]];
+  exit(json_encode(['items' => $items]));
+}
+if ($p === '/api/v3/invoice') {
+  $b = json_decode(file_get_contents('php://input'), true);
+  $amt = $b['offerId'] === 'offer-29' ? 29 : 19;
+  exit(json_encode(['id' => 'contract-' . substr(md5($b['email']), 0, 6), 'status' => 'in-progress', 'amountTotal' => ['amount' => $amt, 'currency' => 'USD'], 'paymentUrl' => 'https://pay.lava.example/x']));
+}
+if (preg_match('~^/api/v2/invoices/(.+)$~', $p, $m)) exit(json_encode(['id' => $m[1], 'status' => file_exists(__DIR__ . '/paid') ? 'COMPLETED' : 'IN_PROGRESS']));
+http_response_code(404); echo '{}';
+PHP);
+$port = 18000 + random_int(0, 999);
+$proc = proc_open(['php', '-S', "127.0.0.1:$port", $srv . '/router.php'], [1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes);
+usleep(400000);
+putenv("RC_LAVA_API_BASE=http://127.0.0.1:$port");
+putenv('RC_LAVA_API_KEY=k');
+putenv('RC_LAVA_PRODUCT_ID=prod-hidden');
+putenv('RC_PAYMENT_METHODS=lava,usdt_trc20');
+ok(RcLavaProvider::offerId() === 'offer-29', 'link-only (hidden) product found, offer id resolved');
+ok(rc_payment_methods()[0] === 'lava', 'card payment becomes available');
+$l = rc_create_order(form(['email' => 'lava@example.com']));
+upload($l, $good);
+$r = rc_submit_order(order_row($l['id']), 'lava');
+ok($r['url'] === 'https://pay.lava.example/x', 'customer is sent to the lava.top payment page');
+ok(RcLavaProvider::check((int)$l['id']) === 0 && order_row($l['id'])['commercial_status'] === 'AWAITING_PAYMENT', 'returning from lava.top before payment does not mark paid');
+touch($srv . '/paid');
+ok(RcLavaProvider::check((int)$l['id']) === 1 && order_row($l['id'])['commercial_status'] === 'PAID', 'COMPLETED invoice from lava.top marks the order paid');
+ok(RcLavaProvider::check() === 0, 'checking again changes nothing');
+rc_set_setting('lava_offer_for_prod-hidden', 'offer-19');
+$l2 = rc_create_order(form(['email' => 'lava2@example.com']));
+upload($l2, $good);
+throws(fn() => rc_submit_order(order_row($l2['id']), 'lava'), 'lava.top price different from ours → checkout refused', 'temporarily unavailable');
+proc_terminate($proc);
+putenv('RC_PAYMENT_METHODS=mock,usdt_trc20');
+
 echo "\n$pass passed, $fail failed\n";
 exec('rm -rf ' . escapeshellarg($tmp));
 exit($fail ? 1 : 0);

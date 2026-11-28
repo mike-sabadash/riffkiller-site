@@ -138,7 +138,7 @@ function admin_head(string $title): void
 function admin_nav(string $p): void
 {
     $items = ['orders' => 'Orders', 'catalog' => 'Riffs', 'settings' => 'Settings', 'waitlist' => 'Waitlist', 'outbox' => 'Messages', 'stats' => 'Numbers'];
-    echo '<header class="adm-top"><a class="mark" href="/admin/">RIFF <span>CHECK</span></a><nav>';
+    echo '<header class="adm-top"><a class="mark" href="/admin/">Riff <span>Check</span></a><nav>';
     foreach ($items as $k => $v) echo '<a href="/admin/?p=' . $k . '"' . ($p === $k || ($k === 'orders' && $p === 'order') ? ' aria-current="page"' : '') . '>' . $v . '</a>';
     echo '<a href="/admin/?p=logout">Log out</a></nav></header>';
 }
@@ -304,7 +304,10 @@ case 'settings':
         . '<label class="check"><input type="checkbox" name="accepting"' . (rc_setting('accepting_orders') === '1' ? ' checked' : '') . '> <span>Accepting orders (untick to pause — visitors can leave an email)</span></label><p></p>'
         . '<p class="fine">Card payments use the lava.top product price ($29). If you change the price here, change it in lava.top too — otherwise card checkout is refused to protect customers. USDT prices of 9, 20 and 90 are reserved by RiffKiller.</p>'
         . '<button class="btn btn--block">Save</button></form></section>';
+    $lavaDebug = json_decode(rc_setting('lava_offer_debug') ?: '{}', true) ?: [];
     echo '<section class="adm-card"><h2>Payments</h2><p>Enabled: <b>' . $h(implode(', ', array_column(rc_payment_method_labels(), 'label')) ?: 'none') . '</b></p>'
+        . '<p class="fine">Card (lava.top): key ' . (rc_env('RC_LAVA_API_KEY') ? 'set' : 'missing') . ', product ' . $h(rc_env('RC_LAVA_PRODUCT_ID', '—')) . ', offer ' . $h(RcLavaProvider::offerId() ?: 'not found')
+        . ($lavaDebug ? ' (last lookup ' . $h($lavaDebug['at'] ?? '') . ', HTTP ' . $h($lavaDebug['http'] ?? '') . ', items ' . $h($lavaDebug['items'] ?? '—') . ')' : '') . '</p>'
         . '<h2>Change password</h2>' . form_open('password', 0, '/admin/?p=settings') . '<div class="field"><label>Current password</label><input type="password" name="current" autocomplete="current-password" required></div><div class="field"><label>New password (10+ characters)</label><input type="password" name="new" autocomplete="new-password" minlength="10" required></div><button class="btn btn--ghost btn--block">Change password</button></form></section></div>';
     break;
 
