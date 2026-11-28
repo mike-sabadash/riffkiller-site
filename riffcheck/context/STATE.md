@@ -14,7 +14,7 @@ Full spec: `docs/PRODUCT.md`. Priorities (spec §38): 1) accept a paid order, 2)
 ## Live
 
 - Site: https://riffcheck.riffkiller.fun (RU: `?lang=ru`), admin: https://riffcheck.riffkiller.fun/admin/ (owner's password).
-- Live commit: `c31dfa3` (main) — deployed 2026-11-28 by "Deploy RiffKiller". Verified the 60-second customer video limit and FAQ copy on the live site.
+- Live commit: `da415e1` (main) — deployed 2026-11-28 by "Deploy RiffKiller". Verified carousel and custom riff form alignment on the live site.
 - Server: code `/var/www/riffcheck-app` (folder swap on deploy), data `/var/lib/riffcheck` (SQLite `riffcheck.sqlite`,
   `media/`, `.env`, `logs/`, `outbox/`), cron `/etc/cron.d/riffcheck` (payments-check every minute, cleanup daily).
 - Payments are **real**: card via lava.top (one-time product $29, link-only, product `e23c51de-13aa-4eb8-8215-f0a114b155a7`,
@@ -43,7 +43,7 @@ Full spec: `docs/PRODUCT.md`. Priorities (spec §38): 1) accept a paid order, 2)
 
 ## In progress (claims — one line per agent; remove yours when you stop)
 
-- Codex — codex/riffcheck-control-alignment — carousel and field alignment — 2026-11-28
+- _nobody_
 
 ## Open tasks and next action
 

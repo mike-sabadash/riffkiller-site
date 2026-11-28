@@ -2,6 +2,14 @@
 
 Newest on top. Every agent adds one entry per session (format in `context/README.md`). Never delete entries.
 
+## 2026-11-28 15:45 UTC — Codex — refined carousel and custom form alignment
+- Did: centered matching carousel arrows, aligned custom riff inputs, softened the selected card fill and dimmed other covers.
+- Branch / commits: `codex/riffcheck-control-alignment` at `f7dd57e`, PR #111 merged and deployed at `da415e1`.
+- Verified: 94 PHP checks, PHP lint, mobile order through mock payment and delivery, mobile and desktop screenshots and live browser alignment.
+- Stopped at: live and verified.
+- Next: any agent starts task 6, then task 7.
+- Owner needs to: no action for this release.
+
 ## 2026-11-28 15:26 UTC — Codex — one-minute customer video limit
 - Did: set the customer upload limit to 60 seconds and exposed it to the browser via config. Updated EN/RU order and FAQ copy, legal terms, replacement messages and the product spec. The FAQ recommends 15–45 seconds and one or two takes of the riff. Existing uploads and the owner response limit were preserved.
 - Branch / commits: `codex/riffcheck-one-minute-video` at `ea68a29`, PR #110 merged and deployed at `c31dfa3` (run `46159721125`).
