@@ -14,7 +14,7 @@ Full spec: `docs/PRODUCT.md`. Priorities (spec §38): 1) accept a paid order, 2)
 ## Live
 
 - Site: https://riffcheck.riffkiller.fun (RU: `?lang=ru`), admin: https://riffcheck.riffkiller.fun/admin/ (owner's password).
-- Live commit: `24ef749` (main) — deployed 2026-11-28 by "Deploy RiffKiller". Verified the EN/RU first screen and responsive promo slot on the live site.
+- Live commit: `1124ee6` (main) — deployed 2026-11-28 by "Deploy RiffKiller". The compact AC/DC promo uses single-line feature items, a dedicated offer panel and one link to Riff Killer pricing.
 - Server: code `/var/www/riffcheck-app` (folder swap on deploy), data `/var/lib/riffcheck` (SQLite `riffcheck.sqlite`,
   `media/`, `.env`, `logs/`, `outbox/`), cron `/etc/cron.d/riffcheck` (payments-check every minute, cleanup daily).
 - Payments are **real**: card via lava.top (one-time product $29, link-only, product `e23c51de-13aa-4eb8-8215-f0a114b155a7`,
@@ -43,8 +43,6 @@ Full spec: `docs/PRODUCT.md`. Priorities (spec §38): 1) accept a paid order, 2)
 - Tests: `php riffcheck/tests/run.php` (94 checks, also in CI), `riffcheck/tests/e2e.cjs` (iPhone flow, see README).
 
 ## In progress (claims — one line per agent; remove yours when you stop)
-
-- Codex — codex/riffcheck-short-promo — shorter AC/DC promo — 2026-11-28
 
 ## Open tasks and next action
 

@@ -2,6 +2,14 @@
 
 Newest on top. Every agent adds one entry per session (format in `context/README.md`). Never delete entries.
 
+## 2026-11-28 19:03 UTC — Codex — compact AC/DC promo
+- Did: followed the shorter Figma banner, kept each feature on one line and separated the offer copy from the photo. The entire banner links to the pricing page. Updated the reusable banner dimensions and breakpoints.
+- Branch / commits: `codex/riffcheck-short-promo` at `6555d41`, PR #119 merged at `1124ee6`, deploy run `46179049878`.
+- Verified: 94 PHP checks, lint of changed PHP, phone-size order and delivery E2E, and responsive EN/RU banner checks.
+- Stopped at: live and verified.
+- Next: any agent starts task 6, then task 7.
+- Owner needs to: no action for this release.
+
 ## 2026-11-28 18:18 UTC — Codex — deployed the approved full-bleed hero
 - Did: brought the approved prototype into Riff Check. Kept the entire guitar image, moved it right and blended its edges. Grouped the headline, byline, instructions, CTA and live offer details at left. Used a single yellow-lime accent on the review wording and localized the revised copy.
 - Branch / commits: `codex/riffcheck-full-bleed-hero` at `208a62d`, PR #118 merged and deployed at `24ef749` (run `46174891262`).
