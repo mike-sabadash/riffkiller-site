@@ -8,6 +8,12 @@
   var LOC = window.RC_LANG === 'ru' ? 'ru-RU' : 'en-US';
   var state = { type: 'catalog', step: 1, token: null, number: null, asset: null, uploaded: false, config: null, method: null, file: null };
 
+  var promo = $('[data-promo-start][data-promo-end]');
+  if (promo) {
+    var now = Date.now();
+    promo.hidden = !(now >= Date.parse(promo.dataset.promoStart) && now < Date.parse(promo.dataset.promoEnd));
+  }
+
   // ---- small helpers ------------------------------------------------------
   function api(url, body, method) {
     return fetch(url, {
