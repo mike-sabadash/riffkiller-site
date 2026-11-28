@@ -3,7 +3,7 @@
 Source: `PRODUCT.md` (the owner's spec, 26.11.2026). Where the code decides something, the file is named.
 
 ## Offer
-- One product: one riff, one customer video ≤ 2 min, one personal video response. Price **$29** (setting `price_cents`).
+- One product: one riff, one customer video ≤ 1 min, one personal video response. Price **$29** (setting `price_cents`).
 - Delivery: within **3 business days** after payment is confirmed and a reviewable video exists (`turnaround_business_days`).
   Due date = paid_at + 3 business days (Mon–Fri), `rc_add_business_days()`.
 - Not included: whole songs, tabs/transcriptions, calls, open chat, follow-up reviews. Shown on the landing and in Terms.
@@ -26,7 +26,7 @@ Source: `PRODUCT.md` (the owner's spec, 26.11.2026). Where the code decides some
 - Consent before upload: own video / understands the format / Terms + Privacy. Publishing permission is separate and optional (default private).
 
 ## Video (`rc_probe_video()`)
-- MP4, MOV, WebM; ≤ 200 MB; ≤ 2:00 (+5 s tolerance); must have a video track and sound; decodable at start, middle and end.
+- MP4, MOV, WebM; ≤ 200 MB; ≤ 1:00; must have a video track and sound; decodable at start, middle and end.
 - Checked on the server by content (ffprobe/ffmpeg), not by name or browser type. Chunked, resumable upload.
 - Before payment the customer may replace the video; after payment only when the owner asks (NEEDS_CLARIFICATION).
 

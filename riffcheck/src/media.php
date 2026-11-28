@@ -3,7 +3,8 @@ declare(strict_types=1);
 
 const RC_MAX_UPLOAD_BYTES = 200 * 1024 * 1024;        // customer video
 const RC_MAX_RESPONSE_BYTES = 2048 * 1024 * 1024;     // owner's response video
-const RC_MAX_DURATION = 125.0;                        // 2 minutes + a little slack for phone recordings
+const RC_MAX_DURATION = 60.0;                         // customer video
+const RC_MAX_RESPONSE_DURATION = 900.0;               // owner response
 const RC_CHUNK_MAX = 8 * 1024 * 1024;
 
 function rc_current_asset(int $orderId, string $type): ?array
@@ -79,7 +80,7 @@ function rc_upload_finish(array $asset): array
         rc_transition($orderId, 'upload_status', 'UPLOADED');
         rc_transition($orderId, 'upload_status', 'VALIDATING');
     }
-    $probe = rc_probe_video($part, $isCustomer ? RC_MAX_DURATION : 900.0);
+    $probe = rc_probe_video($part, $isCustomer ? RC_MAX_DURATION : RC_MAX_RESPONSE_DURATION);
     $final = rc_media_path($asset['storage_key']) . '.' . $probe['ext'];
     if ($probe['ok']) {
         rename($part, $final);
@@ -144,7 +145,10 @@ function rc_probe_video(string $file, float $maxDuration): array
     $r['height'] = (int)($video['height'] ?? 0);
     if ($duration <= 0.5) return ['code' => 'too_short', 'error' => 'The video is too short to review.'] + $r;
     if ($duration > $maxDuration) {
-        return ['code' => 'too_long', 'error' => 'Your video is ' . rc_fmt_duration($duration) . ' long. Please keep it to 2 minutes or less — just the riff.'] + $r;
+        $error = $maxDuration === RC_MAX_DURATION
+            ? 'Please keep your video to 1 minute or less — just the riff.'
+            : 'Please keep the response video to 15 minutes or less.';
+        return ['code' => 'too_long', 'error' => $error] + $r;
     }
     if (!$hasAudio) return ['code' => 'no_audio', 'error' => "This video has no sound. I need to hear the riff — please record with your phone's microphone on."] + $r;
     // Decode two seconds at the start, the middle and the end, stopping on any error (-xerror):
