@@ -141,7 +141,7 @@
         '<label class="riff" data-group="' + esc(group(r)) + '"' + (group(r) === groups[0] ? '' : ' hidden') + '><input type="radio" name="riffId" value="' + r.id + '">'
         + '<span class="riff__title">' + esc(other ? r.artist + ' — ' + r.title : r.title) + '</span>'
         + '<span class="riff__meta">' + esc(other ? T(r.section || 'Main riff') : r.artist + ' · ' + T(r.section || 'Main riff')) + '</span>'
-        + (r.difficulty ? '<span class="riff__lvl">' + esc(r.difficulty) + '</span>' : '') + '</label>');
+        + (r.difficulty ? '<span class="riff__lvl">' + esc(T(r.difficulty)) + '</span>' : '') + '</label>');
     });
     bands.addEventListener('click', function (e) {
       var b = e.target.closest('.band'); if (!b) return;
