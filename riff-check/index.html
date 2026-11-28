@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Riff Check — Personal guitar feedback from Mike Sabadash</title>
+<meta name="description" content="Send one guitar riff and get practical, personal video feedback from Mike Sabadash.">
+<style>
+:root{color-scheme:dark;--ink:#151410;--paper:#f4f1e6;--acid:#e8fc53;--muted:#b9b5a8;--line:#424035;--error:#ffad98}*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--paper);font:16px/1.55 system-ui,sans-serif}a{color:inherit}button,input,textarea{font:inherit}a,button,input,textarea{touch-action:manipulation}:focus-visible{outline:3px solid #8cbcff;outline-offset:4px}[hidden]{display:none!important}.wrap{width:min(1170px,100% - 64px);margin:auto}.mono,.mark,dt{font:700 .76rem/1.45 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}.mast{display:flex;justify-content:space-between;align-items:center;min-height:74px;border-bottom:1px solid var(--line);gap:18px}.mark{text-decoration:none;font-size:1rem}.mark span{color:var(--acid)}nav{display:flex;gap:24px}.mast nav a{text-decoration:none;color:var(--muted);padding-block:12px}.mast nav a:hover{text-decoration:underline}.hero{display:grid;grid-template-columns:1.16fr .84fr;gap:7%;padding-block:clamp(52px,9vw,120px) 72px;align-items:center}.accent{color:var(--acid)}h1,h2,h3,p{margin:0}h1,h2{letter-spacing:-.075em;line-height:.93}h1{font-size:clamp(3.6rem,8.2vw,8rem);font-weight:900;margin:16px 0 25px}h2{font-size:clamp(2.6rem,5vw,4.6rem);font-weight:860}h3{font-size:1.17rem;line-height:1.3}.lead{color:var(--muted);font-size:1.15rem;max-width:37ch}.action{border:0;background:var(--acid);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;min-height:49px;padding:12px 19px;text-decoration:none;font-weight:800;cursor:pointer}.action:hover{background:#f5ffa7}.hero .action{margin-top:26px}.caption{margin-top:12px;font-size:.89rem;color:var(--muted)}figure{margin:0;min-width:0}.review{background:#242218;border:1px solid #514b35;padding:24px;box-shadow:10px 10px 0 #0d0c09}.review-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;border-bottom:1px solid #59543c;padding-bottom:16px}.review-head span:last-child{color:var(--muted)}.notation{display:grid;gap:7px;margin-block:25px;background:repeating-linear-gradient(to bottom,transparent 0 16px,#57553d 16px 17px,transparent 17px 32px);padding:0 0 2px}.notation div{display:flex;justify-content:space-around;align-items:center;height:25px;font:700 1rem ui-monospace,monospace}.notation b{background:#242218;padding:2px 5px}.notation .hit{background:var(--acid);color:var(--ink)}.annotation{border-left:3px solid var(--acid);padding:0 0 0 14px}.annotation p{margin-top:7px;color:#d6d2bf;font-size:.93rem}figcaption{margin:15px 0 0;color:var(--muted);font-size:.8rem}.light{background:var(--paper);color:var(--ink);color-scheme:light;padding-block:60px}.walk{display:grid;grid-template-columns:.85fr 1.15fr;gap:45px}.walk ol{list-style:none;margin:0;padding:0;counter-reset:steps}.walk li{counter-increment:steps;display:grid;grid-template-columns:40px 1fr;gap:13px;padding:14px 0;border-top:1px solid #bdb8a8}.walk li:before{content:"0" counter(steps);font:700 1rem ui-monospace,monospace;padding-top:5px}.walk li p{margin-top:4px;color:#514e41}.order{padding-block:74px;display:grid;grid-template-columns:.83fr 1.17fr;gap:8%}.order-intro h2{margin:12px 0 17px}.order-intro p,.hint{color:var(--muted)}details{border-top:1px solid var(--line);padding:12px 0}details:first-of-type{margin-top:27px}summary{cursor:pointer;padding-block:7px;font-weight:700}details p{margin:7px 0 4px}.panel{border:1px solid var(--line);padding:clamp(20px,4vw,36px);background:#1d1b15;min-width:0}.panel h3{font-size:1.6rem;margin:9px 0 12px}.hint,.error{font-size:.88rem}.field{margin-top:17px}label,legend{font-weight:700}label{display:block}input:not([type=radio]),textarea{width:100%;min-width:0;border:1px solid #777160;background:#13120f;color:var(--paper);padding:10px 12px;margin-top:6px;min-height:46px;border-radius:0}textarea{min-height:88px;resize:vertical}input::file-selector-button{font:inherit;margin-right:10px;color:var(--ink);background:var(--paper);border:0;padding:5px 9px;cursor:pointer}fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}.choice{display:flex;align-items:flex-start;gap:10px;padding:9px;border:1px solid var(--line);margin-top:7px;font-weight:500;cursor:pointer}.choice:has(input:checked){border-color:var(--acid)}input[type=radio]{accent-color:var(--acid);margin-top:6px}.buttons{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:23px}.quiet{min-height:44px;background:transparent;border:0;color:var(--paper);text-decoration:underline;cursor:pointer;padding:8px}.error{color:var(--error);margin-top:4px}[aria-invalid=true]{outline:1px solid var(--error)}dl{margin:15px 0}dl div{padding-block:9px;border-bottom:1px solid var(--line)}dt{color:var(--muted)}dd{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}footer{border-top:1px solid var(--line);padding:22px 0 35px;color:var(--muted)}footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.skip{position:absolute;top:-100px;background:var(--paper);color:var(--ink);padding:10px}.skip:focus{top:8px;left:8px;z-index:2}
+@media(max-width:780px){.wrap{width:calc(100% - 40px)}.hero,.walk,.order{grid-template-columns:1fr;gap:32px}.hero{padding-bottom:50px}.order,.light{padding-block:48px}figure{max-width:480px}nav{gap:14px}}
+@media(max-width:360px){.mast nav a:first-child{display:none}.wrap{width:calc(100% - 32px)}h1{font-size:3.2rem}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap mast"><a class="mark" href="#">RIFF<span>/</span>CHECK</a><nav aria-label="Main"><a href="#how">How it works</a><a href="#order">Start a check</a></nav></header>
+<main id="main">
+<section class="wrap hero" aria-labelledby="title">
+<div><p class="mono accent">Personal guitar feedback by Mike Sabadash</p><h1 id="title">Get that riff <span class="accent">right.</span></h1><p class="lead">Send me a clip of your playing. I’ll show you where the riff slips, demonstrate the fix and give you something specific to practice.</p><a class="action" href="#order">Start a Riff Check · $29</a><p class="caption">One riff · 2–3 minute video reply · 3 business days</p></div>
+<figure>
+<div class="review"><div class="review-head"><span class="mono accent">Example feedback</span><span class="mono">Palm muting</span></div>
+<div class="notation" aria-hidden="true"><div><b>A</b><b>—</b><b>—</b><b>2</b><b>—</b><b>—</b></div><div><b>E</b><b>0</b><b>0</b><b class="hit">0</b><b>0</b><b>0</b></div></div>
+<div class="annotation"><h3>Keep the low E short.</h3><p>On the third note, your palm lifts a little early. Loop those three notes slowly and keep your palm touching the string until the next attack.</p></div></div>
+<figcaption>Illustration of what a timing or technique correction can look like.</figcaption>
+</figure>
+</section>
+<section class="light" id="how"><div class="wrap walk"><h2>How it works</h2><ol>
+<li><div><h3>Pick one short passage</h3><p>Choose a riff from my videos or ask me to review another classic rock, blues or blues-rock riff.</p></div></li>
+<li><div><h3>Show me where you get stuck</h3><p>Record up to two minutes. Let me know what feels off, whether it’s timing, picking, muting or something else.</p></div></li>
+<li><div><h3>Get a correction you can practice</h3><p>I’ll send a personal video within three business days of payment and receipt of your clip.</p></div></li>
+</ol></div></section>
+<section class="wrap order" id="order" aria-labelledby="order-title">
+<div class="order-intro"><p class="mono accent">Riff Check</p><h2 id="order-title">Send your riff.</h2><p>One passage from a song. A personal response from Mike.</p>
+<details><summary>Can I request a riff from another song?</summary><p>Yes. Choose “Another riff” and I’ll confirm whether I can help before you pay.</p></details>
+<details><summary>Are tabs included?</summary><p>The session covers one short passage. Full-song lessons, complete tabs and follow-up reviews are outside this pilot.</p></details>
+<details><summary>Who can see my clip?</summary><p>This demo keeps your clip in the browser. For the planned service, the clip is private by default.</p></details></div>
+<div class="panel">
+<form id="request" novalidate>
+<div id="edit">
+<p class="mono accent">Step 1 of 2</p><h3 id="edit-title" tabindex="-1">Your request</h3><p class="hint">Demo form. No files are uploaded or payments collected.</p>
+<fieldset><legend>Which riff?</legend>
+<label class="choice"><input type="radio" name="route" value="catalog" checked> <span>From Mike’s videos · $29</span></label>
+<label class="choice"><input type="radio" name="route" value="custom"> <span>Another riff · approval before payment</span></label></fieldset>
+<div class="field"><label for="song">Artist and song</label><input id="song" required maxlength="120" placeholder="AC/DC — Back in Black" aria-describedby="song-error"><p id="song-error" class="error" hidden></p></div>
+<div class="field"><label for="problem">What would you like help with?</label><textarea id="problem" required maxlength="1000" aria-describedby="problem-error" placeholder="My palm muting loosens when I speed up."></textarea><p id="problem-error" class="error" hidden></p></div>
+<div class="field"><label for="clip">Your guitar clip</label><p class="hint" id="clip-hint">Up to 2 minutes and 100 MB. MP4, MOV or WebM.</p><input id="clip" type="file" accept=".mp4,.mov,.webm,video/mp4,video/quicktime,video/webm" required aria-describedby="clip-hint clip-error"><p id="clip-error" class="error" hidden></p></div>
+<div class="field"><label for="email">Email for your reply</label><input id="email" type="email" autocomplete="email" required aria-describedby="email-error"><p id="email-error" class="error" hidden></p></div>
+<div class="buttons"><button class="action" id="review-button">Review request</button></div>
+</div>
+<div id="confirm" hidden><p class="mono accent">Step 2 of 2</p><h3 id="review-title" tabindex="-1">Review your request</h3><dl id="answers"></dl><p class="hint" id="review-note"></p><div class="buttons"><button type="button" class="action" id="finish">Finish demo</button><button type="button" class="quiet" id="back">Edit request</button></div></div>
+</form>
+<div id="done" hidden><h3 id="done-title" tabindex="-1">You’ve finished the demo.</h3><p class="hint">Your clip stayed in this browser. No request was sent and no payment was taken.</p><div class="buttons"><button class="quiet" id="reset" type="button">Start another check</button></div></div>
+</div></section>
+</main>
+<footer><div class="wrap"><span>Mike Sabadash · Riff DNA</span><span>Riff Check prototype</span></div></footer>
+<script>
+const byId = id => document.getElementById(id);
+const form = byId('request');
+const edit = byId('edit');
+const confirm = byId('confirm');
+const done = byId('done');
+const clip = byId('clip');
+let clipStatus = '';
+let pendingClip = Promise.resolve();
+let reviewing = false;
+
+function showError(field, message) {
+  const error = byId(field.id + '-error');
+  error.textContent = message;
+  error.hidden = !message;
+  if (message) field.setAttribute('aria-invalid', 'true');
+  else field.removeAttribute('aria-invalid');
+}
+
+function checkClip(file) {
+  if (!file) return Promise.resolve('Choose your guitar clip.');
+  if (!/\.(mp4|mov|webm)$/i.test(file.name)) return Promise.resolve('Choose an MP4, MOV or WebM file.');
+  if (file.size > 100 * 1024 * 1024) return Promise.resolve('Choose a clip of 100 MB or less.');
+  return new Promise(resolve => {
+    const video = document.createElement('video');
+    const url = URL.createObjectURL(file);
+    const finish = message => {
+      clearTimeout(timer);
+      video.onloadedmetadata = video.onerror = null;
+      video.removeAttribute('src');
+      URL.revokeObjectURL(url);
+      resolve(message);
+    };
+    const unavailable = 'This browser could not read the clip. Try exporting it as MP4 or WebM.';
+    const timer = setTimeout(() => finish(unavailable), 5000);
+    video.preload = 'metadata';
+    video.onloadedmetadata = () => finish(!Number.isFinite(video.duration) ? unavailable :
+      video.duration > 120 ? 'Choose a clip of two minutes or less.' : '');
+    video.onerror = () => finish(unavailable);
+    video.src = url;
+  });
+}
+
+clip.addEventListener('change', () => {
+  const file = clip.files[0];
+  pendingClip = checkClip(file).then(message => {
+    if (clip.files[0] !== file) return;
+    clipStatus = message;
+    showError(clip, message);
+  });
+});
+for (const id of ['song', 'problem', 'email']) {
+  byId(id).addEventListener('input', () => showError(byId(id), ''));
+}
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (reviewing || edit.hidden) return;
+  reviewing = true;
+  let validation;
+  do {
+    validation = pendingClip;
+    await validation;
+  } while (validation !== pendingClip);
+  reviewing = false;
+
+  const song = byId('song');
+  const problem = byId('problem');
+  const email = byId('email');
+  const errors = [
+    [song, song.value.trim() ? '' : 'Enter the artist and song.'],
+    [problem, problem.value.trim() ? '' : 'Describe what you’d like help with.'],
+    [clip, clip.files.length ? clipStatus : 'Choose your guitar clip.'],
+    [email, email.validity.valid ? '' : 'Enter a valid email address.']
+  ];
+  for (const [field, message] of errors) showError(field, message);
+  const firstError = errors.find(([, message]) => message);
+  if (firstError) {
+    firstError[0].focus();
+    return;
+  }
+
+  const custom = form.elements.route.value === 'custom';
+  const answers = byId('answers');
+  answers.replaceChildren();
+  for (const [label, value] of [
+    ['Request', custom ? 'Approval before payment' : 'Riff from Mike’s videos · $29'],
+    ['Artist and song', song.value.trim()],
+    ['Feedback requested', problem.value.trim()],
+    ['Clip', clip.files[0].name],
+    ['Email', email.value]
+  ]) {
+    const row = document.createElement('div');
+    const term = document.createElement('dt');
+    const description = document.createElement('dd');
+    term.textContent = label;
+    description.textContent = value;
+    row.append(term, description);
+    answers.append(row);
+  }
+  byId('review-note').textContent = custom ?
+    'In the live service, Mike would confirm whether he can cover the riff before asking you to pay.' :
+    'In the live service, you would continue to checkout. The demo collects no payment.';
+  edit.hidden = true;
+  confirm.hidden = false;
+  byId('review-title').focus();
+});
+byId('back').addEventListener('click', () => {
+  confirm.hidden = true;
+  edit.hidden = false;
+  byId('edit-title').focus();
+});
+byId('finish').addEventListener('click', () => {
+  form.hidden = true;
+  done.hidden = false;
+  byId('done-title').focus();
+});
+byId('reset').addEventListener('click', () => {
+  form.reset();
+  clipStatus = '';
+  byId('answers').replaceChildren();
+  confirm.hidden = done.hidden = true;
+  edit.hidden = form.hidden = false;
+  byId('edit-title').focus();
+});
+</script>
+</body>
+</html>
