@@ -1,6 +1,10 @@
 # Riff Check — rules for agents (Codex, Claude Code)
 
-Read `README.md`, then `docs/BUSINESS_RULES.md` and `docs/ORDER_LIFECYCLE.md` before changing behaviour.
+**Start and finish every session with `context/README.md`** (handoff protocol): read `context/STATE.md` and the latest
+`context/DEVLOG.md` entries first; at the end update `STATE.md`, add a DEVLOG entry and push both to `main`.
+Several agents (Claude, Codex) take turns on this project; the next one must be able to continue exactly where you stopped.
+
+Then read `README.md`, `docs/BUSINESS_RULES.md` and `docs/ORDER_LIFECYCLE.md` before changing behaviour.
 `CLAUDE.md` is the same file for Claude Code.
 
 - Separate product. Never import code from RiffKiller (`../api`, `../config`, `../js`). Shared server keys are copied
