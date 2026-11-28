@@ -16,9 +16,23 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      # The runner image has PHP; ffmpeg comes as a static build from GitHub, not from apt, whose mirror and
-      # dpkg lock have hung or failed several runs.
-      - uses: FedericoCarboni/setup-ffmpeg@v3
+      - name: Install pinned FFmpeg and ffprobe
+        env:
+          FFMPEG_RELEASE: https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1
+        run: |
+          bin="$RUNNER_TEMP/riffkiller-ffmpeg"
+          mkdir -p "$bin"
+          curl --fail --silent --show-error --location --retry 3 --max-time 90 "$FFMPEG_RELEASE/ffmpeg-linux-x64" -o "$bin/ffmpeg"
+          curl --fail --silent --show-error --location --retry 3 --max-time 90 "$FFMPEG_RELEASE/ffprobe-linux-x64" -o "$bin/ffprobe"
+          (
+            cd "$bin"
+            sha256sum --check <<'SHA256'
+          e7e7fb30477f717e6f55f9180a70386c62677ef8a4d4d1a5d948f4098aa3eb99  ffmpeg
+          4f231a1960d83e403d08f7971e271707bec278a9ae18e21b8b5b03186668450d  ffprobe
+          SHA256
+          )
+          chmod +x "$bin/ffmpeg" "$bin/ffprobe"
+          echo "$bin" >> "$GITHUB_PATH"
       - name: PHP and ffmpeg
         run: php -v | head -1 && ffmpeg -version | head -1
       - run: npm test
