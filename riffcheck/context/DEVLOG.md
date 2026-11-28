@@ -2,6 +2,14 @@
 
 Newest on top. Every agent adds one entry per session (format in `context/README.md`). Never delete entries.
 
+## 2026-11-28 17:55 UTC — Codex — reviewed the hero and drew a concept
+- Did: reviewed the live headline's visual weight and the split between its headline and ordering information. Built a standalone English prototype with a benefit-first headline, Mike’s byline and a single reading column. Moved the image behind the primary action on mobile.
+- Branch / commits: no production code for this review. The preview is in the owner's workspace under `hero-review/`.
+- Verified: inspected 1440 × 900 and 390 × 844 renders. Local browser reported no failed assets, overflow or console errors.
+- Stopped at: design concept ready for review.
+- Next: apply the concept to the live hero if selected.
+- Owner needs to: no action unless ready to use the concept.
+
 ## 2026-11-28 17:55 UTC — Codex — compact promotion and independent artwork corners
 - Did: reduced banner dimensions for desktop, tablet and mobile. Reframed mobile artwork according to the owner's crop, preserved the feature list and offer details, rounded all four corners of the artwork separately, and made the mobile yellow badge text smaller, less bold and optically centered, then lowered the whole badge 2 px against the mobile brand label. Added base breakpoints and sizing rules in `docs/BANNERS.md`.
 - Branch / commits: PR #115 (`10a73d5`) deployed at `b191573`; PR #116 (`cc67551`) deployed at `e57cd5b`; PR #117 (`bcdca39`) deployed at `547553a` (run `46172806911`).
