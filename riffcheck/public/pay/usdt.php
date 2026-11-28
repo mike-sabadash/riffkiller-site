@@ -25,10 +25,10 @@ $h = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES);
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#000000">
 <title>Pay with USDT — Riff Check</title>
-<link rel="stylesheet" href="/css/rc.css?v=5">
+<link rel="stylesheet" href="/css/rc.css?v=6">
 </head><body class="rc-plain">
 <main class="checkout" data-token="<?= $h($o['access_token']) ?>" data-expires="<?= (int)$expires ?>">
-  <a class="checkout__brand" href="/">Riff Check</a>
+  <a class="checkout__brand" translate="no" href="/">Riff Check</a>
   <h1 class="checkout__title">Pay with USDT</h1>
   <p class="checkout__lead">Order <?= $h($o['public_number']) ?> — <?= $h(rc_riff_label($o)) ?></p>
 

@@ -1,9 +1,67 @@
 [
-  { "slug": "black-dog", "artist": "Led Zeppelin", "title": "Black Dog", "section": "Main riff", "difficulty": "Intermediate", "is_available": 1 },
-  { "slug": "paranoid", "artist": "Black Sabbath", "title": "Paranoid", "section": "Main riff", "difficulty": "Beginner", "is_available": 1 },
-  { "slug": "iron-man", "artist": "Black Sabbath", "title": "Iron Man", "section": "Main riff", "difficulty": "Intermediate", "is_available": 1 },
-  { "slug": "whole-lotta-love", "artist": "Led Zeppelin", "title": "Whole Lotta Love", "section": "Main riff", "difficulty": "Beginner", "is_available": 1 },
-  { "slug": "hells-bells", "artist": "AC/DC", "title": "Hells Bells", "section": "Intro riff", "difficulty": "Intermediate", "is_available": 1 },
-  { "slug": "highway-to-hell", "artist": "AC/DC", "title": "Highway to Hell", "section": "Main riff", "difficulty": "Beginner", "is_available": 1 },
-  { "slug": "satisfaction", "artist": "The Rolling Stones", "title": "(I Can't Get No) Satisfaction", "section": "Main riff", "difficulty": "Beginner", "is_available": 1 }
+  { "slug": "whole-lotta-love", "artist": "Led Zeppelin", "title": "Whole Lotta Love", "section": "Main riff" },
+  { "slug": "black-dog", "artist": "Led Zeppelin", "title": "Black Dog", "section": "Main riff" },
+  { "slug": "immigrant-song", "artist": "Led Zeppelin", "title": "Immigrant Song", "section": "Main riff" },
+  { "slug": "heartbreaker", "artist": "Led Zeppelin", "title": "Heartbreaker", "section": "Main riff" },
+  { "slug": "communication-breakdown", "artist": "Led Zeppelin", "title": "Communication Breakdown", "section": "Main riff" },
+  { "slug": "rock-and-roll", "artist": "Led Zeppelin", "title": "Rock and Roll", "section": "Intro riff" },
+  { "slug": "kashmir", "artist": "Led Zeppelin", "title": "Kashmir", "section": "Main riff" },
+  { "slug": "good-times-bad-times", "artist": "Led Zeppelin", "title": "Good Times Bad Times", "section": "Main riff" },
+
+  { "slug": "smoke-on-the-water", "artist": "Deep Purple", "title": "Smoke on the Water", "section": "Main riff" },
+  { "slug": "highway-star", "artist": "Deep Purple", "title": "Highway Star", "section": "Main riff" },
+  { "slug": "black-night", "artist": "Deep Purple", "title": "Black Night", "section": "Main riff" },
+  { "slug": "burn", "artist": "Deep Purple", "title": "Burn", "section": "Main riff" },
+  { "slug": "woman-from-tokyo", "artist": "Deep Purple", "title": "Woman from Tokyo", "section": "Main riff" },
+
+  { "slug": "paranoid", "artist": "Black Sabbath", "title": "Paranoid", "section": "Main riff" },
+  { "slug": "iron-man", "artist": "Black Sabbath", "title": "Iron Man", "section": "Main riff" },
+  { "slug": "war-pigs", "artist": "Black Sabbath", "title": "War Pigs", "section": "Main riff" },
+  { "slug": "nib", "artist": "Black Sabbath", "title": "N.I.B.", "section": "Main riff" },
+
+  { "slug": "satisfaction", "artist": "The Rolling Stones", "title": "(I Can't Get No) Satisfaction", "section": "Main riff" },
+  { "slug": "jumpin-jack-flash", "artist": "The Rolling Stones", "title": "Jumpin' Jack Flash", "section": "Main riff" },
+  { "slug": "brown-sugar", "artist": "The Rolling Stones", "title": "Brown Sugar", "section": "Main riff" },
+  { "slug": "start-me-up", "artist": "The Rolling Stones", "title": "Start Me Up", "section": "Main riff" },
+  { "slug": "honky-tonk-women", "artist": "The Rolling Stones", "title": "Honky Tonk Women", "section": "Main riff" },
+
+  { "slug": "back-in-black", "artist": "AC/DC", "title": "Back in Black", "section": "Main riff" },
+  { "slug": "highway-to-hell", "artist": "AC/DC", "title": "Highway to Hell", "section": "Main riff" },
+  { "slug": "hells-bells", "artist": "AC/DC", "title": "Hells Bells", "section": "Intro riff" },
+  { "slug": "you-shook-me-all-night-long", "artist": "AC/DC", "title": "You Shook Me All Night Long", "section": "Main riff" },
+  { "slug": "tnt", "artist": "AC/DC", "title": "T.N.T.", "section": "Main riff" },
+  { "slug": "whole-lotta-rosie", "artist": "AC/DC", "title": "Whole Lotta Rosie", "section": "Main riff" },
+  { "slug": "thunderstruck", "artist": "AC/DC", "title": "Thunderstruck", "section": "Intro riff" },
+
+  { "slug": "purple-haze", "artist": "Jimi Hendrix", "title": "Purple Haze", "section": "Main riff" },
+  { "slug": "foxy-lady", "artist": "Jimi Hendrix", "title": "Foxy Lady", "section": "Main riff" },
+  { "slug": "voodoo-child", "artist": "Jimi Hendrix", "title": "Voodoo Child (Slight Return)", "section": "Intro riff" },
+  { "slug": "hey-joe", "artist": "Jimi Hendrix", "title": "Hey Joe", "section": "Main riff" },
+
+  { "slug": "aint-talkin-bout-love", "artist": "Van Halen", "title": "Ain't Talkin' 'bout Love", "section": "Main riff" },
+  { "slug": "runnin-with-the-devil", "artist": "Van Halen", "title": "Runnin' with the Devil", "section": "Main riff" },
+  { "slug": "unchained", "artist": "Van Halen", "title": "Unchained", "section": "Main riff" },
+  { "slug": "panama", "artist": "Van Halen", "title": "Panama", "section": "Main riff" },
+
+  { "slug": "walk-this-way", "artist": "Aerosmith", "title": "Walk This Way", "section": "Main riff" },
+  { "slug": "sweet-emotion", "artist": "Aerosmith", "title": "Sweet Emotion", "section": "Main riff" },
+  { "slug": "dream-on", "artist": "Aerosmith", "title": "Dream On", "section": "Intro" },
+
+  { "slug": "la-grange", "artist": "ZZ Top", "title": "La Grange", "section": "Main riff" },
+  { "slug": "tush", "artist": "ZZ Top", "title": "Tush", "section": "Main riff" },
+  { "slug": "sharp-dressed-man", "artist": "ZZ Top", "title": "Sharp Dressed Man", "section": "Main riff" },
+
+  { "slug": "sunshine-of-your-love", "artist": "Cream", "title": "Sunshine of Your Love", "section": "Main riff" },
+  { "slug": "white-room", "artist": "Cream", "title": "White Room", "section": "Main riff" },
+  { "slug": "crossroads", "artist": "Cream", "title": "Crossroads", "section": "Main riff" },
+
+  { "slug": "sweet-child-o-mine", "artist": "Guns N' Roses", "title": "Sweet Child O' Mine", "section": "Intro riff" },
+  { "slug": "welcome-to-the-jungle", "artist": "Guns N' Roses", "title": "Welcome to the Jungle", "section": "Intro riff" },
+
+  { "slug": "all-right-now", "artist": "Free", "title": "All Right Now", "section": "Main riff" },
+  { "slug": "you-really-got-me", "artist": "The Kinks", "title": "You Really Got Me", "section": "Main riff" },
+  { "slug": "sweet-home-alabama", "artist": "Lynyrd Skynyrd", "title": "Sweet Home Alabama", "section": "Intro riff" },
+  { "slug": "layla", "artist": "Derek and the Dominos", "title": "Layla", "section": "Intro riff" },
+  { "slug": "cant-get-enough", "artist": "Bad Company", "title": "Can't Get Enough", "section": "Main riff" },
+  { "slug": "the-boys-are-back-in-town", "artist": "Thin Lizzy", "title": "The Boys Are Back in Town", "section": "Main riff" }
 ]

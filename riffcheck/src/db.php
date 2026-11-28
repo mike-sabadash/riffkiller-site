@@ -16,17 +16,26 @@ function rc_db(): PDO
     return $pdo;
 }
 
+const RC_SEED_VERSION = 2;
+
+/**
+ * Catalog seed. Adds riffs that are missing (by slug) when the seed version grows; never overwrites what the
+ * owner changed in the admin. Order of the seed file = order in the list (bands appear in that order).
+ */
 function rc_seed(PDO $pdo): void
 {
-    $count = (int)$pdo->query('SELECT COUNT(*) FROM riffs')->fetchColumn();
-    if ($count > 0) return;
+    $v = $pdo->query("SELECT value FROM settings WHERE key = 'seed_version'")->fetchColumn();
+    if ((int)$v >= RC_SEED_VERSION) return;
     $seed = json_decode((string)file_get_contents(RC_ROOT . '/database/seeds/riffs.json'), true) ?: [];
-    $st = $pdo->prepare('INSERT INTO riffs (slug, artist, title, section, reference_url, difficulty, is_available, sort, created_at, updated_at)
+    $st = $pdo->prepare('INSERT OR IGNORE INTO riffs (slug, artist, title, section, reference_url, difficulty, is_available, sort, created_at, updated_at)
                          VALUES (?,?,?,?,?,?,?,?,?,?)');
+    $sort = $pdo->prepare('UPDATE riffs SET sort = ? WHERE slug = ?');
     foreach ($seed as $i => $r) {
         $st->execute([$r['slug'], $r['artist'], $r['title'], $r['section'] ?? '', $r['reference_url'] ?? '',
-            $r['difficulty'] ?? '', (int)($r['is_available'] ?? 1), $i * 10, rc_now(), rc_now()]);
+            $r['difficulty'] ?? '', (int)($r['is_available'] ?? 1), ($i + 1) * 10, rc_now(), rc_now()]);
+        $sort->execute([($i + 1) * 10, $r['slug']]);
     }
+    $pdo->prepare("INSERT INTO settings(key, value) VALUES ('seed_version', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")->execute([(string)RC_SEED_VERSION]);
 }
 
 function rc_one(string $sql, array $args = []): ?array
