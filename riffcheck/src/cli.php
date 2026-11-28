@@ -1,0 +1,55 @@
+<?php
+declare(strict_types=1);
+
+// Command line helpers (run on the server as the web user).
+//   php src/cli.php preview-done <assetId> <key>    called by the background ffmpeg job
+//   php src/cli.php cleanup                         daily: deletes videos past the retention period
+//   php src/cli.php set-password                     reads a new admin password from STDIN
+//   php src/cli.php payments-check                  once a minute from cron: USDT transfers and lava.top invoices
+//   php src/cli.php health                           prints a short self-check (no secrets)
+
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
+require __DIR__ . '/bootstrap.php';
+
+$cmd = $argv[1] ?? '';
+switch ($cmd) {
+    case 'preview-done':
+        $id = (int)($argv[2] ?? 0);
+        $key = (string)($argv[3] ?? '');
+        if ($id && preg_match('~^[a-z0-9/_.-]+$~', $key) && is_file(rc_media_path($key))) {
+            rc_exec('UPDATE media_assets SET preview_key = ? WHERE id = ?', [$key, $id]);
+        }
+        break;
+    case 'payments-check':
+        $methods = rc_payment_methods();
+        if (in_array('usdt_trc20', $methods, true)) { $n = RcUsdtProvider::check(); if ($n) echo "usdt: $n paid\n"; }
+        if (in_array('lava', $methods, true)) { $n = RcLavaProvider::check(); if ($n) echo "lava: $n paid\n"; }
+        break;
+    case 'cleanup':
+        // Retention (docs/SECURITY.md): videos 12 months after delivery or closing; unfinished drafts after 30 days.
+        $old = rc_all("SELECT id FROM orders WHERE (delivered_at IS NOT NULL AND delivered_at < ?) OR (commercial_status IN ('DECLINED','CANCELLED','REFUNDED') AND updated_at < ?)",
+            [gmdate('Y-m-d\\TH:i:s\\Z', strtotime('-12 months')), gmdate('Y-m-d\\TH:i:s\\Z', strtotime('-12 months'))]);
+        $drafts = rc_all("SELECT id FROM orders WHERE commercial_status = 'DRAFT' AND created_at < ?", [gmdate('Y-m-d\\TH:i:s\\Z', strtotime('-30 days'))]);
+        $n = 0;
+        foreach (array_merge($old, $drafts) as $o) {
+            if (rc_one("SELECT id FROM media_assets WHERE order_id = ? AND validation_status != 'DELETED'", [$o['id']])) $n += rc_delete_order_media((int)$o['id']);
+        }
+        if ($n) echo "deleted $n file(s)\n";
+        break;
+    case 'set-password':
+        $pw = trim((string)fgets(STDIN));
+        if (strlen($pw) < 10) { fwrite(STDERR, "Password must be at least 10 characters\n"); exit(1); }
+        rc_set_setting('admin_password_hash', password_hash($pw, PASSWORD_DEFAULT));
+        echo "Admin password updated\n";
+        break;
+    case 'health':
+        $ok = ['db' => (bool)rc_db(), 'ffprobe' => trim((string)shell_exec('command -v ' . escapeshellarg(rc_ffprobe_bin()))) !== '',
+            'ffmpeg' => trim((string)shell_exec('command -v ' . escapeshellarg(rc_ffmpeg_bin()))) !== '',
+            'payment' => implode(',', rc_payment_methods()), 'admin_password' => rc_admin_password_hash() !== '',
+            'telegram' => (bool)rc_env('RC_TELEGRAM_BOT_TOKEN'), 'email' => (bool)rc_env('RC_RESEND_API_KEY')];
+        echo json_encode($ok) . "\n";
+        break;
+    default:
+        fwrite(STDERR, "Unknown command\n");
+        exit(1);
+}

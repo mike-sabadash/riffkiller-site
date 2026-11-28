@@ -1,0 +1,398 @@
+/* Riff Check landing + order form. Plain JS, no build step. The server re-checks everything. */
+(function () {
+  'use strict';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var KEY = 'rc_draft_v1';
+  var T = window.T || function (s, v) { if (v) Object.keys(v).forEach(function (k) { s = s.split('{' + k + '}').join(v[k]); }); return s; };
+  var LOC = window.RC_LANG === 'ru' ? 'ru-RU' : 'en-US';
+  var state = { type: 'catalog', step: 1, token: null, number: null, asset: null, uploaded: false, config: null, method: null, file: null };
+
+  // ---- small helpers ------------------------------------------------------
+  function api(url, body, method) {
+    return fetch(url, {
+      method: method || (body ? 'POST' : 'GET'),
+      headers: body ? { 'Content-Type': 'application/json' } : {},
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) { d.__status = r.status; if (!r.ok) throw d; return d; });
+    });
+  }
+  function utm() {
+    var q = new URLSearchParams(location.search), out = {};
+    ['source', 'medium', 'campaign'].forEach(function (k) {
+      var v = q.get('utm_' + k) || sessionStorage.getItem('rc_utm_' + k) || '';
+      if (q.get('utm_' + k)) sessionStorage.setItem('rc_utm_' + k, v);
+      out[k] = v;
+    });
+    if (!out.source && /instagram/i.test(navigator.userAgent)) out.source = 'instagram';
+    if (!out.source && /FBAN|FBAV/i.test(navigator.userAgent)) out.source = 'facebook';
+    return out;
+  }
+  var source = utm().source;
+  function track(name) {
+    try {
+      var body = JSON.stringify({ action: 'event', name: name, source: source });
+      if (navigator.sendBeacon) navigator.sendBeacon('/api/misc.php', new Blob([body], { type: 'application/json' }));
+      else fetch('/api/misc.php', { method: 'POST', body: body, headers: { 'Content-Type': 'application/json' }, keepalive: true });
+    } catch (e) { /* counting must never break the page */ }
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function fmtMB(b) { return (b / 1048576).toFixed(b > 104857600 ? 0 : 1) + ' MB'; }
+  function fmtDur(s) { s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  function save() {
+    try {
+      sessionStorage.setItem(KEY, JSON.stringify({
+        type: state.type, token: state.token, number: state.number, uploaded: state.uploaded,
+        riffId: ($('input[name=riffId]:checked') || {}).value || '',
+        f: formValues()
+      }));
+    } catch (e) { /* private mode */ }
+  }
+  function formValues() {
+    var f = {};
+    $$('#orderForm input[name], #orderForm textarea[name]').forEach(function (el) {
+      if (el.type === 'checkbox') f[el.name] = el.checked; else if (el.type !== 'radio') f[el.name] = el.value;
+    });
+    return f;
+  }
+
+  // ---- header, CTA, counters ---------------------------------------------
+  var top = $('#top');
+  window.addEventListener('scroll', function () { top.classList.toggle('is-scrolled', window.scrollY > 8); }, { passive: true });
+  track('landing_viewed');
+  $$('[data-cta]').forEach(function (a) { a.addEventListener('click', function () { track('cta_clicked'); }); });
+
+  // Real photo / sample appear only once Mike has uploaded them.
+  var photo = $('#authorPhoto');
+  if (photo) { photo.onload = function () { photo.hidden = false; }; if (photo.complete && photo.naturalWidth) photo.hidden = false; }
+  fetch('/media/sample.mp4', { method: 'HEAD' }).then(function (r) { if (r.ok) $('#sampleSlot').hidden = false; }).catch(function () {});
+  var sv = $('#sampleSlot video'); if (sv) sv.addEventListener('play', function () { track('sample_played'); }, { once: true });
+
+  // ---- config --------------------------------------------------------------
+  api('/api/config.php').then(function (c) {
+    state.config = c;
+    $$('[data-price]').forEach(function (el) { el.textContent = c.price; });
+    $$('[data-days]').forEach(function (el) { el.textContent = c.turnaroundDays; });
+    $$('[data-maxmb]').forEach(function (el) { el.textContent = c.maxUploadMb; });
+    if (c.testMode) $('#testBanner').hidden = false;
+    var slots = $('#slots');
+    if (!c.accepting) slots.textContent = 'I\'m not taking new orders right now.';
+    else if (c.open) slots.innerHTML = '<b>' + esc(T(c.slotsLeft === 1 ? '{n} slot left' : '{n} slots left', { n: c.slotsLeft })) + '</b> ' + esc(T('this week — I take a few orders a week so each one gets proper attention.'));
+    else slots.textContent = T('This week\'s slots are taken. Next opening: {d}.', { d: new Date(c.nextOpen + 'T12:00:00Z').toLocaleDateString(LOC, { weekday: 'long', month: 'short', day: 'numeric' }) });
+    renderRiffs(c.riffs);
+    renderMethods(c.paymentMethods || []);
+    restore();
+    if (!c.accepting) showFull(false);
+    else if (!c.open && !state.token) showFull(true);
+  }).catch(function () {
+    $('#slots').textContent = '';
+    $('#orderBox').insertAdjacentHTML('afterbegin', '<p class="notice notice--err">The order form could not load. Check your connection and refresh the page.</p>');
+  });
+
+  function showFull(customOpen) {
+    var c = state.config, box = $('#fullBox');
+    var when = new Date(c.nextOpen + 'T12:00:00Z').toLocaleDateString(LOC, { weekday: 'long', month: 'long', day: 'numeric' });
+    box.innerHTML = '<p class="notice notice--warn">' + esc(c.accepting ? T('This week\'s Riff Check slots are all taken. New slots open on {d}.', { d: when }) : T('I\'m not taking new orders right now.')) + '</p>'
+      + '<p>Leave your email and I\'ll tell you when you can send your riff.</p>'
+      + '<form id="waitForm"><input type="email" required placeholder="you@example.com" aria-label="Email" autocomplete="email"><button class="btn" type="submit">' + esc(T('Notify me')) + '</button></form><p class="err" id="waitErr"></p>'
+      + (customOpen ? '<p class="fine">Custom riff requests are still open — they don\'t use a slot until I accept them. <a href="#" id="customAnyway">Send a custom request</a></p>' : '');
+    box.hidden = false;
+    $('#orderForm').hidden = true;
+    $('#waitForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var email = $('#waitForm input').value.trim();
+      api('/api/misc.php', { action: 'waitlist', email: email }).then(function () {
+        box.innerHTML = '<p class="notice notice--ok">Thanks — I\'ll email you when a slot opens.</p>';
+      }).catch(function (d) { $('#waitErr').textContent = d.error || 'Something went wrong. Try again.'; });
+    });
+    var ca = $('#customAnyway');
+    if (ca) ca.addEventListener('click', function (e) { e.preventDefault(); box.hidden = true; $('#orderForm').hidden = false; setType('custom'); $$('.seg button')[0].disabled = true; });
+  }
+
+  function renderRiffs(riffs) {
+    var list = $('#riffList');
+    if (!riffs.length) { list.insertAdjacentHTML('beforeend', '<p class="notice">The list is being updated. Send a custom request for now.</p>'); return; }
+    riffs.forEach(function (r) {
+      list.insertAdjacentHTML('beforeend',
+        '<label class="riff"><input type="radio" name="riffId" value="' + r.id + '">'
+        + '<span class="riff__title">' + esc(r.artist) + ' — ' + esc(r.title) + '</span>'
+        + '<span class="riff__meta">' + esc(r.section || 'Main riff') + '</span>'
+        + (r.difficulty ? '<span class="riff__lvl">' + esc(r.difficulty) + '</span>' : '') + '</label>');
+    });
+    list.addEventListener('change', function () { clearErr('riffId'); track('riff_selected'); save(); });
+  }
+
+  function renderMethods(methods) {
+    var box = $('#methods');
+    state.method = methods.length ? methods[0].id : null;
+    if (methods.length < 2) return;
+    var notes = { lava: 'Visa, Mastercard and more', usdt_trc20: 'Crypto, Tron network', mock: 'Simulated' };
+    methods.forEach(function (m, i) {
+      box.insertAdjacentHTML('beforeend', '<label class="method"><input type="radio" name="method" value="' + esc(m.id) + '"' + (i === 0 ? ' checked' : '') + '> <span>' + esc(m.label) + '</span><small>' + esc(notes[m.id] || '') + '</small></label>');
+    });
+    box.hidden = false;
+    box.addEventListener('change', function (e) { state.method = e.target.value; });
+  }
+
+  // ---- steps ---------------------------------------------------------------
+  function setType(t) {
+    state.type = t;
+    $$('.seg button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.type === t)); });
+    $$('[data-when]').forEach(function (el) { el.hidden = el.dataset.when !== t; });
+    save();
+  }
+  $$('.seg button').forEach(function (b) { b.addEventListener('click', function () { if (!state.token) setType(b.dataset.type); }); });
+
+  function go(n) {
+    state.step = n;
+    $$('.step').forEach(function (s) { s.hidden = +s.dataset.step !== n; });
+    $$('#progress li').forEach(function (li) {
+      var p = +li.dataset.p;
+      li.className = p < n ? 'is-done' : (p === n ? 'is-now' : '');
+      if (p === n) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+    });
+    if (n === 4) renderSummary();
+    var box = $('#orderBox');
+    if (box.getBoundingClientRect().top < 0) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    var first = $('.step[data-step="' + n + '"] h3'); if (first) { first.setAttribute('tabindex', '-1'); first.focus({ preventScroll: true }); }
+    if (n === 1 && !state.started) { state.started = true; }
+  }
+
+  function setErr(name, msg) {
+    var p = $('[data-err="' + name + '"]'); if (p) p.textContent = msg || '';
+    var el = $('[name="' + name + '"]'); if (el && el.classList) el.classList.toggle('is-invalid', !!msg);
+  }
+  function clearErr(name) { setErr(name, ''); }
+  $$('#orderForm input, #orderForm textarea').forEach(function (el) {
+    el.addEventListener('input', function () { clearErr(el.name); save(); });
+  });
+  $$('#consents input').forEach(function (el) {
+    el.addEventListener('change', function () { if ($$('#consents input:checked').length === 3) clearErr('consent'); });
+  });
+  var prob = $('#fProblem');
+  prob.addEventListener('input', function () { $('#pCount').textContent = prob.value.length; });
+
+  function validate(step) {
+    var ok = true, v = formValues();
+    function need(name, cond, msg) { if (!cond) { setErr(name, msg); ok = false; } else clearErr(name); }
+    if (step === 1) {
+      if (state.type === 'catalog') need('riffId', !!$('input[name=riffId]:checked'), 'Choose a riff from the list.');
+      else {
+        need('custom.artist', v['custom.artist'].trim(), 'Enter the artist.');
+        need('custom.title', v['custom.title'].trim(), 'Enter the song.');
+        need('custom.reference_url', /\S+\.\S+/.test(v['custom.reference_url']), 'Add a link to the original recording or a video.');
+      }
+    }
+    if (step === 2) {
+      need('name', v.name.trim(), 'Enter your first name.');
+      need('email', /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email.trim()), 'Enter a valid email address.');
+      need('problem', v.problem.trim().length >= 10, 'Tell me a little about what is not working (at least a few words).');
+    }
+    if (step === 3) {
+      var all = v['consent.own'] && v['consent.format'] && v['consent.privacy'];
+      need('consent', all, 'Please confirm all three points.');
+    }
+    if (!ok) { var bad = $('.is-invalid, .err:not(:empty)'); if (bad) bad.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    return ok;
+  }
+
+  $$('[data-next]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (!validate(state.step)) return;
+      if (state.step === 1) track('order_started');
+      go(state.step + 1); save();
+    });
+  });
+  $$('[data-back]').forEach(function (b) { b.addEventListener('click', function () { go(state.step - 1); }); });
+
+  // ---- order creation (right before the upload, after consent) ------------
+  function payload() {
+    var v = formValues();
+    return {
+      action: 'create', type: state.type, riffId: +(($('input[name=riffId]:checked') || {}).value || 0),
+      custom: { artist: v['custom.artist'], title: v['custom.title'], section: v['custom.section'], reference_url: v['custom.reference_url'], timecode: v['custom.timecode'] },
+      name: v.name, email: v.email, problem: v.problem, website: v.website, lang: window.RC_LANG || 'en',
+      consent: { own: v['consent.own'], format: v['consent.format'], privacy: v['consent.privacy'] },
+      utm: utm()
+    };
+  }
+  function ensureOrder() {
+    if (state.token) return Promise.resolve();
+    return api('/api/order.php', payload()).then(function (d) {
+      state.token = d.token; state.number = d.number; save();
+      $$('.seg button').forEach(function (b) { b.disabled = true; });
+    }).catch(function (d) {
+      if (d.error === 'full') { showFull(true); throw d; }
+      if (d.fields) {
+        Object.keys(d.fields).forEach(function (k) { setErr(k, d.fields[k]); });
+        var stepOf = { riffId: 1, 'custom.artist': 1, 'custom.title': 1, 'custom.reference_url': 1, name: 2, email: 2, problem: 2 };
+        var first = Object.keys(d.fields).map(function (k) { return stepOf[k] || 3; }).sort()[0];
+        if (first < 3) go(first);
+      }
+      throw d;
+    });
+  }
+
+  // ---- upload: resumable chunks with retry --------------------------------
+  var fileInput = $('#fileInput'), drop = $('#drop');
+  $('#pick').addEventListener('click', function () { if (validate(3)) fileInput.click(); });
+  $('#replace').addEventListener('click', function () { if (validate(3)) fileInput.click(); });
+  fileInput.addEventListener('change', function () { if (fileInput.files[0]) startUpload(fileInput.files[0]); fileInput.value = ''; });
+  ['dragenter', 'dragover'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('is-over'); }); });
+  ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('is-over'); }); });
+  drop.addEventListener('drop', function (e) { var f = e.dataTransfer.files[0]; if (f && validate(3)) startUpload(f); });
+  $('#retry').addEventListener('click', function () { if (state.file) resume(); });
+
+  function uiFile(name, meta, pct, kind) {
+    $('#drop').hidden = true; $('#fileBox').hidden = false;
+    $('#fileName').textContent = name; $('#fileMeta').innerHTML = meta;
+    $('#fileBar').style.width = (pct || 0) + '%';
+    $('#fileBox').className = 'file' + (kind ? ' file--' + kind : '');
+  }
+  function uploadErr(msg) { $('#uploadErr').textContent = msg || ''; }
+
+  function startUpload(file) {
+    uploadErr(''); $('#toReview').disabled = true; state.uploaded = false; save();
+    var max = (state.config ? state.config.maxUploadMb : 200) * 1048576;
+    if (file.size > max) { uploadErr(T('This file is {size}. The limit is {max} — trim the video to the riff or record at 1080p.', { size: fmtMB(file.size), max: fmtMB(max) })); return; }
+    if (file.type && !/^video\//.test(file.type)) { uploadErr('That doesn\'t look like a video. Please choose an MP4, MOV or WebM file.'); return; }
+    state.file = file;
+    uiFile(file.name, fmtMB(file.size) + ' — ' + T('checking…'), 0);
+    // A quick local length check saves an upload; the server checks again.
+    var url = URL.createObjectURL(file), v = document.createElement('video');
+    var proceed = function () { URL.revokeObjectURL(url); begin(file); };
+    v.preload = 'metadata'; v.muted = true;
+    v.onloadedmetadata = function () {
+      if (isFinite(v.duration) && v.duration > 125) { URL.revokeObjectURL(url); uiFile(file.name, fmtMB(file.size) + ' — ' + fmtDur(v.duration), 0, 'bad'); uploadErr(T('Your video is {d} long. Please keep it to 2 minutes or less — just the riff.', { d: fmtDur(v.duration) })); return; }
+      proceed();
+    };
+    v.onerror = proceed;   // some formats can't be previewed in the browser; the server decides
+    setTimeout(function () { if (v.readyState === 0) { v.onloadedmetadata = v.onerror = null; proceed(); } }, 2500);
+    v.src = url;
+  }
+
+  function begin(file) {
+    ensureOrder().then(function () {
+      track('upload_started');
+      return api('/api/upload.php?t=' + state.token + '&op=begin', { size: file.size, type: file.type || '' });
+    }).then(function (d) {
+      state.asset = d.assetId; state.chunk = d.chunk; state.offset = 0; save();
+      return sendFrom(0);
+    }).catch(function (d) {
+      if (d && d.error && d.error !== 'full') uploadErr(d.error);
+      else if (!d || !d.error) uploadErr('Connection problem. Check your internet and press Retry.');
+      $('#retry').hidden = !state.asset;
+    });
+  }
+
+  function resume() {
+    uploadErr(''); $('#retry').hidden = true;
+    api('/api/upload.php?t=' + state.token + '&op=status&asset=' + state.asset).then(function (d) {
+      if (d.status !== 'UPLOADING') return begin(state.file);
+      return sendFrom(d.received);
+    }).catch(function () { uploadErr('Still offline. Press Retry when you\'re connected.'); $('#retry').hidden = false; });
+  }
+
+  function sendFrom(offset) {
+    var file = state.file, size = file.size, chunk = state.chunk || 8388608;
+    return new Promise(function (resolve, reject) {
+      var tries = 0;
+      function next(off) {
+        if (off >= size) return finish().then(resolve, reject);
+        var end = Math.min(size, off + chunk);
+        var xhr = new XMLHttpRequest();
+        xhr.open('PUT', '/api/upload.php?t=' + state.token + '&op=chunk&asset=' + state.asset + '&offset=' + off);
+        xhr.setRequestHeader('Content-Type', 'application/octet-stream');
+        xhr.upload.onprogress = function (e) { var pct = Math.min(99, ((off + e.loaded) / size) * 100); uiFile(file.name, fmtMB(size) + ' — ' + T('uploading {p}%', { p: Math.floor(pct) }), pct); };
+        xhr.onload = function () {
+          var d = {}; try { d = JSON.parse(xhr.responseText); } catch (e) { /* ignore */ }
+          if (xhr.status === 200) { tries = 0; next(d.received); }
+          else if (xhr.status >= 500 && tries < 3) { tries++; setTimeout(function () { next(off); }, 1500 * tries); }
+          else { uploadErr(d.error || 'Upload failed.'); $('#retry').hidden = false; reject(d); }
+        };
+        xhr.onerror = function () {
+          if (tries < 4) { tries++; setTimeout(function () { next(off); }, 2000 * tries); return; }
+          uploadErr('The connection dropped. Press Retry — the upload continues where it stopped.'); $('#retry').hidden = false; reject({});
+        };
+        xhr.send(file.slice(off, end));
+      }
+      next(offset);
+    });
+  }
+
+  function finish() {
+    uiFile(state.file.name, fmtMB(state.file.size) + ' — ' + T('checking the video…'), 100);
+    return api('/api/upload.php?t=' + state.token + '&op=finish&asset=' + state.asset, {}).then(function (d) {
+      if (d.status === 'VALID') {
+        state.uploaded = true; save(); track('upload_completed');
+        uiFile(state.file.name, '<span class="ok">' + esc(T('Uploaded and checked')) + '</span> — ' + fmtDur(d.duration) + ', ' + fmtMB(state.file.size), 100, 'ok');
+        $('#toReview').disabled = false;
+      } else {
+        uiFile(state.file.name, fmtMB(state.file.size), 100, 'bad');
+        uploadErr(d.error || 'This video could not be used. Please choose another one.');
+      }
+    });
+  }
+
+  // ---- review & submit ---------------------------------------------------
+  function riffLabel() {
+    if (state.type === 'custom') { var v = formValues(); return v['custom.artist'] + ' — ' + v['custom.title'] + (v['custom.section'] ? ' (' + v['custom.section'] + ')' : ''); }
+    var r = $('input[name=riffId]:checked'); return r ? r.parentNode.querySelector('.riff__title').textContent + ' (' + r.parentNode.querySelector('.riff__meta').textContent + ')' : '';
+  }
+  function renderSummary() {
+    var v = formValues(), c = state.config || { price: '$29', turnaroundDays: 3 };
+    var rows = [['Riff', riffLabel()], ['Name', v.name], ['Email', v.email], ['Your note', v.problem], ['Video', state.file ? state.file.name : 'uploaded'],
+      ['Price', state.type === 'custom' ? 'After I review your request' : c.price], ['Delivery', T('Within {n} business days of payment', { n: c.turnaroundDays })]];
+    $('#summary').innerHTML = rows.map(function (r) { return '<div><dt>' + esc(T(r[0])) + '</dt><dd>' + esc(T(r[1])) + '</dd></div>'; }).join('');
+    var btn = $('#submitBtn');
+    if (state.type === 'custom') {
+      btn.textContent = T('Request a Riff Check'); $('#methods').hidden = true;
+      $('#fine').textContent = T('No payment now. I\'ll reply by email, usually within two business days.');
+    } else {
+      btn.textContent = T('Pay {price}', { price: c.price });
+      $('#methods').hidden = $$('#methods input').length < 2;
+      $('#fine').textContent = T(c.testMode ? 'Test mode — no money will be charged.' : 'You\'ll pay on a secure payment page. Your video and order are already saved.');
+    }
+  }
+  $('#submitBtn').addEventListener('click', function () {
+    var btn = this; btn.disabled = true; $('#submitErr').textContent = '';
+    var label = btn.textContent; btn.textContent = T('One moment…');
+    api('/api/order.php', { action: 'submit', token: state.token, method: state.method, publish: !!formValues().publish }).then(function (d) {
+      track(state.type === 'custom' ? 'custom_request_submitted' : 'checkout_started');
+      try { localStorage.setItem('rc_last_order', state.token); } catch (e) { /* ignore */ }
+      sessionStorage.removeItem(KEY);
+      location.href = d.url;
+    }).catch(function (d) {
+      btn.disabled = false; btn.textContent = label;
+      if (d.error === 'full') { showFull(true); return; }
+      $('#submitErr').textContent = d.error || 'Something went wrong. Your order is saved — try again in a moment.';
+    });
+  });
+
+  // ---- restore a draft after a reload --------------------------------------
+  function restore() {
+    var d; try { d = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) { d = null; }
+    if (!d) return;
+    setType(d.type || 'catalog');
+    Object.keys(d.f || {}).forEach(function (k) {
+      var el = $('#orderForm [name="' + k + '"]'); if (!el) return;
+      if (el.type === 'checkbox') el.checked = !!d.f[k]; else el.value = d.f[k];
+    });
+    if (d.riffId) { var r = $('input[name=riffId][value="' + d.riffId + '"]'); if (r) r.checked = true; }
+    $('#pCount').textContent = prob.value.length;
+    if (d.token) {
+      state.token = d.token; state.number = d.number;
+      $$('.seg button').forEach(function (b) { b.disabled = true; });
+      api('/api/order.php?t=' + d.token).then(function (o) {
+        if (o.commercial !== 'DRAFT') { sessionStorage.removeItem(KEY); location.href = '/order.html?t=' + d.token; return; }
+        if (o.upload === 'VALID') {
+          state.uploaded = true; state.file = { name: 'Your video', size: 0 };
+          uiFile(T('Your video'), '<span class="ok">' + esc(T('Uploaded and checked')) + '</span>' + (o.video && o.video.duration ? ' — ' + fmtDur(o.video.duration) : ''), 100, 'ok');
+          $('#toReview').disabled = false;
+        }
+        go(3);
+      }).catch(function () { sessionStorage.removeItem(KEY); state.token = null; });
+    }
+  }
+})();
