@@ -14,7 +14,7 @@ Full spec: `docs/PRODUCT.md`. Priorities (spec §38): 1) accept a paid order, 2)
 ## Live
 
 - Site: https://riffcheck.riffkiller.fun (RU: `?lang=ru`), admin: https://riffcheck.riffkiller.fun/admin/ (owner's password).
-- Live commit: `fe69421` (main) — deployed 2026-11-28 by the "Deploy RiffKiller" workflow. The live EN/RU hero, CTA, slot accent, band filter and $29 configuration were checked after deployment.
+- Live commit: `4db1c6b` (main) — deployed 2026-11-28 by "Deploy RiffKiller". Verified the public catalog and payment configuration.
 - Server: code `/var/www/riffcheck-app` (folder swap on deploy), data `/var/lib/riffcheck` (SQLite `riffcheck.sqlite`,
   `media/`, `.env`, `logs/`, `outbox/`), cron `/etc/cron.d/riffcheck` (payments-check every minute, cleanup daily).
 - Payments are **real**: card via lava.top (one-time product $29, link-only, product `e23c51de-13aa-4eb8-8215-f0a114b155a7`,
@@ -29,7 +29,7 @@ Full spec: `docs/PRODUCT.md`. Priorities (spec §38): 1) accept a paid order, 2)
   hero photo + annotated waveform with 4 frames (`public/img/`).
 - 4-step order form without an account; chunked resumable upload; server-side video validation by content.
 - Illustrated band filters in the first order step, with the selected outline drawn above the cover. The landing has a smaller EN/RU title, Riff Killer button styling and a lime slot counter.
-- Catalog: 54 classic rock / hard rock / blues-rock riffs grouped by band (`database/seeds/riffs.json`,
+- Catalog: 220 classic rock / hard rock / blues-rock riffs (20 in each of 11 categories, including More classics) (`database/seeds/riffs.json`,
   `RC_SEED_VERSION` in `src/db.php`); "classic rock only, no metal" stated in form, scope and FAQ.
 - Order lifecycle with 3 status fields (`src/lifecycle.php`); weekly capacity 5 + waitlist; custom riff = owner approves
   before payment (accept / custom price / question / decline).
@@ -37,11 +37,11 @@ Full spec: `docs/PRODUCT.md`. Priorities (spec §38): 1) accept a paid order, 2)
 - Admin: queue, customer video, diagnosis checklist + script notes, production statuses, response upload, deliver,
   refund record, delete videos, settings (price, capacity, pause, password), catalog, waitlist, messages, numbers, lava diagnostics.
 - Customer emails EN/RU, owner notifications (Telegram/email if configured, else admin → Messages), retention cleanup.
-- Tests: `php riffcheck/tests/run.php` (87 checks, also in CI), `riffcheck/tests/e2e.cjs` (iPhone flow, see README).
+- Tests: `php riffcheck/tests/run.php` (88 checks, also in CI), `riffcheck/tests/e2e.cjs` (iPhone flow, see README).
 
 ## In progress (claims — one line per agent; remove yours when you stop)
 
-- Codex — codex/riffcheck-catalog-expansion — expand existing riff groups — 2026-11-28
+- _nobody_
 
 ## Open tasks and next action
 

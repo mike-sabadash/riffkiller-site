@@ -2,6 +2,14 @@
 
 Newest on top. Every agent adds one entry per session (format in `context/README.md`). Never delete entries.
 
+## 2026-11-28 13:04 UTC — Codex — expanded live riff catalog
+- Did: added 166 classic-rock riff choices to the existing categories and advanced the insert-only seed to v3. Checked the Lava.top dashboard and official pricing documentation. The one-time USD product and dynamic USD API amount have a $5 minimum. No additional offer for merchant review or checkout change was made.
+- Branch / commits: `codex/riffcheck-catalog-expansion` at `56eb9a8`, PR #103 merged and deployed at `4db1c6b` (run `46147579177`).
+- Verified: 88 PHP tests, both changed PHP files linted, iPhone 13 e2e passed through mock checkout and delivery, inspected mobile screenshot. Live config shows ten artists with 20 entries each plus 20 More classics. Compared original riff IDs and entries, $29 price, payment methods and live payment mode before and after.
+- Stopped at: the expanded catalog is live.
+- Next: any agent starts task 6. For Lava.top verification or a real payment integration test, use the process authorized by Lava.top.
+- Owner needs to: no action for the catalog.
+
 ## 2026-11-28 12:42 UTC — Codex — deployed illustrated band filters and hero refinements
 - Did: published illustrated band filters, placed the selected border above the artwork, reduced the hero title (especially in Russian), matched Riff Killer button styling, and used lime on the hero slot counter. Recorded the owner's standing request to deploy after checks pass.
 - Branch / commits: `codex/riffcheck-band-cards` (`b5b83c4`, PR #100), `codex/riffcheck-band-outline` (`e2e0c96`, PR #101), `codex/riffcheck-hero-refinement` (`c64eb75`, PR #102). All merged. Final release `fe69421`, Deploy RiffKiller run `46145862342`.
