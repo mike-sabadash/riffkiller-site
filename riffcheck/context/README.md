@@ -23,6 +23,7 @@ where the previous one stopped, and must leave the same trail for the next one.
 - Work in your own branch: `codex/<topic>` or `claude/<topic>`, from fresh `main`. Never rewrite pushed history
   (no force-push, no amend after push).
 - Don't touch files another agent has claimed in **In progress** without the owner's say-so.
+- After checks pass, merge the PR to `main` to deploy immediately unless the owner asks to hold. Verify the live site.
 
 ## End of every session (also when you stop half-way or the owner interrupts)
 

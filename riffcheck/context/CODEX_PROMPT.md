@@ -33,8 +33,8 @@ If the owner gave you a different task in this message, do that instead.
 - Checks before you finish: `php riffcheck/tests/run.php` (must stay green, add tests for new rules), `php -l` on changed
   PHP, `npm test` if you touched anything outside `riffcheck/`, the e2e test for UI changes (see `riffcheck/README.md`),
   and look at phone-size screenshots for UI.
-- Production deploy happens on merge to `main` (workflow "Deploy RiffKiller"). Open a PR from your branch; merge only if
-  the owner told you to deploy. After a deploy, verify the live site and write what you checked.
+- Production deploy happens on merge to `main` (workflow "Deploy RiffKiller"). Open a PR from your branch.
+  After checks pass, merge and deploy immediately unless the owner asks to hold. Verify the live site and record what you checked.
 - You have no SSH to the server; server changes go through `scripts/install-riffcheck-app.sh` /
   `scripts/provision-riffcheck-host.sh`, which the deploy runs as root.
 

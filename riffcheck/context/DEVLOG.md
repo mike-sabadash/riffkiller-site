@@ -2,6 +2,14 @@
 
 Newest on top. Every agent adds one entry per session (format in `context/README.md`). Never delete entries.
 
+## 2026-11-28 12:42 UTC — Codex — deployed illustrated band filters and hero refinements
+- Did: published illustrated band filters, placed the selected border above the artwork, reduced the hero title (especially in Russian), matched Riff Killer button styling, and used lime on the hero slot counter. Recorded the owner's standing request to deploy after checks pass.
+- Branch / commits: `codex/riffcheck-band-cards` (`b5b83c4`, PR #100), `codex/riffcheck-band-outline` (`e2e0c96`, PR #101), `codex/riffcheck-hero-refinement` (`c64eb75`, PR #102). All merged. Final release `fe69421`, Deploy RiffKiller run `46145862342`.
+- Verified: 87 PHP checks passed, changed PHP files linted, iPhone 13 e2e passed from band selection and test payment through delivery. On production checked EN/RU on desktop and phone, CSS v9, CTA size and corners, lime slot counter, image loading, filter selection, outline overlay and real $29 config. Inspected screenshots.
+- Stopped at: release live and verified.
+- Next: any agent starts task 6 in STATE.md, then task 7.
+- Owner needs to: no action for this release.
+
 ## 2026-11-28 12:28 UTC — Codex — illustrated band filters
 - Did: replaced the text pills on the first order step with scrollable band cards. Used six Riff Killer covers and a Riff Check guitar still for groups without a cover.
 - Branch / commits: `codex/riffcheck-band-cards` at `b5b83c4`, [PR #100](https://github.com/mike-sabadash/riffkiller-site/pull/100). Awaiting merge and deployment.

@@ -19,4 +19,4 @@ Then read `README.md`, `docs/BUSINESS_RULES.md` and `docs/ORDER_LIFECYCLE.md` be
 - Don't connect paid services (HeyGen, new payment providers, paid AI) without the owner's explicit OK.
 - Copy for customers: English by default; every new visible English string needs its Russian line in `public/js/i18n.js`.
 - Checks before a commit: `php riffcheck/tests/run.php`, `php -l` on changed PHP, e2e for UI changes, look at phone screenshots.
-- Production deploy only from `main`, after the owner agreed. Work in `claude/…` or `codex/…` branches.
+- Work in `claude/…` or `codex/…` branches and open a PR. Once checks pass, merge to `main` to deploy immediately unless the owner asks to hold. Verify production before closing the task.
