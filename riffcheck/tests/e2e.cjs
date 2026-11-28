@@ -100,14 +100,14 @@ const must = (c, m) => { if (!c) throw new Error('FAILED: ' + m); console.log(' 
 
   // Russian
   await p.goto(BASE + '/?lang=ru', { waitUntil: 'networkidle' });
-  must((await p.locator('h1').textContent()).includes('Сыграй'), 'Russian version via ?lang=ru');
+  must((await p.locator('h1').textContent()).includes('Я запишу личный разбор'), 'Russian version via ?lang=ru');
   must((await p.locator('.riff__meta').first().textContent()).includes('Основной рифф'), 'dynamic riff list translated');
   await shot(p, '12-phone-ru', true);
   await p.goto(BASE + '/', { waitUntil: 'networkidle' });
-  must((await p.locator('h1').textContent()).includes('Сыграй'), 'language choice remembered');
+  must((await p.locator('h1').textContent()).includes('Я запишу личный разбор'), 'language choice remembered');
   await p.click('[data-lang-switch]');
   await p.waitForLoadState('networkidle');
-  must((await p.locator('h1').textContent()).includes('Play it'), 'switch back to English');
+  must((await p.locator('h1').textContent()).includes('I’ll review it personally'), 'switch back to English');
 
   // Desktop look
   const d = await desk.newPage();
