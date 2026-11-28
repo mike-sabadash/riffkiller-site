@@ -129,6 +129,8 @@ changed=(); added=()
 while IFS= read -r f; do
   case "$f" in
     data/*|.env*|assets/video/*|.github/*|.claude/*|tests/*|tools/*|docs/*|deploy/*|scripts/*|*.md|.cursorrules|.gitignore) continue ;;
+    # Riff Check is installed separately, outside this web root (scripts/install-riffcheck-app.sh).
+    riffcheck/*|riff-check/*) continue ;;
     # Server-managed loader (repaired in place) and local-only development helpers.
     # test-login.html and api/test-login.php ship: the admin's test-account links open them.
     config/load-env.php|package.json|package-lock.json|server.cjs|dev-router.php|api/create-test-account.php|*.log) continue ;;

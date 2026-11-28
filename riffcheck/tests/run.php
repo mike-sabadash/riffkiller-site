@@ -1,0 +1,260 @@
+<?php
+declare(strict_types=1);
+
+// Riff Check tests: business rules end to end against a throwaway storage folder.
+// Run: php riffcheck/tests/run.php   (needs ffmpeg/ffprobe; creates its own test videos)
+
+$tmp = sys_get_temp_dir() . '/rc-test-' . bin2hex(random_bytes(4));
+mkdir($tmp, 0777, true);
+putenv("RC_STORAGE=$tmp");
+putenv('RC_PAYMENT_METHODS=mock,usdt_trc20');
+putenv('RC_USDT_ADDRESS=TEunwGUHGjVZJ47eZznSh3EbRPn1q1Ra4p');
+putenv('RC_BASE_URL=https://riffcheck.test');
+putenv('RC_DISABLE_RATE_LIMIT=1');
+putenv('RC_SYNC_PREVIEW=0');
+require __DIR__ . '/../src/bootstrap.php';
+
+$pass = 0; $fail = 0;
+function ok(bool $c, string $name): void { global $pass, $fail; if ($c) { $pass++; echo "  ✓ $name\n"; } else { $fail++; echo "  ✗ $name\n"; } }
+function throws(callable $f, string $name, string $contains = ''): void
+{
+    try { $f(); ok(false, $name . ' (no exception)'); }
+    catch (Throwable $e) { ok($contains === '' || str_contains($e->getMessage(), $contains), $name . ($contains && !str_contains($e->getMessage(), $contains) ? ' — got: ' . $e->getMessage() : '')); }
+}
+function video(string $name, string $args): string
+{
+    $f = sys_get_temp_dir() . "/rc-vid-$name";
+    if (!is_file($f)) exec("ffmpeg -v error -y $args " . escapeshellarg($f), $o, $c);
+    return $f;
+}
+$good = video('good.mp4', '-f lavfi -i testsrc=size=320x240:rate=15 -f lavfi -i sine=frequency=220 -t 8 -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest');
+$mov = video('good.mov', '-f lavfi -i testsrc=size=320x240:rate=15 -f lavfi -i sine -t 5 -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest -f mov');
+$silent = video('silent.mp4', '-f lavfi -i testsrc=size=320x240:rate=15 -t 5 -c:v libx264 -pix_fmt yuv420p');
+$long = video('long.mp4', '-f lavfi -i testsrc=size=160x120:rate=5 -f lavfi -i sine -t 131 -c:v libx264 -preset ultrafast -c:a aac -shortest');
+$fake = sys_get_temp_dir() . '/rc-vid-fake.mp4'; file_put_contents($fake, str_repeat('not a video ', 100));
+$truncated = sys_get_temp_dir() . '/rc-vid-trunc.mp4'; file_put_contents($truncated, substr((string)file_get_contents($good), 0, (int)(filesize($good) * 0.4)));
+
+function form(array $over = []): array
+{
+    return array_replace_recursive(['type' => 'catalog', 'riffId' => 1, 'name' => 'John', 'email' => 'john@example.com',
+        'problem' => 'My palm muting sounds messy on the chug.', 'consent' => ['own' => 1, 'format' => 1, 'privacy' => 1]], $over);
+}
+function upload(array $order, string $file, int $chunk = 65536): array
+{
+    $o = rc_one('SELECT * FROM orders WHERE id = ?', [$order['id']]);
+    $b = rc_upload_begin($o, 'customer_video', filesize($file), 'video/mp4');
+    $a = rc_one('SELECT * FROM media_assets WHERE id = ?', [$b['assetId']]);
+    $data = (string)file_get_contents($file);
+    $off = 0;
+    while ($off < strlen($data)) $off = rc_upload_chunk($a, $off, substr($data, $off, $chunk));
+    return rc_upload_finish($a);
+}
+function order_row(int $id): array { return rc_one('SELECT * FROM orders WHERE id = ?', [$id]); }
+function mock_event(array $payment, string $type, ?string $eventId = null, ?int $amount = null): string
+{
+    $body = json_encode(['id' => $eventId ?? 'evt_' . bin2hex(random_bytes(4)), 'type' => $type, 'payment_id' => $payment['provider_payment_id'],
+        'amount_cents' => $amount ?? (int)$payment['amount_cents'], 'currency' => $payment['currency']]);
+    $e = (new RcMockPaymentProvider())->parseWebhook(['X-Mock-Signature' => RcMockPaymentProvider::sign($body, time())], $body);
+    return rc_payments_apply_event('mock', $e);
+}
+
+echo "Form validation\n";
+throws(fn() => rc_create_order(form(['email' => 'nope'])), 'bad email is rejected', 'highlighted');
+throws(fn() => rc_create_order(form(['consent' => ['own' => 0]])), 'missing consent is rejected');
+throws(fn() => rc_create_order(form(['riffId' => 999])), 'unknown riff is rejected');
+throws(fn() => rc_create_order(form(['problem' => str_repeat('a', 501)])), 'problem over 500 characters is rejected');
+throws(fn() => rc_create_order(form(['type' => 'custom', 'custom' => ['artist' => 'AC/DC']])), 'custom without song and link is rejected');
+rc_exec('UPDATE riffs SET is_available = 0 WHERE id = 2');
+throws(fn() => rc_create_order(form(['riffId' => 2])), 'hidden riff cannot be ordered');
+rc_exec('UPDATE riffs SET is_available = 1 WHERE id = 2');
+
+echo "Upload validation (server side, by content)\n";
+$o1 = rc_create_order(form());
+ok(order_row($o1['id'])['commercial_status'] === 'DRAFT' && order_row($o1['id'])['amount_cents'] == 2900, 'order created as DRAFT with server price');
+ok(preg_match('/^RC-\d{6}$/', $o1['number']) === 1, 'public order number looks like RC-000101');
+$a = upload($o1, $fake);
+ok($a['validation_status'] === 'INVALID' && str_contains($a['validation_error'], 'MP4'), 'text file named .mp4 is refused');
+ok(order_row($o1['id'])['upload_status'] === 'INVALID', 'upload_status INVALID');
+$a = upload($o1, $silent);
+ok($a['validation_status'] === 'INVALID' && str_contains($a['validation_error'], 'no sound'), 'video without sound is refused');
+$a = upload($o1, $long);
+ok($a['validation_status'] === 'INVALID' && str_contains($a['validation_error'], '2 minutes'), 'video over 2 minutes is refused');
+$a = upload($o1, $truncated);
+ok($a['validation_status'] === 'INVALID', 'truncated video is refused');
+throws(fn() => rc_upload_begin(order_row($o1['id']), 'customer_video', 300 * 1024 * 1024, 'video/mp4'), 'file over 200 MB is refused before upload', '200 MB');
+$a = upload($o1, $mov);
+ok($a['validation_status'] === 'VALID' && str_ends_with($a['storage_key'], '.mov'), 'MOV accepted and stored by detected type');
+$a = upload($o1, $good);
+ok($a['validation_status'] === 'VALID' && abs((float)$a['duration'] - 8) < 0.5, 'replacement MP4 accepted, duration measured');
+ok(count(rc_all('SELECT id FROM media_assets WHERE order_id = ? AND is_current = 1 AND asset_type = ?', [$o1['id'], 'customer_video'])) === 1, 'only the latest video is current');
+ok(!is_dir(rc_storage('media')) || !glob(rc_storage('media') . '/*/*.part'), 'no partial files left behind');
+
+echo "Resumable upload\n";
+$o2 = rc_create_order(form(['email' => 'amy@example.com', 'name' => 'Amy']));
+$b = rc_upload_begin(order_row($o2['id']), 'customer_video', filesize($good), 'video/mp4');
+$asset = rc_one('SELECT * FROM media_assets WHERE id = ?', [$b['assetId']]);
+$data = (string)file_get_contents($good);
+$r1 = rc_upload_chunk($asset, 0, substr($data, 0, 50000));
+$r2 = rc_upload_chunk($asset, 0, substr($data, 0, 50000));
+ok($r1 === 50000 && $r2 === 50000, 'repeated chunk after a retry is ignored');
+throws(fn() => rc_upload_chunk($asset, 90000, 'x'), 'chunk with a gap is refused', 'Retry from 50000');
+ok(rc_upload_received($asset) === 50000, 'status reports where to resume');
+$off = 50000; while ($off < strlen($data)) $off = rc_upload_chunk($asset, $off, substr($data, $off, 40000));
+ok(rc_upload_finish($asset)['validation_status'] === 'VALID', 'resumed upload completes and validates');
+
+echo "Checkout and payment confirmation\n";
+throws(fn() => rc_transition($o1['id'], 'production_status', 'READY_FOR_REVIEW'), 'production cannot start before payment', 'before payment');
+$r = rc_submit_order(order_row($o1['id']), 'mock');
+ok($r['next'] === 'checkout' && str_starts_with($r['url'], '/pay/mock.php?p=mock_'), 'catalog order goes to hosted checkout');
+ok(order_row($o1['id'])['commercial_status'] === 'AWAITING_PAYMENT', 'order is AWAITING_PAYMENT');
+$r2 = rc_start_checkout(order_row($o1['id']), 'mock');
+ok($r2['url'] === $r['url'], 'double click reuses the same checkout');
+$p1 = rc_one('SELECT * FROM payments WHERE order_id = ?', [$o1['id']]);
+throws(function () use ($p1) {
+    $body = json_encode(['id' => 'evt_x', 'type' => 'paid', 'payment_id' => $p1['provider_payment_id'], 'amount_cents' => 2900, 'currency' => 'USD']);
+    (new RcMockPaymentProvider())->parseWebhook(['X-Mock-Signature' => 't=' . time() . ',v1=' . str_repeat('0', 64)], $body);
+}, 'webhook with a wrong signature is rejected', 'Bad signature');
+throws(function () use ($p1) {
+    $body = '{"id":"e","type":"paid","payment_id":"x"}';
+    (new RcMockPaymentProvider())->parseWebhook(['X-Mock-Signature' => RcMockPaymentProvider::sign($body, time() - 3600)], $body);
+}, 'old (replayed) signature is rejected', 'Stale');
+ok(mock_event($p1, 'paid', null, 100) === 'ignored' && order_row($o1['id'])['commercial_status'] === 'AWAITING_PAYMENT', 'payment with the wrong amount does not mark the order paid');
+$p1 = rc_one('SELECT * FROM payments WHERE id = ?', [$p1['id']]);
+rc_exec("UPDATE payments SET status = 'CREATED' WHERE id = ?", [$p1['id']]);
+ok(mock_event($p1, 'paid', 'evt_paid_1') === 'applied', 'signed paid event is applied');
+$or = order_row($o1['id']);
+ok($or['commercial_status'] === 'PAID' && $or['production_status'] === 'READY_FOR_REVIEW' && $or['due_at'], 'order PAID, in the queue, with a due date');
+ok(mock_event($p1, 'paid', 'evt_paid_1') === 'duplicate', 'same webhook again is a duplicate');
+ok(mock_event($p1, 'paid', 'evt_paid_2') === 'duplicate', 'second paid event for the same payment changes nothing');
+ok((int)rc_one("SELECT COUNT(*) c FROM notifications WHERE dedupe_key LIKE ?", ['mail:cust:confirmed:' . $o1['id']])['c'] === 1, 'customer confirmation sent exactly once');
+ok((int)rc_one("SELECT COUNT(*) c FROM notifications WHERE dedupe_key = ?", ['tg:paid:' . $o1['id']])['c'] === 1, 'owner notified exactly once');
+$mail = rc_one("SELECT * FROM notifications WHERE dedupe_key LIKE 'mail:cust:confirmed:%'");
+ok($mail['subject'] === 'Your Riff Check is confirmed', 'confirmation subject as specified');
+$out = implode("\n", array_map('file_get_contents', glob(rc_storage('outbox') . '/*telegram*')));
+ok(str_contains($out, 'NEW RIFF CHECK') && !str_contains($out, 'media.php'), 'owner message has no public video link');
+
+echo "Failed payment\n";
+$r = rc_submit_order(order_row($o2['id']), 'mock');
+$p2 = rc_one('SELECT * FROM payments WHERE order_id = ?', [$o2['id']]);
+ok(mock_event($p2, 'failed') === 'applied' && order_row($o2['id'])['commercial_status'] === 'AWAITING_PAYMENT', 'declined card leaves the order payable');
+$r3 = rc_start_checkout(order_row($o2['id']), 'mock');
+ok($r3['url'] !== $r['url'], 'retry creates a fresh checkout');
+
+echo "Weekly capacity\n";
+rc_set_setting('weekly_capacity', '3');
+$cap = rc_capacity();
+ok($cap['used'] === 1 && $cap['reserved'] === 1 && $cap['left'] === 1, 'paid + checkout in progress count against capacity');
+$o3 = rc_create_order(form(['email' => 'c@example.com']));
+upload($o3, $good);
+rc_submit_order(order_row($o3['id']), 'mock');
+ok(!rc_capacity()['open'], 'capacity reached → closed');
+throws(fn() => rc_create_order(form(['email' => 'd@example.com'])), 'new catalog order refused when full', 'full');
+rc_set_setting('accepting_orders', '0');
+ok(!rc_capacity()['open'] && rc_capacity()['left'] === 0, 'pause closes orders');
+throws(fn() => rc_create_order(form(['type' => 'custom', 'email' => 'e@example.com', 'custom' => ['artist' => 'AC/DC', 'title' => 'Thunderstruck', 'reference_url' => 'youtube.com/watch?v=1']])), 'pause also stops custom requests', 'paused');
+rc_set_setting('accepting_orders', '1');
+rc_set_setting('weekly_capacity', '20');
+
+echo "Custom riff: no payment before approval\n";
+$c = rc_create_order(form(['type' => 'custom', 'email' => 'f@example.com', 'custom' => ['artist' => 'AC/DC', 'title' => 'Thunderstruck', 'section' => 'intro tapping', 'reference_url' => 'youtube.com/watch?v=v2AC41dglnM', 'timecode' => '0:10']]));
+upload($c, $good);
+$r = rc_submit_order(order_row($c['id']), 'mock');
+ok($r['next'] === 'order' && order_row($c['id'])['commercial_status'] === 'AWAITING_APPROVAL', 'custom request waits for approval');
+ok(!rc_one('SELECT id FROM payments WHERE order_id = ?', [$c['id']]), 'no payment created for a custom request');
+throws(fn() => rc_start_checkout(order_row($c['id']), 'mock'), 'custom request cannot be paid before approval');
+ok(rc_one("SELECT id FROM notifications WHERE dedupe_key = ?", ['tg:custom:' . $c['id']]) !== null, 'owner notified about the request');
+rc_custom_decision($c['id'], 'clarify', ['message' => 'Which tuning do you use?']);
+rc_customer_reply(order_row($c['id']), 'Standard E tuning');
+ok(str_contains(order_row($c['id'])['customer_problem'], 'Standard E'), 'customer answer stored');
+rc_custom_decision($c['id'], 'price', ['price' => '45', 'message' => 'Tapping section needs extra prep.']);
+ok(order_row($c['id'])['commercial_status'] === 'AWAITING_PAYMENT' && order_row($c['id'])['amount_cents'] == 4500, 'custom price set → awaiting payment');
+$r = rc_start_checkout(order_row($c['id']), 'mock');
+$pc = rc_one('SELECT * FROM payments WHERE order_id = ?', [$c['id']]);
+ok((int)$pc['amount_cents'] === 4500, 'checkout uses the server-side custom price');
+mock_event($pc, 'paid');
+ok(order_row($c['id'])['commercial_status'] === 'PAID', 'custom order paid after approval');
+$d = rc_create_order(form(['type' => 'custom', 'email' => 'g@example.com', 'custom' => ['artist' => 'Yngwie', 'title' => 'Far Beyond the Sun', 'reference_url' => 'youtube.com/x']]));
+upload($d, $good); rc_submit_order(order_row($d['id']));
+rc_custom_decision($d['id'], 'decline', ['message' => 'Neoclassical shred is outside what I teach.']);
+ok(order_row($d['id'])['commercial_status'] === 'DECLINED', 'declined request is closed');
+throws(fn() => rc_start_checkout(order_row($d['id']), 'mock'), 'declined request cannot be paid');
+
+echo "Production and delivery\n";
+$id = $o1['id'];
+rc_transition($id, 'production_status', 'IN_REVIEW', 'owner');
+rc_transition($id, 'production_status', 'NEEDS_CLARIFICATION', 'owner');
+ok(rc_can_replace_video(order_row($id)), 'customer may send a new video when asked');
+upload(['id' => $id], $good);
+ok(order_row($id)['production_status'] === 'READY_FOR_REVIEW', 'new video puts the order back in the queue');
+throws(fn() => rc_transition($id, 'production_status', 'DELIVERED'), 'cannot jump to DELIVERED');
+rc_transition($id, 'production_status', 'IN_REVIEW', 'owner');
+rc_transition($id, 'production_status', 'RECORDING', 'owner');
+$ob = rc_upload_begin(order_row($id), 'response_video', filesize($good), 'video/mp4');
+$ra = rc_one('SELECT * FROM media_assets WHERE id = ?', [$ob['assetId']]);
+rc_upload_chunk($ra, 0, (string)file_get_contents($good));
+ok(rc_upload_finish($ra)['validation_status'] === 'VALID', 'response video uploaded');
+rc_transition($id, 'production_status', 'READY_FOR_DELIVERY', 'owner');
+rc_transition($id, 'production_status', 'DELIVERED', 'owner');
+rc_notify_customer($id, 'delivered');
+$pub = rc_public_order(order_row($id));
+ok($pub['stage'] === 'delivered' && str_contains($pub['response']['url'], 'a=response'), 'customer page shows the delivered video');
+ok(!isset($pub['internal_notes']) && !array_key_exists('diagnosis', $pub), 'customer view has no internal notes');
+ok(!rc_can_replace_video(order_row($id)), 'video locked after delivery');
+ok(rc_order_by_token(str_repeat('a', 48)) === null && rc_order_by_token('../../etc') === null, 'unknown or malformed token finds nothing');
+
+echo "USDT (TRC-20)\n";
+$u = rc_create_order(form(['email' => 'u@example.com']));
+upload($u, $good);
+$r = rc_submit_order(order_row($u['id']), 'usdt_trc20');
+$pu = rc_one('SELECT * FROM payments WHERE order_id = ?', [$u['id']]);
+ok($pu['currency'] === 'USDT' && $pu['amount_cents'] > 2900 && $pu['amount_cents'] < 3000, 'unique amount 29.01–29.99 USDT');
+ok(str_starts_with($r['url'], '/pay/usdt.php?p=usdt_'), 'customer goes to the USDT page');
+$u2 = rc_create_order(form(['email' => 'u2@example.com']));
+upload($u2, $good);
+rc_submit_order(order_row($u2['id']), 'usdt_trc20');
+$pu2 = rc_one('SELECT * FROM payments WHERE order_id = ?', [$u2['id']]);
+ok($pu2['amount_cents'] !== $pu['amount_cents'], 'two open USDT payments never share an amount');
+$fx = $tmp . '/trongrid.json';
+$tx = fn($id, $cents, $to = 'TEunwGUHGjVZJ47eZznSh3EbRPn1q1Ra4p', $contract = RcUsdtProvider::CONTRACT) => ['transaction_id' => $id, 'to' => $to,
+    'value' => (string)($cents * 10000), 'block_timestamp' => time() * 1000, 'token_info' => ['address' => $contract]];
+file_put_contents($fx, json_encode(['data' => [
+    $tx('tx_wrong_amount', $pu['amount_cents'] + 1),
+    $tx('tx_wrong_token', $pu['amount_cents'], 'TEunwGUHGjVZJ47eZznSh3EbRPn1q1Ra4p', 'TXYZfakeTokenContractAddressAAAAAA'),
+    $tx('tx_other_wallet', $pu['amount_cents'], 'TOtherWalletAddressAAAAAAAAAAAAAAA'),
+]]));
+putenv("RC_TRONGRID_FIXTURE=$fx");
+ok(RcUsdtProvider::check() === 0 && order_row($u['id'])['commercial_status'] === 'AWAITING_PAYMENT', 'near misses (amount, token, wallet) do not pay the order');
+file_put_contents($fx, json_encode(['data' => [$tx('tx_good', $pu['amount_cents'])]]));
+ok(RcUsdtProvider::check() === 1 && order_row($u['id'])['commercial_status'] === 'PAID', 'exact amount to the wallet pays the order');
+rc_exec("UPDATE payments SET status = 'CREATED' WHERE id = ?", [$pu2['id']]);
+rc_exec('UPDATE payments SET amount_cents = ? WHERE id = ?', [$pu['amount_cents'], $pu2['id']]);
+ok(RcUsdtProvider::check() === 0 && order_row($u2['id'])['commercial_status'] === 'AWAITING_PAYMENT', 'one transaction can pay only one order');
+putenv('RC_TRONGRID_FIXTURE');
+rc_exec("UPDATE orders SET amount_cents = 2000 WHERE id = ?", [$u2['id']]);
+rc_exec("UPDATE payments SET status = 'FAILED' WHERE order_id = ?", [$u2['id']]);
+throws(fn() => rc_start_checkout(order_row($u2['id']), 'usdt_trc20'), 'USDT price 20 (RiffKiller\'s) is refused', 'cannot be paid in USDT');
+
+echo "Manual payment and refund\n";
+rc_exec("UPDATE orders SET amount_cents = 2900 WHERE id = ?", [$u2['id']]);
+ok(rc_mark_paid_manually($u2['id'], 'tx abc, 29.00 arrived') === 'applied' && order_row($u2['id'])['commercial_status'] === 'PAID', 'owner can record a payment by hand');
+rc_transition($u2['id'], 'commercial_status', 'REFUNDED', 'owner');
+ok(order_row($u2['id'])['commercial_status'] === 'REFUNDED', 'refund recorded');
+
+echo "Analytics and helpers\n";
+rc_track('landing_viewed', 'instagram'); rc_track('landing_viewed', 'instagram'); rc_track('not_an_event');
+ok((int)rc_one("SELECT count FROM analytics WHERE name = 'landing_viewed' AND source = 'instagram'")['count'] === 2, 'daily counters by source');
+ok(!rc_one("SELECT * FROM analytics WHERE name = 'not_an_event'"), 'unknown events are ignored');
+ok(gmdate('D', rc_add_business_days(gmmktime(12, 0, 0, 11, 27, 2026), 3)) === 'Wed', 'Friday + 3 business days = Wednesday');
+ok(rc_delete_order_media($d['id']) >= 1 && !is_dir(rc_storage('media/' . $d['id'])), 'videos can be deleted on request');
+
+echo "Russian customer\n";
+$ru = rc_create_order(form(['email' => 'ivan@example.com', 'name' => 'Иван', 'lang' => 'ru']));
+upload($ru, $good);
+rc_submit_order(order_row($ru['id']), 'mock');
+mock_event(rc_one('SELECT * FROM payments WHERE order_id = ?', [$ru['id']]), 'paid');
+$m = rc_one("SELECT * FROM notifications WHERE dedupe_key = ?", ['mail:cust:confirmed:' . $ru['id']]);
+ok($m && $m['subject'] === 'Ваш Riff Check подтверждён', 'Russian order gets a Russian email');
+
+echo "\n$pass passed, $fail failed\n";
+exec('rm -rf ' . escapeshellarg($tmp));
+exit($fail ? 1 : 0);

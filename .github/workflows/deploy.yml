@@ -43,6 +43,8 @@ jobs:
         run: php -v | head -1 && ffmpeg -version | head -1
       - run: npm ci
       - run: npm test
+      - name: Riff Check tests
+        run: php riffcheck/tests/run.php
       - run: find . -name '*.php' -not -path './node_modules/*' -print0 | xargs -0 -n1 php -l
       - run: bash -n scripts/deploy-remote.sh
 
@@ -80,7 +82,7 @@ jobs:
           git archive --format=tar.gz -o release.tgz HEAD
           dir="/tmp/riffkiller-release-$GITHUB_SHA"
           ssh prod "install -d -m 700 '$dir' && echo \"::notice::SSH ok: \$(hostname), user \$(id -un)\""
-          scp -q release.tgz scripts/deploy-remote.sh scripts/provision-riffcheck-host.sh "prod:$dir/"
+          scp -q release.tgz scripts/deploy-remote.sh scripts/provision-riffcheck-host.sh scripts/install-riffcheck-app.sh "prod:$dir/"
           echo "REMOTE_DIR=$dir" >> "$GITHUB_ENV"
 
       - name: ${{ env.MODE == 'apply' && 'Install on production' || 'Preflight (read-only)' }}
@@ -107,13 +109,20 @@ jobs:
         if: failure() && env.MODE == 'apply' && env.BACKUP_DIR != ''
         run: ssh prod "bash '$REMOTE_DIR/deploy-remote.sh' rollback '$BACKUP_DIR'"
 
+      - name: Install the Riff Check app
+        if: success() && env.MODE == 'apply'
+        timeout-minutes: 8
+        run: ssh prod "RIFFKILLER_ROOT='$RIFFKILLER_ROOT' bash '$REMOTE_DIR/install-riffcheck-app.sh' '$REMOTE_DIR/release.tgz'"
+
       - name: Provision and verify the Riff Check HTTPS host
         if: success() && env.MODE == 'apply'
         timeout-minutes: 5
         run: |
           ssh prod "RIFFKILLER_ROOT='$RIFFKILLER_ROOT' bash '$REMOTE_DIR/provision-riffcheck-host.sh'"
           curl --fail --silent --show-error --retry 3 --max-time 15 https://riffcheck.riffkiller.fun/ -o /tmp/riffcheck.html
-          cmp riff-check/index.html /tmp/riffcheck.html
+          cmp riffcheck/public/index.html /tmp/riffcheck.html
+          curl --fail --silent --show-error --retry 3 --max-time 15 https://riffcheck.riffkiller.fun/api/config.php | grep -q '"priceCents":2900'
+          test "$(curl -s -o /dev/null -w '%{http_code}' https://riffcheck.riffkiller.fun/admin/media.php?asset=1)" = 403
 
       - name: Clean up upload
         if: always() && env.REMOTE_DIR != ''
