@@ -1,6 +1,6 @@
 # Riff Check — current state
 
-_Last updated: 2026-11-28 by Claude. Update this file at the end of every session._
+_Last updated: 2026-11-28 by Codex. Update this file at the end of every session._
 
 ## Product in one paragraph
 
@@ -40,9 +40,11 @@ Full spec: `docs/PRODUCT.md`. Priorities (spec §38): 1) accept a paid order, 2)
 
 ## In progress (claims — one line per agent; remove yours when you stop)
 
-- Codex — `codex/riffcheck-band-cards` — illustrated band filters in the order form — 2026-11-28
+- _nobody_
 
 ## Open tasks and next action
+
+- Illustrated band filters are ready in [PR #100](https://github.com/mike-sabadash/riffkiller-site/pull/100), awaiting owner approval to merge and deploy. After deployment, verify card artwork and band selection on the live order form.
 
 | # | Task | Next action | Who |
 |---|---|---|---|

@@ -2,6 +2,14 @@
 
 Newest on top. Every agent adds one entry per session (format in `context/README.md`). Never delete entries.
 
+## 2026-11-28 12:28 UTC — Codex — illustrated band filters
+- Did: replaced the text pills on the first order step with scrollable band cards. Used six Riff Killer covers and a Riff Check guitar still for groups without a cover.
+- Branch / commits: `codex/riffcheck-band-cards` at `b5b83c4`, [PR #100](https://github.com/mike-sabadash/riffkiller-site/pull/100). Awaiting merge and deployment.
+- Verified: 87 PHP checks passed, changed PHP files linted, iPhone 13 e2e passed with group selection, mock checkout and delivery. Inspected phone screenshots.
+- Stopped at: PR open, production untouched.
+- Next: owner approves deployment, then agent merges and verifies the live band cards and filter. Backups remain the first unclaimed task.
+- Owner needs to: say when to publish the cards.
+
 ## 2026-11-28 12:30 UTC — Claude — handoff setup
 - Did: created `riffcheck/context/` (README protocol, STATE, DEVLOG, CODEX_PROMPT); AGENTS.md/CLAUDE.md now start from it.
 - Branch / commits: `claude/riffcheck-context` → merged to main.
