@@ -465,3 +465,24 @@
 })();
 
 ;document.addEventListener("DOMContentLoaded", function () { var link = document.querySelector(".back-to-hero"), hero = document.getElementById("hero"); if (!link || !hero) return; if (document.documentElement.lang === "ru") link.setAttribute("aria-label", "Наверх"); function sync() { link.hidden = hero.getBoundingClientRect().bottom > 64; } window.addEventListener("scroll", sync, {passive:true}); window.addEventListener("resize", sync); sync(); });
+
+;document.addEventListener("DOMContentLoaded", function () {
+  var accents = Array.from(document.querySelectorAll(".section__title em"));
+  if (!accents.length || !window.CSS || !CSS.supports("background-clip", "text") && !CSS.supports("-webkit-background-clip", "text")) return;
+  var pending = false;
+  function update() {
+    pending = false;
+    var height = window.innerHeight || document.documentElement.clientHeight;
+    accents.forEach(function (el) {
+      var rect = el.getBoundingClientRect();
+      var p = Math.max(0, Math.min(1, (height - rect.top) / (height * 0.45)));
+      p = p * p * (3 - 2 * p);
+      el.style.setProperty("--accent-progress", (p * 100).toFixed(2) + "%");
+      el.classList.add("accent-reveal");
+    });
+  }
+  function schedule() { if (!pending) { pending = true; window.requestAnimationFrame(update); } }
+  window.addEventListener("scroll", schedule, {passive:true});
+  window.addEventListener("resize", schedule);
+  update();
+});

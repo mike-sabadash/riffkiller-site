@@ -451,3 +451,9 @@ html[lang="en"] .top__menu-panel a[lang="en"], html[lang="ru"] .top__menu-panel 
 .back-to-hero[hidden] { display: none; }
 .back-to-hero:hover { color: #d6ef62; }
 #hero { scroll-margin-top: 64px; }
+
+/* Scroll-linked heading accent reveal; static accent without JS. */
+@media (prefers-reduced-motion: no-preference) {
+  .section__title em.accent-reveal { background-image: linear-gradient(90deg, #d6ef62 0%, #d6ef62 var(--accent-progress, 0%), #f0eff3 var(--accent-progress, 0%), #f0eff3 100%); background-clip: text; -webkit-background-clip: text; color: transparent; -webkit-text-fill-color: transparent; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+}
+@media (forced-colors: active) { .section__title em.accent-reveal { background: none; color: CanvasText; -webkit-text-fill-color: CanvasText; } }
