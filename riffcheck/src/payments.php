@@ -278,8 +278,8 @@ class RcLavaProvider implements RcPaymentProvider
         if ($product === '' || $cached !== '') return $cached;
         // A failed lookup is retried at most every 10 minutes, so pages never wait on lava.top repeatedly.
         if ((int)rc_setting('lava_offer_fail_at') > time() - 600) return '';
-        [$code, $data] = self::api('GET', '/api/v2/products?' . http_build_query(['contentCategories' => 'PRODUCT', 'productTypes' => 'CONSULTATION']));
-        if ($code !== 200) [$code, $data] = self::api('GET', '/api/v2/products');
+        // The product is link-only (hidden), and the list shows only visible products unless feedVisibility=ALL.
+        [$code, $data] = self::api('GET', '/api/v2/products?' . http_build_query(['contentCategories' => 'PRODUCT', 'feedVisibility' => 'ALL']));
         $found = '';
         $walk = function ($node) use (&$walk, $product, &$found) {
             if ($found !== '' || !is_array($node)) return;
@@ -288,6 +288,7 @@ class RcLavaProvider implements RcPaymentProvider
         };
         if ($code === 200) $walk($data);
         rc_log('lava_offer_lookup', ['code' => $code, 'found' => $found !== '']);
+        rc_set_setting('lava_offer_debug', json_encode(['at' => rc_now(), 'http' => $code, 'items' => is_array($data['items'] ?? null) ? count($data['items']) : null, 'found' => $found !== '']));
         if ($found !== '') rc_set_setting('lava_offer_for_' . $product, $found);
         else rc_set_setting('lava_offer_fail_at', (string)time());
         return $found;
