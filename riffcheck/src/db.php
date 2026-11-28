@@ -16,7 +16,7 @@ function rc_db(): PDO
     return $pdo;
 }
 
-const RC_SEED_VERSION = 2;
+const RC_SEED_VERSION = 3;
 
 /**
  * Catalog seed. Adds riffs that are missing (by slug) when the seed version grows; never overwrites what the
