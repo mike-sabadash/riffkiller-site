@@ -306,7 +306,7 @@
     $('#fileBar').style.width = (pct || 0) + '%';
     $('#fileBox').className = 'file' + (kind ? ' file--' + kind : '');
   }
-  function uploadErr(msg) { $('#uploadErr').textContent = msg || ''; }
+  function uploadErr(msg) { $('#uploadErr').textContent = msg ? T(msg) : ''; }
 
   function startUpload(file) {
     uploadErr(''); $('#toReview').disabled = true; state.uploaded = false; save();
@@ -320,7 +320,8 @@
     var proceed = function () { URL.revokeObjectURL(url); begin(file); };
     v.preload = 'metadata'; v.muted = true;
     v.onloadedmetadata = function () {
-      if (isFinite(v.duration) && v.duration > 125) { URL.revokeObjectURL(url); uiFile(file.name, fmtMB(file.size) + ' — ' + fmtDur(v.duration), 0, 'bad'); uploadErr(T('Your video is {d} long. Please keep it to 2 minutes or less — just the riff.', { d: fmtDur(v.duration) })); return; }
+      var maxDuration = state.config && state.config.maxDurationSeconds || 60;
+      if (isFinite(v.duration) && v.duration > maxDuration) { URL.revokeObjectURL(url); uiFile(file.name, fmtMB(file.size) + ' — ' + fmtDur(v.duration), 0, 'bad'); uploadErr('Please keep your video to 1 minute or less — just the riff.'); return; }
       proceed();
     };
     v.onerror = proceed;   // some formats can't be previewed in the browser; the server decides

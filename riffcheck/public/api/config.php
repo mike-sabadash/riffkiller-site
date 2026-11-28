@@ -17,6 +17,7 @@ rc_json([
     'testMode' => rc_test_mode(),
     'paymentMethods' => rc_payment_method_labels(),
     'riffs' => array_map(fn($r) => ['id' => (int)$r['id']] + $r, $riffs),
+    'maxDurationSeconds' => (int)RC_MAX_DURATION,
     'maxUploadMb' => intdiv(RC_MAX_UPLOAD_BYTES, 1024 * 1024),
     'problemMax' => RC_PROBLEM_MAX,
 ]);

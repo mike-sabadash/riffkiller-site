@@ -61,7 +61,7 @@
       case 'needs_clarification':
         title = 'I need one thing from you';
         body = (o.ownerMessage ? '<div class="notice">' + esc(o.ownerMessage) + '</div>' : '') + replyBox()
-          + '<p class="fine">If I asked for a new video, paste a link to it in your answer (Google Drive, Dropbox or an unlisted YouTube video).</p>' + summary + timeline;
+          + '<p class="fine">If I asked for a new video, keep it to 1 minute or less and paste a link in your answer (Google Drive, Dropbox or an unlisted YouTube video).</p>' + summary + timeline;
         break;
       case 'delivered':
         title = 'Your Riff Check is ready';

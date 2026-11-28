@@ -112,7 +112,7 @@ function rc_notify_customer(int $id, string $kind, array $extra = []): void
             'custom_accepted' => ['Да, я разберу ваш рифф', "Привет, $name!\n\nХорошие новости — я возьмусь за $riff.\n\nЦена: " . rc_money((int)$o['amount_cents'], $o['currency']) . ($msg ? "\n\n$msg" : '') . "\n\nКогда будете готовы, оплатите здесь: $link\n\nМайк"],
             'custom_clarify' => ['Короткий вопрос по вашему риффу', "Привет, $name!\n\nПрежде чем взяться за $riff, мне нужно уточнить:\n\n$msg\n\nОтветить можно на странице заказа: $link\n\nМайк"],
             'custom_declined' => ['О вашем запросе', "Привет, $name!\n\nСпасибо, что прислали $riff. К сожалению, взяться за него я не могу" . ($msg ? ":\n\n$msg" : '.') . "\n\nДеньги не списаны. Можно в любой момент выбрать рифф из списка: " . rc_base_url() . "/?lang=ru#order\n\nМайк"],
-            'clarification' => ['Riff Check: нужно кое-что уточнить', "Привет, $name!\n\nЯ начал разбирать ваш рифф ($riff), и мне нужно кое-что от вас, прежде чем записать ответ:\n\n$msg\n\nОтветить можно здесь: $link\n\nМайк"],
+            'clarification' => ['Riff Check: нужно кое-что уточнить', "Привет, $name!\n\nЯ начал разбирать ваш рифф ($riff), и мне нужно кое-что от вас, прежде чем записать ответ:\n\n$msg\n\nОтветить можно здесь: $link. Если я попросил новое видео, запишите рифф длительностью до 1 минуты и вставьте ссылку в ответ.\n\nМайк"],
             'delivered' => ['Ваш Riff Check готов', "Привет, $name!\n\nВаш личный разбор — $riff — готов.\n\nСмотреть: $link\n\nЕго можно пересматривать сколько угодно и скачать. Не спешите — и приятной практики.\n\nМайк"],
         ];
         if (!isset($ru[$kind])) return;
@@ -143,7 +143,7 @@ function rc_notify_customer(int $id, string $kind, array $extra = []): void
             break;
         case 'clarification':
             $subject = 'Your Riff Check: I need one thing from you';
-            $body = "Hi $name,\n\nI started on your riff ($riff), and I need one thing before I record your feedback:\n\n$msg\n\nYou can reply or upload a new video here: $link\n\nMike";
+            $body = "Hi $name,\n\nI started on your riff ($riff), and I need one thing before I record your feedback:\n\n$msg\n\nYou can reply here: $link. If I asked for a new video, keep it to 1 minute or less and paste the link in your reply.\n\nMike";
             break;
         case 'delivered':
             $subject = 'Your Riff Check is ready';

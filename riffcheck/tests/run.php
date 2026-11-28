@@ -30,7 +30,8 @@ function video(string $name, string $args): string
 $good = video('good.mp4', '-f lavfi -i testsrc=size=320x240:rate=15 -f lavfi -i sine=frequency=220 -t 8 -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest');
 $mov = video('good.mov', '-f lavfi -i testsrc=size=320x240:rate=15 -f lavfi -i sine -t 5 -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest -f mov');
 $silent = video('silent.mp4', '-f lavfi -i testsrc=size=320x240:rate=15 -t 5 -c:v libx264 -pix_fmt yuv420p');
-$long = video('long.mp4', '-f lavfi -i testsrc=size=160x120:rate=5 -f lavfi -i sine -t 131 -c:v libx264 -preset ultrafast -c:a aac -shortest');
+$minute = video('one-minute.mp4', '-f lavfi -i testsrc=size=160x120:rate=5 -f lavfi -i sine -t 60 -c:v libx264 -preset ultrafast -c:a aac -shortest');
+$long = video('one-minute-one-second.mp4', '-f lavfi -i testsrc=size=160x120:rate=5 -f lavfi -i sine -t 61 -c:v libx264 -preset ultrafast -c:a aac -shortest');
 $fake = sys_get_temp_dir() . '/rc-vid-fake.mp4'; file_put_contents($fake, str_repeat('not a video ', 100));
 $truncated = sys_get_temp_dir() . '/rc-vid-trunc.mp4'; file_put_contents($truncated, substr((string)file_get_contents($good), 0, (int)(filesize($good) * 0.4)));
 
@@ -78,7 +79,10 @@ ok(order_row($o1['id'])['upload_status'] === 'INVALID', 'upload_status INVALID')
 $a = upload($o1, $silent);
 ok($a['validation_status'] === 'INVALID' && str_contains($a['validation_error'], 'no sound'), 'video without sound is refused');
 $a = upload($o1, $long);
-ok($a['validation_status'] === 'INVALID' && str_contains($a['validation_error'], '2 minutes'), 'video over 2 minutes is refused');
+ok($a['validation_status'] === 'INVALID' && str_contains($a['validation_error'], '1 minute'), 'customer video at 61 seconds is refused');
+$a = upload($o1, $minute);
+ok($a['validation_status'] === 'VALID' && (float)$a['duration'] === 60.0, 'customer video at 60 seconds is accepted');
+ok(rc_probe_video($long, RC_MAX_RESPONSE_DURATION)['ok'], 'the owner can still send a response longer than 1 minute');
 $a = upload($o1, $truncated);
 ok($a['validation_status'] === 'INVALID', 'truncated video is refused');
 throws(fn() => rc_upload_begin(order_row($o1['id']), 'customer_video', 300 * 1024 * 1024, 'video/mp4'), 'file over 200 MB is refused before upload', '200 MB');
