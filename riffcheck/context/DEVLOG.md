@@ -2,6 +2,14 @@
 
 Newest on top. Every agent adds one entry per session (format in `context/README.md`). Never delete entries.
 
+## 2026-11-28 18:08 UTC — Codex — revised the hero concept against the Riff Killer reference
+- Did: grouped the headline, byline, description and order details at left and gave the guitar its own column on the right, following Mike's annotations. Restored the black-violet palette.
+- Branch / commits: standalone `hero-review/` prototype in the owner's workspace; no production code changes for this review.
+- Verified: rendered and inspected desktop and phone screenshots.
+- Stopped at: revised concept available for review.
+- Next: implement the concept if selected.
+- Owner needs to: no action for the live site.
+
 ## 2026-11-28 17:55 UTC — Codex — reviewed the hero and drew a concept
 - Did: reviewed the live headline's visual weight and the split between its headline and ordering information. Built a standalone English prototype with a benefit-first headline, Mike’s byline and a single reading column. Moved the image behind the primary action on mobile.
 - Branch / commits: no production code for this review. The preview is in the owner's workspace under `hero-review/`.
