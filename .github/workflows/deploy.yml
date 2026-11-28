@@ -123,6 +123,7 @@ jobs:
           cmp riffcheck/public/index.html /tmp/riffcheck.html
           curl --fail --silent --show-error --retry 3 --max-time 15 https://riffcheck.riffkiller.fun/api/config.php | grep -q '"priceCents":2900'
           test "$(curl -s -o /dev/null -w '%{http_code}' https://riffcheck.riffkiller.fun/admin/media.php?asset=1)" = 403
+          curl --fail --silent --show-error --max-time 15 https://riffcheck.riffkiller.fun/admin/ | grep -q 'name="password"'
 
       - name: Clean up upload
         if: always() && env.REMOTE_DIR != ''

@@ -117,7 +117,7 @@ server {
     listen [::]:443 ssl;
     server_name $host;
     root $root;
-    index index.html;
+    index index.html index.php;
 
     ssl_certificate $cert;
     ssl_certificate_key $key;
