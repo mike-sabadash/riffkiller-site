@@ -20,3 +20,5 @@ Then read `README.md`, `docs/BUSINESS_RULES.md` and `docs/ORDER_LIFECYCLE.md` be
 - Copy for customers: English by default; every new visible English string needs its Russian line in `public/js/i18n.js`.
 - Checks before a commit: `php riffcheck/tests/run.php`, `php -l` on changed PHP, e2e for UI changes, look at phone screenshots.
 - Work in `claude/…` or `codex/…` branches and open a PR. Once checks pass, merge to `main` to deploy immediately unless the owner asks to hold. Verify production before closing the task.
+
+- For homepage promos, use the shared slot and the responsive dimensions and image corners in [docs/BANNERS.md](docs/BANNERS.md).

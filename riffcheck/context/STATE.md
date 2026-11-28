@@ -14,7 +14,7 @@ Full spec: `docs/PRODUCT.md`. Priorities (spec §38): 1) accept a paid order, 2)
 ## Live
 
 - Site: https://riffcheck.riffkiller.fun (RU: `?lang=ru`), admin: https://riffcheck.riffkiller.fun/admin/ (owner's password).
-- Live commit: `da415e1` (main) — deployed 2026-11-28 by "Deploy RiffKiller". Verified carousel and custom riff form alignment on the live site.
+- Live commit: `547553a` (main) — deployed 2026-11-28 by "Deploy RiffKiller". Verified the EN/RU first screen and responsive promo slot on the live site.
 - Server: code `/var/www/riffcheck-app` (folder swap on deploy), data `/var/lib/riffcheck` (SQLite `riffcheck.sqlite`,
   `media/`, `.env`, `logs/`, `outbox/`), cron `/etc/cron.d/riffcheck` (payments-check every minute, cleanup daily).
 - Payments are **real**: card via lava.top (one-time product $29, link-only, product `e23c51de-13aa-4eb8-8215-f0a114b155a7`,
@@ -28,11 +28,12 @@ Full spec: `docs/PRODUCT.md`. Priorities (spec §38): 1) accept a paid order, 2)
 - Landing (EN default, RU switch), riffkiller.fun look: black, Inter, violet #9355E5, Unbounded for headings,
   hero photo + lighter annotated waveform with 4 frames and unboxed Unbounded numerals (`public/img/`).
 - 4-step order form without an account; chunked resumable upload; server-side video validation by content.
-- Illustrated band filters in the first order step, with a filled label and a brighter cover for the selected band. The carousel has arrows and swipe, and stays under the header as the page scrolls through the riff list. The landing has a smaller EN/RU title, Riff Killer button styling and a lime slot counter.
+- Illustrated band filters in the first order step, with a filled label and a brighter cover for the selected band. The carousel has arrows and swipe, and stays under the header as the page scrolls through the riff list. The landing title uses the section title scale and explicitly asks for a video of the customer playing. Mike introduces his personal video reply. The site defaults to English.
 - Catalog: 220 classic rock / hard rock / blues-rock riffs (20 in each of 11 categories, including More classics) (`database/seeds/riffs.json`,
   `RC_SEED_VERSION` in `src/db.php`). Every seeded passage has an editorial difficulty level shown in EN/RU. "Classic rock only, no metal" stated in form, scope and FAQ.
 - Order lifecycle with 3 status fields (`src/lifecycle.php`); weekly capacity 5 + waitlist; custom riff = owner approves
   before payment (accept / custom price / question / decline).
+- Reusable promotional placement above the header. The current Riff Killer campaign is in the `site-promo` block of `public/index.html`; update the artwork, EN/RU strings, billing destination and both date attributes together for the next campaign. It is hidden outside its configured window.
 - Support contact in the landing footer and legal pages is lostvoxmusic@gmail.com.
 - Catalog checkout offers the standard price and the $5 option introduced by PR #104; real charges were not part of this verification.
 - Payments: `src/payments.php` (mock, lava, usdt_trc20), idempotent, amount checked, owner can mark paid by hand.
@@ -43,7 +44,7 @@ Full spec: `docs/PRODUCT.md`. Priorities (spec §38): 1) accept a paid order, 2)
 
 ## In progress (claims — one line per agent; remove yours when you stop)
 
-- Codex — codex/riffcheck-riffkiller-banner — responsive promotional banner — 2026-11-28
+- _nobody_
 
 ## Open tasks and next action
 

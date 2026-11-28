@@ -2,6 +2,30 @@
 
 Newest on top. Every agent adds one entry per session (format in `context/README.md`). Never delete entries.
 
+## 2026-11-28 17:55 UTC — Codex — compact promotion and independent artwork corners
+- Did: reduced banner dimensions for desktop, tablet and mobile. Reframed mobile artwork according to the owner's crop, preserved the feature list and offer details, rounded all four corners of the artwork separately, and made the mobile yellow badge text smaller, less bold and optically centered, then lowered the whole badge 2 px against the mobile brand label. Added base breakpoints and sizing rules in `docs/BANNERS.md`.
+- Branch / commits: PR #115 (`10a73d5`) deployed at `b191573`; PR #116 (`cc67551`) deployed at `e57cd5b`; PR #117 (`bcdca39`) deployed at `547553a` (run `46172806911`).
+- Verified: 94 PHP checks, lint and full phone-size mock order. Inspected photos and checked production slot geometry, artwork radius, badge styling, expiry behavior and billing destination at 1320, 900, 390 and 320 px.
+- Stopped at: live and verified.
+- Next: change promo artwork, offer copy, URL and dates together for a future campaign; any agent may start task 6.
+- Owner needs to: no action for this release.
+
+## 2026-11-28 17:55 UTC — Codex — first-person hero for personal riff reviews
+- Did: replaced the slogan with an explicit request for a video of the customer playing and a promise that Mike reviews it personally. Used the section heading scale and updated the EN/RU first-person intro and social preview title.
+- Branch / commits: `codex/riffcheck-personal-hero` at `176c4e0`, PR #114 merged and deployed at `cf420c5`.
+- Verified: 94 PHP checks and lint, local mock order through delivery, screenshots and production browser checks of the English default, Russian translation, title sizing and promo in desktop and phone viewports.
+- Stopped at: live and verified.
+- Next: any agent starts task 6, then task 7.
+- Owner needs to: no action for this release.
+
+## 2026-11-28 17:55 UTC — Codex — permanent promotion slot and responsive Riff Killer campaign
+- Did: placed a reusable promotion above the header. Used the supplied Figma layers for desktop and tablet, with translatable offer text and the feature list beneath the AC/DC logo on mobile. Linked the offer to Riff Killer billing. The campaign is visible in the same Pacific-time window as the $63 yearly price.
+- Branch / commits: PR #112 (`955c000`) deployed at `d8703f0`, and mobile feature-list PR #113 (`951c5c6`) deployed at `762b64e`.
+- Verified: 94 PHP checks and lint, local mobile mock checkout to delivery, looked at screenshots. Verified top placement, carousel-independent layout, dates and CTA at 1320, 900, 390 and 320 px on production. The Riff Killer billing options reported $63 for the yearly sale.
+- Stopped at: live and verified.
+- Next: to rotate the promotion, replace the campaign content and date attributes together. Any agent may start task 6.
+- Owner needs to: no action for this release.
+
 ## 2026-11-28 15:45 UTC — Codex — refined carousel and custom form alignment
 - Did: centered matching carousel arrows, aligned custom riff inputs, softened the selected card fill and dimmed other covers.
 - Branch / commits: `codex/riffcheck-control-alignment` at `f7dd57e`, PR #111 merged and deployed at `da415e1`.
