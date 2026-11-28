@@ -79,7 +79,7 @@ p { margin: 0 0 1em; }
   .site-promo__banner { aspect-ratio: auto; max-width: 440px; }
   .site-promo__art { position: relative; aspect-ratio: 2.4; background-size: auto 125%; background-position: 12% bottom; }
   .site-promo__artist { top: 12px; left: 12px; width: 82px; height: auto; }
-  .site-promo__features { display: none; }
+  .site-promo__features { top: 53px; left: 12px; max-width: 48%; padding-left: 12px; color: #f2e8e4; font-size: 9px; line-height: 1.35; text-shadow: 0 1px 3px #000, 0 1px 5px #000; }
   .site-promo__offer { position: relative; display: block; width: auto; height: auto; }
   .site-promo__offer-image, .site-promo__flare { display: none; }
   .site-promo__mobile { display: grid; justify-items: start; gap: 5px; padding: 10px 12px 12px; }
