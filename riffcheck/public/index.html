@@ -12,7 +12,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%239355e5'/%3E%3Cpath d='M7 18h3l2-7 3 12 3-15 2 10h5' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preload" href="/fonts/unbounded-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/rc.css?v=21">
+<link rel="stylesheet" href="/css/rc.css?v=22">
 </head>
 <body>
 <!-- Keep the slot and replace the campaign content, assets, URL and dates together. -->
@@ -56,8 +56,13 @@
       <div class="wrap">
         <div class="hero__content">
           <h1 class="hero__title"><span>Your riff.</span> <span>My video <em>review.</em></span></h1>
-          <p class="hero__byline">Mike Sabadash · Guitarist</p>
-          <p class="hero__lead">Send a short video of yourself playing one riff. I’ll show you what to fix and how to practice it.</p>
+          <div class="hero__intro">
+            <img class="hero__portrait" src="/media/mike.jpg" alt="" width="46" height="46">
+            <div>
+              <p class="hero__byline">Mike Sabadash · Guitarist</p>
+              <p class="hero__lead">Send a short video of yourself playing one riff. I’ll show you what to fix and how to practice it.</p>
+            </div>
+          </div>
           <div class="hero__action">
             <a class="btn" href="#order" data-cta="hero">Get my riff reviewed</a>
             <span class="offer__price"><strong data-price>$29</strong> <small>per riff</small></span>
@@ -295,7 +300,7 @@
 
   <section class="section" id="who">
     <div class="wrap author">
-      <img class="author__photo" id="authorPhoto" src="/media/mike.jpg" alt="Mike Sabadash with his guitar in the studio" width="420" height="525" loading="lazy" hidden>
+      <img class="author__photo" id="authorPhoto" src="/media/mike.jpg" alt="Portrait of Mike Sabadash" width="150" height="150" loading="lazy" hidden>
       <div>
         <h2 class="section__title">Who's checking your riff?</h2>
         <p class="author__name">Mike Sabadash</p>
@@ -486,7 +491,7 @@
     </nav>
   </div>
 </footer>
-<script src="/js/i18n.js?v=9"></script>
+<script src="/js/i18n.js?v=10"></script>
 <script src="/js/rc.js?v=13"></script>
 </body>
 </html>

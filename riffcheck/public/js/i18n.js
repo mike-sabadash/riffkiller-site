@@ -65,7 +65,7 @@
     'A demonstration of the correct technique.': 'Показываю, как играть правильно.',
     'Practical exercises you can use immediately.': 'Упражнения, которые можно начать сразу.',
     'Sample Riff Check, recorded for this page.': 'Пример Riff Check, записанный для этой страницы.',
-    'Mike Sabadash with his guitar in the studio': 'Майк Сабадаш с гитарой в студии',
+    'Portrait of Mike Sabadash': 'Портрет Майка Сабадаша',
     "Who's checking your riff?": 'Кто проверяет ваш рифф?',
     'Mike Sabadash': 'Майк Сабадаш',
     "Guitarist, music producer and the player behind the riff videos you've seen on Instagram, Facebook and YouTube. Classic rock, blues and blues-rock — AC/DC, Led Zeppelin, Black Sabbath, Van Halen.": 'Гитарист, музыкальный продюсер, автор роликов с риффами в Instagram, Facebook и YouTube. Классический рок, блюз и блюз-рок — AC/DC, Led Zeppelin, Black Sabbath, Van Halen.',
