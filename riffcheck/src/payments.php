@@ -217,7 +217,7 @@ class RcLavaProvider implements RcPaymentProvider
         $url = rc_base_url() . '/order.html?t=' . $order['access_token'];
         [$code, $data] = self::api('POST', '/api/v3/invoice', [
             'email' => $full['customer_email'],
-            'offerId' => self::offerId(),
+            'offerId' => ((int)$order['amount_cents'] === 500 && $order['order_type'] === 'catalog') ? '8136fb3b-c694-41b6-94e2-6e24328c0be3' : self::offerId(),
             'currency' => 'USD',
             'periodicity' => 'ONE_TIME',
             'buyerLanguage' => 'EN',

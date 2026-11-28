@@ -379,6 +379,8 @@
       ['Price', state.type === 'custom' ? 'After I review your request' : c.price], ['Delivery', T('Within {n} business days of payment', { n: c.turnaroundDays })]];
     $('#summary').innerHTML = rows.map(function (r) { return '<div><dt>' + esc(T(r[0])) + '</dt><dd>' + esc(T(r[1])) + '</dd></div>'; }).join('');
     var btn = $('#submitBtn');
+    $('#discountBtn').hidden = state.type === 'custom';
+    $('#discountBtn').textContent = T('Pay {price}', { price: '$5' });
     if (state.type === 'custom') {
       btn.textContent = T('Request a Riff Check'); $('#methods').hidden = true;
       $('#fine').textContent = T('No payment now. I\'ll reply by email, usually within two business days.');
@@ -388,20 +390,22 @@
       $('#fine').textContent = T(c.testMode ? 'Test mode — no money will be charged.' : 'You\'ll pay on a secure payment page. Your video and order are already saved.');
     }
   }
-  $('#submitBtn').addEventListener('click', function () {
-    var btn = this; btn.disabled = true; $('#submitErr').textContent = '';
+  function submitCheckout() {
+    var btn = this; $('#submitBtn').disabled = true; $('#discountBtn').disabled = true; $('#submitErr').textContent = '';
     var label = btn.textContent; btn.textContent = T('One moment…');
-    api('/api/order.php', { action: 'submit', token: state.token, method: state.method, publish: !!formValues().publish }).then(function (d) {
+    api('/api/order.php', { action: 'submit', token: state.token, tariff: btn.id === 'discountBtn' ? 'discount' : 'standard', method: state.method, publish: !!formValues().publish }).then(function (d) {
       track(state.type === 'custom' ? 'custom_request_submitted' : 'checkout_started');
       try { localStorage.setItem('rc_last_order', state.token); } catch (e) { /* ignore */ }
       sessionStorage.removeItem(KEY);
       location.href = d.url;
     }).catch(function (d) {
-      btn.disabled = false; btn.textContent = label;
+      $('#submitBtn').disabled = false; $('#discountBtn').disabled = false; btn.textContent = label;
       if (d.error === 'full') { showFull(true); return; }
       $('#submitErr').textContent = d.error || 'Something went wrong. Your order is saved — try again in a moment.';
     });
-  });
+  }
+  $('#submitBtn').addEventListener('click', submitCheckout);
+  $('#discountBtn').addEventListener('click', submitCheckout);
 
   // ---- restore a draft after a reload --------------------------------------
   function restore() {
