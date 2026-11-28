@@ -61,7 +61,7 @@ p { margin: 0 0 1em; }
 /* ---- Promotional placement ------------------------------------------- */
 .site-promo { padding: 14px 20px 12px; background: #000; }
 .site-promo__banner { position: relative; overflow: hidden; max-width: 1100px; aspect-ratio: 1100 / 184; border-radius: 12px; margin: 0 auto; background: #050403; }
-.site-promo__art { position: absolute; inset: 0; background: url(/img/riffkiller-promo/artwork-desktop.png) left bottom / 100% auto no-repeat; }
+.site-promo__art { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; background: url(/img/riffkiller-promo/artwork-desktop.png) left bottom / 100% auto no-repeat; }
 .site-promo__artist { position: absolute; top: 12%; left: 32px; width: 130px; height: 57px; }
 .site-promo__features { position: absolute; top: 52%; left: 26px; margin: 0; padding-left: 18px; color: rgba(255,255,255,.65); font: 500 clamp(10px, 1.2vw, 12px)/1.45 var(--font); }
 .site-promo__offer { position: absolute; top: 0; right: 0; width: 33.45%; height: 100%; color: #fff; text-decoration: none; }
@@ -84,7 +84,7 @@ p { margin: 0 0 1em; }
   .site-promo__offer-image, .site-promo__flare { display: none; }
   .site-promo__mobile { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: start; gap: 5px 8px; padding: 8px 12px 10px; }
   .site-promo__brand { font: 600 14px/1.15 var(--display); }
-  .site-promo__badge { color: #0b0900; background: #e3bf08; border-radius: 12px; padding: 3px 8px; font: 750 clamp(9px, 2.5vw, 11px)/1.25 var(--font); text-transform: uppercase; }
+  .site-promo__badge { color: #0b0900; background: #e3bf08; border-radius: 12px; padding: 4px 8px 2px; font: 650 clamp(8.5px, 2.35vw, 10.5px)/1.25 var(--font); text-transform: uppercase; }
   .site-promo__price { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; font-size: 13px; line-height: 1.15; }
   .site-promo__price strong { font-size: 32px; line-height: 1.05; }
   .site-promo__price del { color: #92909a; }
