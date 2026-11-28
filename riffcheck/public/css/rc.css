@@ -427,3 +427,9 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--l
 .section__title em { color: #d6ef62; font-style: normal; }
 .take__wave { border: 0; border-radius: 0; background: none; width: 100vw; margin-left: calc(50% - 50vw); }
 .author__photo { height: auto; aspect-ratio: 1; object-fit: contain; }
+
+/* Responsive supplied promo artwork */
+.site-promo__picture, .site-promo__picture .site-promo__replacement { display: block; width: 100%; height: auto; }
+.site-promo__banner:has(.site-promo__picture) { min-height: 0; }
+.site-promo__banner:has(.site-promo__picture) .site-promo__art,
+.site-promo__banner:has(.site-promo__picture) .site-promo__offer { display: none; }
