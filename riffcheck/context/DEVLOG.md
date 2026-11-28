@@ -2,6 +2,12 @@
 
 Newest on top. Every agent adds one entry per session (format in `context/README.md`). Never delete entries.
 
+## 2026-11-28 — Riff Check — final landing polish
+- Five requested changes only: smooth hero top boundary; supplied AC/DC PNG banner with 20px corners; supplied author portrait; lime accents in major section headings; edge-to-edge waveform without border.
+- Kept existing payment, promo schedule, order flow, and mobile promo fallback unchanged.
+- Verified before commit: `git diff --check`; `php riffcheck/tests/run.php` — 94 passed, 0 failed.
+- Branch: `codex/riffcheck-final-polish`. Release via PR to main and existing deployment workflow.
+
 ## 2026-11-28 19:17 UTC — Codex — implemented the Figma hero draft
 - Did: rebuilt the first screen with native text, the supplied portrait next to Mike's introduction, and the existing order controls. Reused the uncropped guitar photo with a soft fade, and stacked it below the offer on phones. Added the same portrait to the author section.
 - Branch / commits: `codex/riffcheck-hero-portrait` at `b397151`, PR #120 merged at `56c64cc` (deploy `46180342475`). PR #121 (`091414f`) fixed loading in the author section, merged at `5a9faf1` (deploy `46180612657`).

@@ -413,3 +413,17 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--l
   /* Phone: the four frames sit in a row under the waveform, covering the marker lines there. */
   .take__thumbs { position: relative; z-index: 2; background: #0b0b10; padding-bottom: 16px; margin-bottom: -26px; border-radius: 0 0 var(--radius) var(--radius); }
 }
+
+/* Riff Check: requested landing-only refinements. */
+.hero__stage { background: linear-gradient(180deg, #000 0%, transparent 90px), radial-gradient(ellipse at 85% 35%, #1b1128, #0e0b15 44%, #08080c 79%); }
+.site-promo__replacement { display: none; }
+.site-promo__banner { border-radius: 20px; }
+@media (min-width: 701px) {
+  .site-promo__banner { min-height: 0; }
+  .site-promo__replacement { display: block; width: 100%; height: auto; }
+  .site-promo__banner:has(.site-promo__replacement) .site-promo__art,
+  .site-promo__banner:has(.site-promo__replacement) .site-promo__offer { display: none; }
+}
+.section__title em { color: #d6ef62; font-style: normal; }
+.take__wave { border: 0; border-radius: 0; background: none; width: 100vw; margin-left: calc(50% - 50vw); }
+.author__photo { height: auto; aspect-ratio: 1; object-fit: contain; }
