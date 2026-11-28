@@ -120,8 +120,20 @@
     var groups = [];
     order.forEach(function (a) { var g = count[a] >= 3 ? a : 'More classics'; if (groups.indexOf(g) < 0) groups.push(g); });
     if (groups.indexOf('More classics') >= 0) { groups.splice(groups.indexOf('More classics'), 1); groups.push('More classics'); }
+    var covers = new Map([
+      ['Led Zeppelin', '/img/bands/led-zeppelin.jpg'],
+      ['Deep Purple', '/img/bands/deep-purple.jpg'],
+      ['Black Sabbath', '/img/bands/black-sabbath.jpg'],
+      ['The Rolling Stones', '/img/bands/rolling-stones.jpg'],
+      ['AC/DC', '/img/bands/ac-dc.jpg'],
+      ['Jimi Hendrix', '/img/bands/jimi-hendrix.jpg']
+    ]);
     groups.forEach(function (g, i) {
-      bands.insertAdjacentHTML('beforeend', '<button type="button" class="band" aria-pressed="' + (i === 0) + '" data-group="' + esc(g) + '">' + esc(T(g)) + '</button>');
+      var src = covers.get(g) || '/img/take-1.webp';
+      bands.insertAdjacentHTML('beforeend',
+        '<button type="button" class="band" aria-pressed="' + (i === 0) + '" data-group="' + esc(g) + '">'
+        + '<img class="band__cover" src="' + src + '" width="480" height="270" alt="" loading="lazy" decoding="async">'
+        + '<span class="band__name">' + esc(T(g)) + '</span></button>');
     });
     riffs.forEach(function (r) {
       var other = group(r) === 'More classics';

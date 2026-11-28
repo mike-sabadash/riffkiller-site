@@ -23,9 +23,16 @@ const must = (c, m) => { if (!c) throw new Error('FAILED: ' + m); console.log(' 
   must(await p.locator('.riff').count() >= 3, 'catalog riffs listed');
 
   await p.click('.hero [data-cta=hero]');
+  await p.locator('#bands').screenshot({ path: `${OUT}/02-phone-band-cards.png` });
+  const band = p.getByRole('button', { name: 'Jimi Hendrix', exact: true });
+  await band.click();
+  must(await band.getAttribute('aria-pressed') === 'true', 'band card indicates selection');
+  await band.locator('img').evaluate(img => img.decode());
+  must(await p.locator('.riff:visible').first().textContent().then(t => t.includes('Jimi Hendrix')), 'band card filters the riff list');
+  await p.locator('#bands').screenshot({ path: `${OUT}/02-phone-band-selected.png` });
   await p.locator('[data-next]').first().click();
   must(await p.locator('[data-err=riffId]').textContent() !== '', 'step 1 asks to choose a riff');
-  await p.locator('.riff').nth(1).click();
+  await p.locator('.riff:visible').nth(1).click();
   await p.locator('.step[data-step="1"] [data-next]').click();
   await p.fill('#fName', 'John');
   await p.fill('#fEmail', 'john@example.com');
