@@ -37,6 +37,8 @@ const fake=http.createServer((req,res)=>{
 });
 let site;
 before(async()=>{
+    // Exercise standard prices even when CI runs during a live promotion.
+    process.env.BILLING_NOW = String(Date.UTC(2026, 10, 13) / 1000);
     await new Promise(r=>fake.listen(0,'127.0.0.1',r));
     const base='http://127.0.0.1:'+fake.address().port;
     site=await startSite({env:[

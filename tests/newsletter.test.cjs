@@ -93,7 +93,10 @@ test('a scheduled riff opens by itself at 10:00 Moscow time; one that is not rea
 });
 
 test('release day: one email with the new riff, the free riff of the week and the vote for community readers',async()=>{
-    php(`nl_save('newsletter-polls.json',['polls'=>[['id'=>'poll01','question'=>'Which riff next?','options'=>['Enter Sandman','Back in Black'],'from'=>'2026-11-10','until'=>'2026-11-20']]]);`);
+    // The email uses a fixed send date, while its vote link checks today's date.
+    const today = new Date().toISOString().slice(0, 10);
+    const pollUntil = today > '2026-11-20' ? today : '2026-11-20';
+    php(`nl_save('newsletter-polls.json',['polls'=>[['id'=>'poll01','question'=>'Which riff next?','options'=>['Enter Sandman','Back in Black'],'from'=>'2026-11-10','until'=>'${pollUntil}']]]);`);
     const r=run(at(13,15,30));
     const m=r.sent.find(s=>s.to==='jimmy.page@example.com');
     assert.ok(m,'Moscow reader got it');

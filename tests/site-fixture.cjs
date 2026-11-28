@@ -13,6 +13,8 @@ async function startSite(options = {}) {
     if (options.google) {
         env+='GOOGLE_CLIENT_ID=fixture.apps.googleusercontent.com\nGOOGLE_CLIENT_SECRET=fixture-secret\n';
         fs.copyFileSync(path.join(__dirname,'google-provider.fixture.php'),path.join(dir,'google-provider.fixture.php'));
+        // PHP can prepend on both the dev router and the target script.
+        fs.writeFileSync(path.join(dir,'google-prepend.php'), "<?php require_once __DIR__ . '/google-provider.fixture.php';");
     }
     fs.writeFileSync(path.join(dir,'.env'),env);
     for (const name of ['riffs.json','collections.json']) fs.copyFileSync(path.join(root,'data',name),path.join(dir,'data',name));
@@ -37,7 +39,7 @@ return false;
 `);
     const port=await new Promise(resolve=>{const server=net.createServer();server.listen(0,'127.0.0.1',()=>{const p=server.address().port;server.close(()=>resolve(p));});});
     let log='';
-    const server=spawn(process.env.PHP_BIN||'php',['-d','session.save_path='+path.join(dir,'sessions'),...(options.google?['-d','auto_prepend_file='+path.join(dir,'google-provider.fixture.php')]:[]),'-S','127.0.0.1:'+port,'-t',dir,path.join(dir,'router.php')],{stdio:['ignore','ignore','pipe']});
+    const server=spawn(process.env.PHP_BIN||'php',['-d','session.save_path='+path.join(dir,'sessions'),...(options.google?['-d','auto_prepend_file='+path.join(dir,'google-prepend.php')]:[]),'-S','127.0.0.1:'+port,'-t',dir,path.join(dir,'router.php')],{stdio:['ignore','ignore','pipe']});
     server.stderr.on('data',data=>{log+=data});server.on('error',error=>{log+=error.message});
     const base='http://127.0.0.1:'+port;
     // Signs in to /admin/ and returns the session cookie the admin editors use.
