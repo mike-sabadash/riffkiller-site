@@ -464,7 +464,7 @@
   }
 })();
 
-;document.addEventListener("DOMContentLoaded", function () { var link = document.querySelector(".back-to-hero"), hero = document.getElementById("hero"); if (!link || !hero) return; if (document.documentElement.lang === "ru") link.setAttribute("aria-label", "Наверх"); function sync() { link.hidden = hero.getBoundingClientRect().bottom > 64; } window.addEventListener("scroll", sync, {passive:true}); window.addEventListener("resize", sync); sync(); });
+;document.addEventListener("DOMContentLoaded", function () { var link = document.querySelector(".back-to-hero"), hero = document.getElementById("hero"); if (!link || !hero) return; if (document.documentElement.lang === "ru") link.setAttribute("aria-label", "Наверх"); link.addEventListener("click", function(e) { e.preventDefault(); window.scrollTo({top:0, behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"}); }); function sync() { link.hidden = hero.getBoundingClientRect().bottom > 64; } window.addEventListener("scroll", sync, {passive:true}); window.addEventListener("resize", sync); sync(); });
 
 ;document.addEventListener("DOMContentLoaded", function () {
   var accents = Array.from(document.querySelectorAll(".section__title em"));
@@ -475,7 +475,7 @@
     var height = window.innerHeight || document.documentElement.clientHeight;
     accents.forEach(function (el) {
       var rect = el.getBoundingClientRect();
-      var p = Math.max(0, Math.min(1, (height - rect.top) / (height * 0.45)));
+      var p = Math.max(0, Math.min(1, (height - rect.top) / (height * 0.50)));
       p = p * p * (3 - 2 * p);
       el.style.setProperty("--accent-progress", (p * 100).toFixed(2) + "%");
       el.classList.add("accent-reveal");
@@ -486,3 +486,5 @@
   window.addEventListener("resize", schedule);
   update();
 });
+
+;document.addEventListener("DOMContentLoaded", function () { var step = document.querySelector('.step[data-step="1"]'), nav = step && step.querySelector(".nav"), rail = step && step.querySelector(".catalog__rail"); if (!nav || !rail) return; var pending = false; function sync() { pending = false; var r = rail.getBoundingClientRect(), header = document.querySelector(".top"), top = header ? header.getBoundingClientRect().bottom : 0; nav.classList.toggle("rc-nav-sticky", !step.hidden && rail.getClientRects().length > 0 && r.top <= top + 1 && step.getBoundingClientRect().bottom > top + nav.offsetHeight); } function schedule() { if (!pending) { pending = true; requestAnimationFrame(sync); } } window.addEventListener("scroll", schedule, {passive:true}); window.addEventListener("resize", schedule); step.addEventListener("click", schedule); sync(); });
