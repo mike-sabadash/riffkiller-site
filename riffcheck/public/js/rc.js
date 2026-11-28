@@ -463,3 +463,5 @@
     }
   }
 })();
+
+;document.addEventListener("DOMContentLoaded", function () { var link = document.querySelector(".back-to-hero"), hero = document.getElementById("hero"); if (!link || !hero) return; if (document.documentElement.lang === "ru") link.setAttribute("aria-label", "Наверх"); function sync() { link.hidden = hero.getBoundingClientRect().bottom > 64; } window.addEventListener("scroll", sync, {passive:true}); window.addEventListener("resize", sync); sync(); });
