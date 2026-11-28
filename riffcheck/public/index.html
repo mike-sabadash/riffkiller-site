@@ -12,7 +12,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%239355e5'/%3E%3Cpath d='M7 18h3l2-7 3 12 3-15 2 10h5' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preload" href="/fonts/unbounded-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/rc.css?v=19">
+<link rel="stylesheet" href="/css/rc.css?v=20">
 </head>
 <body>
 <!-- Keep the slot and replace the campaign content, assets, URL and dates together. -->
@@ -53,28 +53,28 @@
 
 <main>
   <section class="hero">
-    <picture class="hero__img">
-      <source media="(max-width: 700px)" srcset="/img/hero-m.webp" type="image/webp">
-      <source media="(max-width: 700px)" srcset="/img/hero-m.jpg">
-      <source srcset="/img/hero.webp" type="image/webp">
-      <img src="/img/hero.jpg" alt="" width="1703" height="924" fetchpriority="high" decoding="async">
-    </picture>
-    <div class="wrap">
-      <div class="hero__top">
-      <h1 class="section__title hero__title">Send a video of yourself playing a riff. I’ll review it personally.</h1>
-      <div class="hero__grid">
-        <p class="hero__lead">I’m Mike Sabadash. I’ll watch your clip and show you what to fix in a video just for you.</p>
-        <div class="hero__buy">
-          <div class="offer">
-            <span class="offer__price"><span data-price>$29</span><small>per riff</small></span>
-            <span class="offer__time">Delivered within <span data-days>3</span> business days</span>
+    <div class="hero__stage">
+      <div class="wrap">
+        <div class="hero__content">
+          <h1 class="hero__title"><span>Your riff.</span> <span>My video <em>review.</em></span></h1>
+          <p class="hero__byline">Mike Sabadash · Guitarist</p>
+          <p class="hero__lead">Send a short video of yourself playing one riff. I’ll show you what to fix and how to practice it.</p>
+          <div class="hero__action">
+            <a class="btn" href="#order" data-cta="hero">Get my riff reviewed</a>
+            <span class="offer__price"><strong data-price>$29</strong> <small>per riff</small></span>
           </div>
-          <a class="btn" href="#order" data-cta="hero">Get My Riff Check</a>
-          <p class="slots" id="slots" aria-live="polite"></p>
+          <div class="hero__facts">
+            <span>Within <span data-days>3</span> business days</span>
+            <span class="slots" id="slots" aria-live="polite"></span>
+          </div>
         </div>
       </div>
-      </div>
-
+      <picture class="hero__img">
+        <source srcset="/img/hero.webp" type="image/webp">
+        <img src="/img/hero.jpg" alt="" width="1703" height="924" fetchpriority="high" decoding="async">
+      </picture>
+    </div>
+    <div class="wrap">
       <figure class="take" aria-labelledby="takeCaption">
         <div class="take__head"><span id="takeCaption">What a Riff Check looks like: your take, three things I'd fix</span><span aria-hidden="true">0:00 — 0:18</span></div>
         <div class="take__wave">
@@ -487,7 +487,7 @@
     </nav>
   </div>
 </footer>
-<script src="/js/i18n.js?v=8"></script>
-<script src="/js/rc.js?v=12"></script>
+<script src="/js/i18n.js?v=9"></script>
+<script src="/js/rc.js?v=13"></script>
 </body>
 </html>
