@@ -132,7 +132,7 @@ function admin_deliver(int $id): void
 function admin_head(string $title): void
 {
     echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">'
-        . '<title>' . htmlspecialchars($title) . ' — Riff Check admin</title><link rel="stylesheet" href="/css/rc.css?v=10"><link rel="stylesheet" href="/admin/admin.css?v=2"></head><body class="adm">';
+        . '<title>' . htmlspecialchars($title) . ' — Riff Check admin</title><link rel="stylesheet" href="/css/rc.css?v=11"><link rel="stylesheet" href="/admin/admin.css?v=2"></head><body class="adm">';
 }
 
 function admin_nav(string $p): void
