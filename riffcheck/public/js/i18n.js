@@ -7,7 +7,7 @@
     'Riff Check — personal video feedback on your guitar riff': 'Riff Check — персональный видеоразбор вашего гитарного риффа',
     'Test mode: payments are simulated and no money is charged.': 'Тестовый режим: оплата имитируется, деньги не списываются.',
     'Riff Check home': 'Riff Check — главная',
-    'Send your riff': 'Отправить рифф',
+    'Send your riff': 'Заказать',
     'Play it.': 'Сыграй.',
     'Send it.': 'Отправь.',
     'Improve it.': 'Стань лучше.',
@@ -118,6 +118,14 @@
     'Pay with': 'Способ оплаты',
     'Optional: you may share a short clip of my video and the feedback on social media. Without this, your video stays private.': 'По желанию: можно показать короткий фрагмент моего видео и разбора в соцсетях. Без этой галочки видео остаётся приватным.',
     'Questions': 'Вопросы',
+    'Classic rock, hard rock and blues-rock. Pick a riff from the list, or send another one in the same style.': 'Классический рок, хард-рок и блюз-рок. Выберите рифф из списка или отправьте другой в том же стиле.',
+    'Bands': 'Группы',
+    'More classics': 'Другая классика',
+    'Intro': 'Вступление',
+    'Metal, jazz and other styles — classic rock only': 'Метал, джаз и другие стили — только классический рок',
+    "Classic rock, hard rock and blues-rock riffs — Led Zeppelin, Deep Purple, Black Sabbath, the Rolling Stones, AC/DC, Hendrix and more. The list has the best-known ones. For another riff in this style, send a custom request: I'll check it first and tell you if I can take it. I don't review metal, jazz or classical pieces.": 'Риффы классического рока, хард-рока и блюз-рока — Led Zeppelin, Deep Purple, Black Sabbath, Rolling Stones, AC/DC, Хендрикс и другие. В списке самые известные. Если нужен другой рифф в этом стиле, отправьте запрос: я посмотрю и скажу, возьмусь ли. Метал, джаз и классику не разбираю.',
+    'Classic rock only.': 'Только классический рок.',
+    'Led Zeppelin, Deep Purple, Black Sabbath, the Rolling Stones, AC/DC and the rest of the classic rock and blues-rock canon.': 'Led Zeppelin, Deep Purple, Black Sabbath, Rolling Stones, AC/DC и остальная классика рока и блюз-рока.',
     'What riffs can I submit?': 'Какие риффы можно отправить?',
     "Any riff from the list — those are riffs I've played and know inside out. For something else, send a custom request: I'll check it first and tell you if I can take it.": 'Любой из списка — это риффы, которые я играл и знаю досконально. Если нужен другой, отправьте запрос: я посмотрю и скажу, возьмусь ли.',
     'Do I need professional recording equipment?': 'Нужна ли профессиональная техника для записи?',
@@ -286,7 +294,11 @@
   function translate(root) {
     if (lang !== 'ru') return;
     var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-      acceptNode: function (n) { var p = n.parentNode && n.parentNode.nodeName; return (p === 'SCRIPT' || p === 'STYLE') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; }
+      acceptNode: function (n) {
+        var p = n.parentNode;
+        if (!p || p.nodeName === 'SCRIPT' || p.nodeName === 'STYLE') return NodeFilter.FILTER_REJECT;
+        return (p.closest && p.closest('[translate="no"]')) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+      }
     });
     var nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
     nodes.forEach(function (n) {

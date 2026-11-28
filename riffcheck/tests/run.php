@@ -240,6 +240,17 @@ ok(rc_mark_paid_manually($u2['id'], 'tx abc, 29.00 arrived') === 'applied' && or
 rc_transition($u2['id'], 'commercial_status', 'REFUNDED', 'owner');
 ok(order_row($u2['id'])['commercial_status'] === 'REFUNDED', 'refund recorded');
 
+echo "Catalog seed upgrade\n";
+ok((int)rc_one('SELECT COUNT(*) c FROM riffs')['c'] >= 50, 'classic rock catalog seeded (50+ riffs)');
+ok(!rc_one("SELECT id FROM riffs WHERE artist IN ('Metallica','Slayer','Megadeth','Pantera')"), 'no metal bands in the catalog');
+rc_exec("UPDATE riffs SET title = 'Edited by Mike', is_available = 0 WHERE slug = 'paranoid'");
+rc_exec("DELETE FROM riffs WHERE slug = 'tush'");
+rc_set_setting('seed_version', '1');
+rc_seed(rc_db());
+ok(rc_one("SELECT id FROM riffs WHERE slug = 'tush'") !== null, 'missing riffs are added on upgrade');
+ok(rc_one("SELECT title, is_available FROM riffs WHERE slug = 'paranoid'") == ['title' => 'Edited by Mike', 'is_available' => 0], 'owner edits are kept on upgrade');
+rc_exec("UPDATE riffs SET title = 'Paranoid', is_available = 1 WHERE slug = 'paranoid'");
+
 echo "Analytics and helpers\n";
 rc_track('landing_viewed', 'instagram'); rc_track('landing_viewed', 'instagram'); rc_track('not_an_event');
 ok((int)rc_one("SELECT count FROM analytics WHERE name = 'landing_viewed' AND source = 'instagram'")['count'] === 2, 'daily counters by source');

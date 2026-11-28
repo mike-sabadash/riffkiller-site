@@ -110,17 +110,38 @@
     if (ca) ca.addEventListener('click', function (e) { e.preventDefault(); box.hidden = true; $('#orderForm').hidden = false; setType('custom'); $$('.seg button')[0].disabled = true; });
   }
 
+  // Riffs grouped by band, in the catalog's order; bands with fewer than 3 riffs go to "More classics".
   function renderRiffs(riffs) {
-    var list = $('#riffList');
+    var list = $('#riffList'), bands = $('#bands');
     if (!riffs.length) { list.insertAdjacentHTML('beforeend', '<p class="notice">The list is being updated. Send a custom request for now.</p>'); return; }
+    var count = {}, order = [];
+    riffs.forEach(function (r) { if (!count[r.artist]) { count[r.artist] = 0; order.push(r.artist); } count[r.artist]++; });
+    var group = function (r) { return count[r.artist] >= 3 ? r.artist : 'More classics'; };
+    var groups = [];
+    order.forEach(function (a) { var g = count[a] >= 3 ? a : 'More classics'; if (groups.indexOf(g) < 0) groups.push(g); });
+    if (groups.indexOf('More classics') >= 0) { groups.splice(groups.indexOf('More classics'), 1); groups.push('More classics'); }
+    groups.forEach(function (g, i) {
+      bands.insertAdjacentHTML('beforeend', '<button type="button" class="band" aria-pressed="' + (i === 0) + '" data-group="' + esc(g) + '">' + esc(T(g)) + '</button>');
+    });
     riffs.forEach(function (r) {
+      var other = group(r) === 'More classics';
       list.insertAdjacentHTML('beforeend',
-        '<label class="riff"><input type="radio" name="riffId" value="' + r.id + '">'
-        + '<span class="riff__title">' + esc(r.artist) + ' — ' + esc(r.title) + '</span>'
-        + '<span class="riff__meta">' + esc(r.section || 'Main riff') + '</span>'
+        '<label class="riff" data-group="' + esc(group(r)) + '"' + (group(r) === groups[0] ? '' : ' hidden') + '><input type="radio" name="riffId" value="' + r.id + '">'
+        + '<span class="riff__title">' + esc(other ? r.artist + ' — ' + r.title : r.title) + '</span>'
+        + '<span class="riff__meta">' + esc(other ? T(r.section || 'Main riff') : r.artist + ' · ' + T(r.section || 'Main riff')) + '</span>'
         + (r.difficulty ? '<span class="riff__lvl">' + esc(r.difficulty) + '</span>' : '') + '</label>');
     });
+    bands.addEventListener('click', function (e) {
+      var b = e.target.closest('.band'); if (!b) return;
+      $$('.band', bands).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      $$('.riff', list).forEach(function (l) { l.hidden = l.dataset.group !== b.dataset.group; });
+    });
     list.addEventListener('change', function () { clearErr('riffId'); track('riff_selected'); save(); });
+  }
+  function showGroupOf(input) {
+    var g = input.closest('.riff').dataset.group;
+    $$('.band').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.group === g)); });
+    $$('.riff').forEach(function (l) { l.hidden = l.dataset.group !== g; });
   }
 
   function renderMethods(methods) {
@@ -379,7 +400,7 @@
       var el = $('#orderForm [name="' + k + '"]'); if (!el) return;
       if (el.type === 'checkbox') el.checked = !!d.f[k]; else el.value = d.f[k];
     });
-    if (d.riffId) { var r = $('input[name=riffId][value="' + d.riffId + '"]'); if (r) r.checked = true; }
+    if (d.riffId) { var r = $('input[name=riffId][value="' + d.riffId + '"]'); if (r) { r.checked = true; showGroupOf(r); } }
     $('#pCount').textContent = prob.value.length;
     if (d.token) {
       state.token = d.token; state.number = d.number;

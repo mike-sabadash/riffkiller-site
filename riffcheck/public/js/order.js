@@ -12,7 +12,7 @@
     return fetch('/api/order.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw d; return d; }); });
   }
-  var brand = '<a class="checkout__brand" href="/">Riff <span>Check</span></a>';
+  var brand = '<a class="checkout__brand" translate="no" href="/">Riff <span>Check</span></a>';
 
   if (!/^[a-f0-9]{48}$/.test(token)) { app.innerHTML = brand + '<h1 class="checkout__title">Order not found</h1><p>Open the link from your email to see your order.</p>'; return; }
 

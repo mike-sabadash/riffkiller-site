@@ -94,7 +94,7 @@ const must = (c, m) => { if (!c) throw new Error('FAILED: ' + m); console.log(' 
   // Russian
   await p.goto(BASE + '/?lang=ru', { waitUntil: 'networkidle' });
   must((await p.locator('h1').textContent()).includes('Сыграй'), 'Russian version via ?lang=ru');
-  must((await p.locator('.riff__meta').first().textContent()) === 'Основной рифф', 'dynamic riff list translated');
+  must((await p.locator('.riff__meta').first().textContent()).includes('Основной рифф'), 'dynamic riff list translated');
   await shot(p, '12-phone-ru', true);
   await p.goto(BASE + '/', { waitUntil: 'networkidle' });
   must((await p.locator('h1').textContent()).includes('Сыграй'), 'language choice remembered');
