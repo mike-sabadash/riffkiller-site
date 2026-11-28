@@ -16,11 +16,11 @@ function rc_db(): PDO
     return $pdo;
 }
 
-const RC_SEED_VERSION = 3;
+const RC_SEED_VERSION = 4;
 
 /**
- * Catalog seed. Adds riffs that are missing (by slug) when the seed version grows; never overwrites what the
- * owner changed in the admin. Order of the seed file = order in the list (bands appear in that order).
+ * Catalog seed. Adds missing riffs and fills blank difficulty for matching catalog passages when the seed version grows.
+ * Order of the seed file = order in the list (bands appear in that order).
  */
 function rc_seed(PDO $pdo): void
 {
@@ -30,10 +30,14 @@ function rc_seed(PDO $pdo): void
     $st = $pdo->prepare('INSERT OR IGNORE INTO riffs (slug, artist, title, section, reference_url, difficulty, is_available, sort, created_at, updated_at)
                          VALUES (?,?,?,?,?,?,?,?,?,?)');
     $sort = $pdo->prepare('UPDATE riffs SET sort = ? WHERE slug = ?');
+    $difficulty = $pdo->prepare("UPDATE riffs SET difficulty = ? WHERE slug = ? AND artist = ? AND title = ? AND section = ? AND difficulty = ''");
     foreach ($seed as $i => $r) {
         $st->execute([$r['slug'], $r['artist'], $r['title'], $r['section'] ?? '', $r['reference_url'] ?? '',
             $r['difficulty'] ?? '', (int)($r['is_available'] ?? 1), ($i + 1) * 10, rc_now(), rc_now()]);
         $sort->execute([($i + 1) * 10, $r['slug']]);
+        if (!empty($r['difficulty'])) {
+            $difficulty->execute([$r['difficulty'], $r['slug'], $r['artist'], $r['title'], $r['section'] ?? '']);
+        }
     }
     $pdo->prepare("INSERT INTO settings(key, value) VALUES ('seed_version', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")->execute([(string)RC_SEED_VERSION]);
 }

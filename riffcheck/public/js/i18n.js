@@ -167,6 +167,7 @@
     'Intro riff': 'Рифф вступления',
     'Beginner': 'Начальный',
     'Intermediate': 'Средний',
+    'Advanced': 'Продвинутый',
     'Visa, Mastercard and more': 'Visa, Mastercard и другие',
     'Crypto, Tron network': 'Криптовалюта, сеть Tron',
     'Card': 'Карта',

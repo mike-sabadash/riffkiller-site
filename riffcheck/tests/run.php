@@ -245,12 +245,18 @@ ok((int)rc_one('SELECT COUNT(*) c FROM riffs')['c'] === 220, 'classic rock catal
 $groupSizes = rc_all('SELECT COUNT(*) c FROM riffs GROUP BY artist HAVING COUNT(*) >= 3');
 ok(count($groupSizes) === 10 && array_sum(array_column($groupSizes, 'c')) === 200 && min(array_column($groupSizes, 'c')) === 20, 'ten artist groups each have 20 riffs');
 ok(!rc_one("SELECT id FROM riffs WHERE artist IN ('Metallica','Slayer','Megadeth','Pantera')"), 'no metal bands in the catalog');
-rc_exec("UPDATE riffs SET title = 'Edited by Mike', is_available = 0 WHERE slug = 'paranoid'");
+ok((int)rc_one("SELECT COUNT(*) c FROM riffs WHERE difficulty IN ('Beginner', 'Intermediate', 'Advanced')")['c'] === 220, 'all seeded riffs have a difficulty rating');
+rc_exec("UPDATE riffs SET title = 'Edited by Mike', difficulty = '', is_available = 0 WHERE slug = 'paranoid'");
+rc_exec("UPDATE riffs SET difficulty = '' WHERE slug = 'smoke-on-the-water'");
+rc_exec("UPDATE riffs SET difficulty = 'Custom rating' WHERE slug = 'black-dog'");
 rc_exec("DELETE FROM riffs WHERE slug = 'just-got-paid'");
-rc_set_setting('seed_version', '2');
+rc_set_setting('seed_version', '3');
 rc_seed(rc_db());
 ok(rc_one("SELECT id FROM riffs WHERE slug = 'just-got-paid'") !== null, 'missing riffs are added on upgrade');
 ok(rc_one("SELECT title, is_available FROM riffs WHERE slug = 'paranoid'") == ['title' => 'Edited by Mike', 'is_available' => 0], 'owner edits are kept on upgrade');
+ok(rc_one("SELECT difficulty FROM riffs WHERE slug = 'smoke-on-the-water'")['difficulty'] === 'Beginner', 'upgrade fills a blank level for a matching passage');
+ok(rc_one("SELECT difficulty FROM riffs WHERE slug = 'black-dog'")['difficulty'] === 'Custom rating', 'upgrade preserves an existing level');
+ok(rc_one("SELECT difficulty FROM riffs WHERE slug = 'paranoid'")['difficulty'] === '', 'upgrade skips a changed passage');
 rc_exec("UPDATE riffs SET title = 'Paranoid', is_available = 1 WHERE slug = 'paranoid'");
 
 echo "Analytics and helpers\n";
