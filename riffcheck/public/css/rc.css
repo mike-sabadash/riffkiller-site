@@ -433,3 +433,16 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--l
 .site-promo__banner:has(.site-promo__picture) { min-height: 0; }
 .site-promo__banner:has(.site-promo__picture) .site-promo__art,
 .site-promo__banner:has(.site-promo__picture) .site-promo__offer { display: none; }
+
+/* Header menu and continuous tablet banner width. */
+@media (min-width: 701px) and (max-width: 1090px) {
+  .site-promo__banner:has(.site-promo__picture) { max-width: 1166px; }
+}
+.top__menu { position: relative; }
+.top__menu summary { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; color: #fff; cursor: pointer; list-style: none; }
+.top__menu summary::-webkit-details-marker { display: none; }
+.top__menu summary:hover, .top__menu[open] summary { background: rgba(255,255,255,.08); }
+.top__menu-panel { position: absolute; right: 0; top: calc(100% + 8px); min-width: 160px; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: #141319; box-shadow: 0 8px 24px #0008; }
+.top__menu-panel a { display: block; padding: 10px 12px; border-radius: 8px; color: #fff; text-decoration: none; white-space: nowrap; }
+.top__menu-panel a:hover { background: rgba(255,255,255,.08); }
+html[lang="en"] .top__menu-panel a[lang="en"], html[lang="ru"] .top__menu-panel a[lang="ru"] { color: #d6ef62; }
