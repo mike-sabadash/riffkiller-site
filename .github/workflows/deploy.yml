@@ -80,7 +80,7 @@ jobs:
           git archive --format=tar.gz -o release.tgz HEAD
           dir="/tmp/riffkiller-release-$GITHUB_SHA"
           ssh prod "install -d -m 700 '$dir' && echo \"::notice::SSH ok: \$(hostname), user \$(id -un)\""
-          scp -q release.tgz scripts/deploy-remote.sh "prod:$dir/"
+          scp -q release.tgz scripts/deploy-remote.sh scripts/provision-riffcheck-host.sh "prod:$dir/"
           echo "REMOTE_DIR=$dir" >> "$GITHUB_ENV"
 
       - name: ${{ env.MODE == 'apply' && 'Install on production' || 'Preflight (read-only)' }}
@@ -106,6 +106,14 @@ jobs:
       - name: Roll back
         if: failure() && env.MODE == 'apply' && env.BACKUP_DIR != ''
         run: ssh prod "bash '$REMOTE_DIR/deploy-remote.sh' rollback '$BACKUP_DIR'"
+
+      - name: Provision and verify the Riff Check HTTPS host
+        if: success() && env.MODE == 'apply'
+        timeout-minutes: 5
+        run: |
+          ssh prod "RIFFKILLER_ROOT='$RIFFKILLER_ROOT' bash '$REMOTE_DIR/provision-riffcheck-host.sh'"
+          curl --fail --silent --show-error --retry 3 --max-time 15 https://riffcheck.riffkiller.fun/ -o /tmp/riffcheck.html
+          cmp riff-check/index.html /tmp/riffcheck.html
 
       - name: Clean up upload
         if: always() && env.REMOTE_DIR != ''
