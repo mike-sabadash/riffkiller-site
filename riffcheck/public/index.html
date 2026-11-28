@@ -12,9 +12,37 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%239355e5'/%3E%3Cpath d='M7 18h3l2-7 3 12 3-15 2 10h5' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preload" href="/fonts/unbounded-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/rc.css?v=13">
+<link rel="stylesheet" href="/css/rc.css?v=14">
 </head>
 <body>
+<!-- Keep the slot and replace the campaign content, assets, URL and dates together. -->
+<aside class="site-promo" aria-label="Riff Killer promotion" data-promo-start="2026-11-27T00:00:00-08:00" data-promo-end="2026-12-02T00:00:00-08:00" hidden>
+  <div class="site-promo__banner">
+    <div class="site-promo__art">
+      <img class="site-promo__artist" src="/img/riffkiller-promo/acdc.png" width="130" height="57" alt="AC/DC">
+      <ul class="site-promo__features">
+        <li>Interactive tabs</li>
+        <li>Left &amp; right hand views</li>
+        <li>Normal &amp; slow playback</li>
+        <li>Progress tracking</li>
+      </ul>
+    </div>
+    <a class="site-promo__offer" href="https://riffkiller.fun/billing.html" aria-label="Riff Killer early access. $63 per year instead of $90. Access starts January 1, 2027. Offer ends December 1. Get the deal.">
+      <img class="site-promo__offer-image" src="/img/riffkiller-promo/offer.png" width="433" height="217" alt="">
+      <img class="site-promo__flare" src="/img/riffkiller-promo/flare.png" width="72" height="216" alt="">
+      <span class="site-promo__mobile">
+        <strong class="site-promo__brand" translate="no">Riff Killer</strong>
+        <span class="site-promo__badge">Black Friday · Early access</span>
+        <span class="site-promo__price"><strong>$63</strong> <span>/ year</span> <del>$90</del> <b>−30%</b></span>
+        <span class="site-promo__dates">
+          <span><small>Access starts</small><strong>Jan 1, 2027</strong></span>
+          <span><small>Offer ends</small><strong>Dec 1</strong></span>
+          <span class="site-promo__cta"><span>Get the deal</span> <span aria-hidden="true">→</span></span>
+        </span>
+      </span>
+    </a>
+  </div>
+</aside>
 <div class="test-banner" id="testBanner" hidden>Test mode: payments are simulated and no money is charged.</div>
 <header class="top" id="top">
   <div class="wrap top__in">
@@ -459,7 +487,7 @@
     </nav>
   </div>
 </footer>
-<script src="/js/i18n.js?v=6"></script>
-<script src="/js/rc.js?v=11"></script>
+<script src="/js/i18n.js?v=7"></script>
+<script src="/js/rc.js?v=12"></script>
 </body>
 </html>
