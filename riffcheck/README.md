@@ -6,6 +6,10 @@ Live at **https://riffcheck.riffkiller.fun** (admin: `/admin/`).
 Lives in the `riffkiller-site` repository but is a separate product: its own code, database, storage, host and deploy step.
 It shares no code with RiffKiller, GhostRiff or Rechord.
 
+## Working on it
+
+Start with `context/README.md` (handoff protocol, current state, devlog). Agents take turns; leave the trail.
+
 ## Layout
 
 ```

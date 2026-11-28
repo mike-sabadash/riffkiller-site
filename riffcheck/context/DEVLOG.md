@@ -1,0 +1,38 @@
+# Riff Check — devlog
+
+Newest on top. Every agent adds one entry per session (format in `context/README.md`). Never delete entries.
+
+## 2026-11-28 12:30 UTC — Claude — handoff setup
+- Did: created `riffcheck/context/` (README protocol, STATE, DEVLOG, CODEX_PROMPT); AGENTS.md/CLAUDE.md now start from it.
+- Branch / commits: `claude/riffcheck-context` → merged to main.
+- Verified: docs only.
+- Stopped at: clean stop, nothing half-done.
+- Next: any agent — task 6 in STATE.md (nightly backup of `/var/lib/riffcheck`), then task 7 (re-upload after payment).
+- Owner needs to: tasks 1–5 in STATE.md.
+
+## 2026-11-28 12:10 UTC — Claude — admin 403 fix, live verification
+- Did: Nginx `index index.html index.php` (was 403 on `/admin/`); deploy now checks the admin login page.
+- Branch / commits: `claude/riffcheck-mvp` → main `6f72de9`, deployed.
+- Verified on prod: order RC-000101 → real lava.top checkout URL ($29), USDT page (29.19), admin login, lava diagnostics
+  (offer found, HTTP 200), test order cancelled, slots back to 5.
+- Next: owner tasks; agents — backups.
+
+## 2026-11-28 11:40 UTC — Claude — classic rock catalog, hero images, fonts, lava lookup
+- Did: catalog 54 riffs grouped by band (owner: "not only my reels, top classic hard rock, no metal, group by band");
+  hero photo + 4 frames per owner's reference; Unbounded + Inter (Cyrillic); lava hidden product lookup with `feedVisibility=ALL`.
+- Branch / commits: `claude/riffcheck-mvp` → main `07c2aab`, `aebb1a9`, deployed.
+- Verified: 87 tests, e2e (iPhone, RU), live `/api/config.php` → 54 riffs, methods lava + usdt.
+
+## 2026-11-28 11:00 UTC — Claude — MVP live
+- Did: full app in `riffcheck/` replacing Codex's static demo (`riff-check/`, PR #97–#99); install + host scripts; CI step.
+- Branch / commits: `claude/riffcheck-mvp` → main `1428fa5`, deployed.
+- Verified: 76 tests, e2e, 176 RiffKiller tests; deploy log health: db, ffmpeg, ffprobe, admin password, email = yes; telegram = no.
+
+## 2026-11-26 — Claude — spec, payments decision, lava.top product
+- Owner sent the spec (`docs/PRODUCT.md`), created `riffcheck/` in riffkiller-site, asked for a finished, deployed version.
+- Payments: lava.top (cards, USD) + USDT; a "card number" can't accept site payments. lava.top product $29 created in the owner's account (owner logged in, asked Claude to create it).
+- Owner allowed reusing RiffKiller's server keys (lava.top, Resend).
+
+## before 2026-11-28 10:32 UTC — Codex — static demo + HTTPS host (PRs #97–#99)
+- Static landing at `riff-check/`, Let's Encrypt + Nginx host `scripts/provision-riffcheck-host.sh`, pinned FFmpeg in CI.
+- Superseded by the app on 2026-11-28; host provisioning kept and extended for PHP.
