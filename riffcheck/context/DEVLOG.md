@@ -2,6 +2,14 @@
 
 Newest on top. Every agent adds one entry per session (format in `context/README.md`). Never delete entries.
 
+## 2026-11-28 19:17 UTC — Codex — implemented the Figma hero draft
+- Did: rebuilt the first screen with native text, the supplied portrait next to Mike's introduction, and the existing order controls. Reused the uncropped guitar photo with a soft fade, and stacked it below the offer on phones. Added the same portrait to the author section.
+- Branch / commits: `codex/riffcheck-hero-portrait` at `b397151`, PR #120 merged at `56c64cc` (deploy `46180342475`). PR #121 (`091414f`) fixed loading in the author section, merged at `5a9faf1` (deploy `46180612657`).
+- Verified: 94 PHP checks, PHP and JS syntax checks, phone E2E with mock payment and delivery, plus live desktop and mobile EN/RU layout, portrait loading and order CTA.
+- Stopped at: live and verified.
+- Next: any agent starts task 6, then task 7.
+- Owner needs to: no action for this release. An optional sample review remains open.
+
 ## 2026-11-28 19:03 UTC — Codex — compact AC/DC promo
 - Did: followed the shorter Figma banner, kept each feature on one line and separated the offer copy from the photo. The entire banner links to the pricing page. Updated the reusable banner dimensions and breakpoints.
 - Branch / commits: `codex/riffcheck-short-promo` at `6555d41`, PR #119 merged at `1124ee6`, deploy run `46179049878`.

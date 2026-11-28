@@ -14,7 +14,7 @@ Full spec: `docs/PRODUCT.md`. Priorities (spec §38): 1) accept a paid order, 2)
 ## Live
 
 - Site: https://riffcheck.riffkiller.fun (RU: `?lang=ru`), admin: https://riffcheck.riffkiller.fun/admin/ (owner's password).
-- Live commit: `1124ee6` (main) — deployed 2026-11-28 by "Deploy RiffKiller". The compact AC/DC promo uses single-line feature items, a dedicated offer panel and one link to Riff Killer pricing.
+- Live commit: `5a9faf1` (main) — deployed 2026-11-28 by "Deploy RiffKiller". The landing hero follows the Figma draft and uses Mike’s portrait.
 - Server: code `/var/www/riffcheck-app` (folder swap on deploy), data `/var/lib/riffcheck` (SQLite `riffcheck.sqlite`,
   `media/`, `.env`, `logs/`, `outbox/`), cron `/etc/cron.d/riffcheck` (payments-check every minute, cleanup daily).
 - Payments are **real**: card via lava.top (one-time product $29, link-only, product `e23c51de-13aa-4eb8-8215-f0a114b155a7`,
@@ -44,8 +44,6 @@ Full spec: `docs/PRODUCT.md`. Priorities (spec §38): 1) accept a paid order, 2)
 
 ## In progress (claims — one line per agent; remove yours when you stop)
 
-- Codex — codex/riffcheck-hero-portrait — implement the Figma hero and owner portrait — 2026-11-28
-
 ## Open tasks and next action
 
 | # | Task | Next action | Who |
@@ -53,7 +51,7 @@ Full spec: `docs/PRODUCT.md`. Priorities (spec §38): 1) accept a paid order, 2)
 | 1 | Admin password | Change it in admin → Settings | Owner |
 | 2 | Owner notifications about new orders | Owner creates a Telegram bot (BotFather) and sends token + chat id, **or** gives an email → set `RC_TELEGRAM_BOT_TOKEN`/`RC_TELEGRAM_CHAT_ID` or `RC_OWNER_EMAIL` in `/var/lib/riffcheck/.env` (only via deploy script or owner; agents have no SSH). Until then new orders are only visible in admin → Messages / To do. | Owner, then agent |
 | 3 | Real purchase test | One card purchase $29 + refund in lava.top; confirm the order turns PAID within a minute and the email arrives | Owner |
-| 4 | Author photo / sample | Owner sends a photo → `public/media/mike.jpg` (shown automatically); optional sample review → `public/media/sample.mp4` | Owner, then agent |
+| 4 | Optional sample review | Portrait is live in the hero and author section. If the owner provides a sample review, publish it as `public/media/sample.mp4`. | Owner, then agent |
 | 6 | **Backups of `/var/lib/riffcheck`** (spec §30) | Add a nightly backup in `scripts/install-riffcheck-app.sh` (e.g. `sqlite3 .backup` + tar of DB to `/var/backups/riffcheck`, keep 14 days; media optional) — priority #2 "no loss" | Any agent |
 | 7 | Customer re-upload after payment | When owner asks for a new video (NEEDS_CLARIFICATION) the customer can only paste a link. Add the chunked uploader to `order.html` for that stage (API already allows it: `rc_can_replace_video`) | Any agent |
 | 8 | Links to Mike's own riff videos in the catalog | Match catalog riffs to reels on instagram.com/mikesabad and fill `reference_url` (admin → Riffs, or seed). Claude's browser could not open Instagram on 2026-11-28 | Any agent / owner |
