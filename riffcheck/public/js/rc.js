@@ -487,4 +487,33 @@
   update();
 });
 
-;document.addEventListener("DOMContentLoaded", function () { var step = document.querySelector('.step[data-step="1"]'), nav = step && step.querySelector(".nav"), rail = step && step.querySelector(".catalog__rail"); if (!nav || !rail) return; var pending = false; function sync() { pending = false; var r = rail.getBoundingClientRect(), header = document.querySelector(".top"), top = header ? header.getBoundingClientRect().bottom : 0; nav.classList.toggle("rc-nav-sticky", !step.hidden && rail.getClientRects().length > 0 && r.top <= top + 1 && step.getBoundingClientRect().bottom > top + nav.offsetHeight); } function schedule() { if (!pending) { pending = true; requestAnimationFrame(sync); } } window.addEventListener("scroll", schedule, {passive:true}); window.addEventListener("resize", schedule); step.addEventListener("click", schedule); sync(); });
+;document.addEventListener("DOMContentLoaded", function () { var step = document.querySelector('.step[data-step="1"]'), nav = step && step.querySelector(".nav"), rail = step && step.querySelector(".catalog__rail"); if (!nav || !rail) return; var pending = false; function sync() { pending = false; var r = rail.getBoundingClientRect(), header = document.querySelector(".top"), top = header ? header.getBoundingClientRect().bottom : 0; nav.classList.toggle("rc-nav-sticky", !step.hidden && rail.getClientRects().length > 0 && r.top <= Math.max(top + 1, window.innerHeight * 0.55) && step.getBoundingClientRect().bottom > top + nav.offsetHeight); } function schedule() { if (!pending) { pending = true; requestAnimationFrame(sync); } } window.addEventListener("scroll", schedule, {passive:true}); window.addEventListener("resize", schedule); step.addEventListener("click", schedule); sync(); });
+
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll(".faq details").forEach(function (details) {
+    var summary = details.querySelector("summary"), p = details.querySelector("p");
+    if (!summary || !p || !details.animate) return;
+    var animation, target = details.open;
+    summary.addEventListener("click", function (event) {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      event.preventDefault();
+      var start = details.getBoundingClientRect().height, opacity = details.open ? Number(getComputedStyle(p).opacity) : 0;
+      if (animation) animation.cancel();
+      target = !target;
+      details.open = true;
+      details.style.overflow = "hidden";
+      details.style.height = "";
+      var end = target ? details.getBoundingClientRect().height : summary.getBoundingClientRect().height;
+      var motion = details.animate([{height:start+"px"},{height:end+"px"}],{duration:320,easing:"cubic-bezier(.25,.8,.25,1)",fill:"both"});
+      var fade = p.animate([{opacity:opacity},{opacity:target?1:0}],{duration:320,easing:"ease-in-out",fill:"both"});
+      animation = {cancel:function(){motion.cancel();fade.cancel();}};
+      details.classList.toggle("rc-faq-closing", !target);
+      motion.onfinish = function () {
+        details.open = target;
+        details.classList.remove("rc-faq-closing");
+        details.style.overflow = "";
+        motion.cancel(); fade.cancel(); animation = null;
+      };
+    });
+  });
+});
