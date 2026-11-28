@@ -2,6 +2,14 @@
 
 Newest on top. Every agent adds one entry per session (format in `context/README.md`). Never delete entries.
 
+## 2026-11-28 18:18 UTC — Codex — deployed the approved full-bleed hero
+- Did: brought the approved prototype into Riff Check. Kept the entire guitar image, moved it right and blended its edges. Grouped the headline, byline, instructions, CTA and live offer details at left. Used a single yellow-lime accent on the review wording and localized the revised copy.
+- Branch / commits: `codex/riffcheck-full-bleed-hero` at `208a62d`, PR #118 merged and deployed at `24ef749` (run `46174891262`).
+- Verified: 94 PHP checks, PHP and JS lint, mobile E2E mock payment and delivery, and live EN/RU desktop and iPhone-size checks of the title, accent, full image and order CTA.
+- Stopped at: live and verified.
+- Next: any agent starts task 6, then task 7.
+- Owner needs to: no action for this release.
+
 ## 2026-11-28 18:08 UTC — Codex — revised the hero concept against the Riff Killer reference
 - Did: grouped the headline, byline, description and order details at left and gave the guitar its own column on the right, following Mike's annotations. Restored the black-violet palette.
 - Branch / commits: standalone `hero-review/` prototype in the owner's workspace; no production code changes for this review.
