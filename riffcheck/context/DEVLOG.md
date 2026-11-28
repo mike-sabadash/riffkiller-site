@@ -2,6 +2,14 @@
 
 Newest on top. Every agent adds one entry per session (format in `context/README.md`). Never delete entries.
 
+## 2026-11-28 14:59 UTC — Codex — deployed riff levels and picker refinements
+- Did: rated the 220 catalog passages on three levels using recording tempo, rhythmic precision and technique. Seed v4 fills missing ratings for matching passages. Replaced the selection outline with a filled label, tinted both scrollbars, switched the callouts to plain display-font numerals and faded the waveform. Incorporated the latest main with the $5 checkout from PR #104 and resolved its asset-version conflict.
+- Branch / commits: `codex/riffcheck-picker-refinement` at `de26899`, PR #107 merged and deployed at `84e9dd5` (run `46157300030`).
+- Verified: 92 PHP checks, lint, iPhone 13 e2e through standard mock checkout and delivery, inspected mobile screenshots. Live browser showed 220 rated riffs, Russian labels, the borderless filter, tinted scrollbar and dimmed waveform. Live page still includes the $5 checkout button and the standard price remains $29.
+- Stopped at: live and verified. No real charge was attempted.
+- Next: any agent starts task 6, then task 7.
+- Owner needs to: no action for this release.
+
 ## 2026-11-28 13:04 UTC — Codex — expanded live riff catalog
 - Did: added 166 classic-rock riff choices to the existing categories and advanced the insert-only seed to v3. Checked the Lava.top dashboard and official pricing documentation. The one-time USD product and dynamic USD API amount have a $5 minimum. No additional offer for merchant review or checkout change was made.
 - Branch / commits: `codex/riffcheck-catalog-expansion` at `56eb9a8`, PR #103 merged and deployed at `4db1c6b` (run `46147579177`).

@@ -14,7 +14,7 @@ Full spec: `docs/PRODUCT.md`. Priorities (spec §38): 1) accept a paid order, 2)
 ## Live
 
 - Site: https://riffcheck.riffkiller.fun (RU: `?lang=ru`), admin: https://riffcheck.riffkiller.fun/admin/ (owner's password).
-- Live commit: `4db1c6b` (main) — deployed 2026-11-28 by "Deploy RiffKiller". Verified the public catalog and payment configuration.
+- Live commit: `84e9dd5` (main) — deployed 2026-11-28 by "Deploy RiffKiller". Verified 220 live catalog ratings and the picker presentation.
 - Server: code `/var/www/riffcheck-app` (folder swap on deploy), data `/var/lib/riffcheck` (SQLite `riffcheck.sqlite`,
   `media/`, `.env`, `logs/`, `outbox/`), cron `/etc/cron.d/riffcheck` (payments-check every minute, cleanup daily).
 - Payments are **real**: card via lava.top (one-time product $29, link-only, product `e23c51de-13aa-4eb8-8215-f0a114b155a7`,
@@ -26,22 +26,23 @@ Full spec: `docs/PRODUCT.md`. Priorities (spec §38): 1) accept a paid order, 2)
 ## What works (done)
 
 - Landing (EN default, RU switch), riffkiller.fun look: black, Inter, violet #9355E5, Unbounded for headings,
-  hero photo + annotated waveform with 4 frames (`public/img/`).
+  hero photo + lighter annotated waveform with 4 frames and unboxed Unbounded numerals (`public/img/`).
 - 4-step order form without an account; chunked resumable upload; server-side video validation by content.
-- Illustrated band filters in the first order step, with the selected outline drawn above the cover. The landing has a smaller EN/RU title, Riff Killer button styling and a lime slot counter.
+- Illustrated band filters in the first order step, with a filled label and a brighter cover for the selected band. The landing has a smaller EN/RU title, Riff Killer button styling and a lime slot counter.
 - Catalog: 220 classic rock / hard rock / blues-rock riffs (20 in each of 11 categories, including More classics) (`database/seeds/riffs.json`,
-  `RC_SEED_VERSION` in `src/db.php`); "classic rock only, no metal" stated in form, scope and FAQ.
+  `RC_SEED_VERSION` in `src/db.php`). Every seeded passage has an editorial difficulty level shown in EN/RU. "Classic rock only, no metal" stated in form, scope and FAQ.
 - Order lifecycle with 3 status fields (`src/lifecycle.php`); weekly capacity 5 + waitlist; custom riff = owner approves
   before payment (accept / custom price / question / decline).
+- Catalog checkout offers the standard price and the $5 option introduced by PR #104; real charges were not part of this verification.
 - Payments: `src/payments.php` (mock, lava, usdt_trc20), idempotent, amount checked, owner can mark paid by hand.
 - Admin: queue, customer video, diagnosis checklist + script notes, production statuses, response upload, deliver,
   refund record, delete videos, settings (price, capacity, pause, password), catalog, waitlist, messages, numbers, lava diagnostics.
 - Customer emails EN/RU, owner notifications (Telegram/email if configured, else admin → Messages), retention cleanup.
-- Tests: `php riffcheck/tests/run.php` (88 checks, also in CI), `riffcheck/tests/e2e.cjs` (iPhone flow, see README).
+- Tests: `php riffcheck/tests/run.php` (92 checks, also in CI), `riffcheck/tests/e2e.cjs` (iPhone flow, see README).
 
 ## In progress (claims — one line per agent; remove yours when you stop)
 
-- Codex — codex/riffcheck-picker-refinement — riff difficulty and catalog presentation — 2026-11-28
+- _nobody_
 
 ## Open tasks and next action
 
@@ -67,5 +68,5 @@ Full spec: `docs/PRODUCT.md`. Priorities (spec §38): 1) accept a paid order, 2)
   Nginx host by `scripts/provision-riffcheck-host.sh`. Workflow verifies the landing, `/api/config.php`, 403 on admin media, admin login page.
 - lava.top: the product is hidden (link-only) → product list needs `feedVisibility=ALL`; status via `GET /api/v2/invoices/{contractId}`;
   lava.top has one webhook URL per account (RiffKiller's), so Riff Check polls. API spec: https://gate.lava.top/docs/documentation.yaml
-- Catalog changes for existing DBs: edit `database/seeds/riffs.json` and raise `RC_SEED_VERSION` (adds missing slugs, keeps owner edits).
+- Catalog changes for existing DBs: edit `database/seeds/riffs.json` and raise `RC_SEED_VERSION` (adds missing slugs; v4 fills only blank difficulty on matching passages and preserves set levels).
 - Local dev: `php -S` serves `admin/index.php` automatically; Nginx needs `index index.html index.php` (fixed 2026-11-28).
