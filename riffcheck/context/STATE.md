@@ -44,6 +44,8 @@ Full spec: `docs/PRODUCT.md`. Priorities (spec §38): 1) accept a paid order, 2)
 
 ## In progress (claims — one line per agent; remove yours when you stop)
 
+- Codex — codex/riffcheck-hero-portrait — implement the Figma hero and owner portrait — 2026-11-28
+
 ## Open tasks and next action
 
 | # | Task | Next action | Who |
