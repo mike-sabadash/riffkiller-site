@@ -43,6 +43,7 @@ Full spec: `docs/PRODUCT.md`. Priorities (spec §38): 1) accept a paid order, 2)
 - Payments: `src/payments.php` (mock, lava, usdt_trc20), idempotent, amount checked, owner can mark paid by hand.
 - Admin: queue, customer video, diagnosis checklist + script notes, production statuses, response upload, deliver,
   refund record, delete videos, settings (price, capacity, pause, password), catalog, waitlist, messages, numbers, lava diagnostics.
+- **Agent access to production (30.11)**: no agent password/token. To change data: a data-op file in `riffcheck/deploy/data-ops/` (see its README) → PR → merge. To read: the deploy log group "Riff Check orders (no personal data)"; re-run the last Deploy RiffKiller run to refresh. Personal data stays in the admin and the owner's email report.
 - **After the audit (30.11)**: English audience; trust facts 25+ years / 200K+ / creator of Riff DNA on the page; pay-now-video-later; honest numbers; SEO guides at /learn/. Audit doc: https://claude.ai/artifact/Vr45pDNTQ9PXpwPs84LoRu. Owner tasks are in his Google Calendar: 1.12 Search Console (send the verification meta to an agent → add to index.html head), 1.12 invite 3–5 followers for free reviews (owner marks paid in admin, note "free beta"), 4.12 sample review video → put into `#sampleSlot` (`public/media/sample.mp4` + poster), reels with utm links.
 - **Owner report** (30.11): email to `RC_REPORT_EMAIL` (from `deploy/report-email`) at 09:00 MSK if anything happened, always on Mondays; plus a weekly Google Calendar event "Riff Check: недельный отчёт и лиды" (Mondays 10:00 MSK, owner's calendar). Rules: `docs/BUSINESS_RULES.md`.
 - **Leads** (30.11): admin → Leads (filters + CSV); optional offers opt-in in the form; one automatic payment reminder 24 h after an unpaid checkout (from 30.11), button "Send payment reminder" on unpaid orders. Rules: `docs/BUSINESS_RULES.md` → Leads.
@@ -58,6 +59,7 @@ Five visual refinements were released in PR #122. Subsequent merged PRs #123–1
 | PR | Branch | State | Note |
 |---|---|---|---|
 | #130 | `codex/riffcheck-context-sync` | open | Docs: PRs #123–129 into context (ChatGPT). Its commits are included in PR #131 (Claude); merging #131 merges #130 too. CI "Verify" failed only on the RiffKiller e2e test below. |
+| #141 | `claude/riffcheck-agent-access` | **merged, deployed** | Agents change prod data via `deploy/data-ops/*.php` (once each); PII-free order overview in every deploy log. Op 0001 cancelled RC-000106/107. |
 | #140 | `claude/riffcheck-seo` | **merged, deployed** | /learn/ 3 Riff DNA guides, JSON-LD, sitemap, robots. |
 | #139 | `claude/riffcheck-order-box-width` | **merged, deployed** | Order box edge to edge on phones (owner). |
 | #138 | `claude/riffcheck-analytics` | **merged, deployed** | Own visits not counted (admin / ?me=1), no double counting, form steps, sources in report. |

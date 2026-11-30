@@ -2,6 +2,14 @@
 
 Newest on top. Every agent adds one entry per session (format in `context/README.md`). Never delete entries.
 
+## 2026-11-30 20:50 UTC — Claude Code — agent access to production data (PR #141)
+
+- Owner: "сделай доступ, чтобы ты мог делать всё, что есть в админке и без админки".
+- Tried an agent admin token (hash in repo, token in the owner's Drive): storing the token in Drive was refused by the safety check as a secret leak; removed the token approach entirely (no token exists anywhere).
+- Did: `cli.php data-ops` (deploy/data-ops/*.php applied once, transaction, `data_ops` table) and `cli.php agent-status` (orders without personal data) — both run by the installer on every deploy. Op 0001 cancelled RC-000106/107 (Claude's payment tests). Verified in deploy log.
+- Note: RC-000102/103/104 are the owner's own tests (owner 30.11); still open — cancel with a data-op if the owner agrees.
+- Next: as before.
+
 ## 2026-11-30 (later) — Claude Code — production payment check
 
 - Owner asked: "оплата сейчас работает?". Checked on production with the "pay now, video later" path (X-RC-Internal, utm test, mailinator emails):
