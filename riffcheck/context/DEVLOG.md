@@ -9,8 +9,8 @@ Newest on top. Every agent adds one entry per session (format in `context/README
 - Files changed: riffcheck/context/{README,STATE,DEVLOG,PROTOCOL,CODEX_PROMPT}.md, riffcheck/{AGENTS,CLAUDE}.md, riffcheck/docs/{DECISIONS,BUSINESS_RULES}.md, AGENTS.md (new), CLAUDE.md (one section added).
 - Branch: `claude/riffcheck-context-audit` (from `codex/riffcheck-context-sync` = PR #130).
 - Commits: see the PR.
-- Pull Request: Claude context-audit PR (includes #130's commits).
-- CI status: to be checked on the PR; the known flaky RiffKiller phone e2e may fail (see STATE "Pull requests and CI").
+- Pull Request: #131 (includes #130's commits).
+- CI status: PR #131 "Verify RiffKiller" failed twice (run 46420845185, attempt 2) only on the RiffKiller e2e `phone: one camera plays at a time; Split…`; all other checks passed. Same failure on #130. Merged anyway as docs-only per protocol (STATE/DEVLOG must be on main); recorded as Known issue 5.
 - Deployment status: docs only; merging deploys nothing new for the site (`*.md` are not served).
 - Verified: live landing == main `6b9b319`; config $29, lava + usdt, 220 riffs, 60 s; promo off; admin 200; admin media 403.
 - Not verified: any checkout after PR #104 (no test order made — this task must not change production); visuals of #123–129.

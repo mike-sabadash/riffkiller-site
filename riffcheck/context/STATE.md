@@ -54,14 +54,17 @@ Five visual refinements were released in PR #122. Subsequent merged PRs #123–1
 
 | PR | Branch | State | Note |
 |---|---|---|---|
-| #130 | `codex/riffcheck-context-sync` | open | Docs: PRs #123–129 into context (ChatGPT). Its commits are included in Claude's context-audit PR; merging that one merges #130 too. CI "Verify" failed only on the RiffKiller e2e test below. |
+| #130 | `codex/riffcheck-context-sync` | open | Docs: PRs #123–129 into context (ChatGPT). Its commits are included in PR #131 (Claude); merging #131 merges #130 too. CI "Verify" failed only on the RiffKiller e2e test below. |
 | #106 | `codex/riffcheck-104-105-handoff` | open, not merged | Docs: payment incident after #104. Its DEVLOG entry is now copied into main via the context-audit PR (2026-11-28 14:25 UTC entry) → #106 can be closed after that merge. |
 | #105 | `codex/riffcheck-tab-no-outline` | open, not merged | Removes the active riff tab outline (CSS only). CI e2e failed on 2026-11-28; needs rebase on main and re-check. Owner decides if still wanted (later PRs changed the picker). |
 | #1 | `codex/migration-hardening-2026-08-25` | draft | Old RiffKiller PR, not Riff Check. |
 
 CI note: "Verify RiffKiller" on docs-only branches can fail on the RiffKiller e2e test
 `phone: one camera plays at a time; Split downloads one video with both hands and plays it alone` (run 46418156953,
-`videoFileSplit` null). Known flaky phone test of the RiffKiller app, unrelated to Riff Check; re-run before assuming a regression.
+`videoFileSplit` null). It failed on every run since 2026-11-30 ~12:20 UTC — PR #130 (run 46418156953) and PR #131
+(run 46420845185, also after a re-run) — although both change only Markdown; the last green "Verify RiffKiller" was
+08:07 UTC on `codex/riffcheck-promo-toggle`. Earlier notes call the phone tests flaky; now it looks time- or environment-dependent.
+Not investigated (docs-only task). Deploy on `main` runs unit tests, not this e2e, so it does not block deploys.
 
 ## Known issues (open until fixed and verified on production)
 
@@ -77,6 +80,7 @@ CI note: "Verify RiffKiller" on docs-only branches can fail on the RiffKiller e2
    retries or concurrent selection. Product intent of the $5 price (promo? permanent?) is not written anywhere — owner to confirm.
 3. Owner notifications are not connected (task 2): a new paid order is visible only in the admin.
 4. No backups of `/var/lib/riffcheck` (task 6).
+5. RiffKiller e2e test `phone: one camera plays at a time; Split…` fails in "Verify RiffKiller" since 2026-11-30 (see CI note above). Riff Killer app, not Riff Check — owner decides who looks at it.
 
 ## In progress (claims — one line per agent; remove yours when you stop)
 
