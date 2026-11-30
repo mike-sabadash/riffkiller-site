@@ -249,6 +249,11 @@ p { margin: 0 0 1em; }
 /* ---- Order ------------------------------------------------------------- */
 .order { padding-bottom: 24px; }
 .order__box { margin-top: 32px; border-radius: 22px; background: rgba(13, 13, 18, .92); padding: clamp(20px, 4vw, 40px); max-width: 760px; }
+/* Phone: the box runs edge to edge, so its contents (riff cards, fields) line up with the text of the other sections (owner 30.11). */
+@media (max-width: 700px) {
+  .order__box { margin-left: calc(-1 * var(--pad)); margin-right: calc(-1 * var(--pad)); padding-left: var(--pad); padding-right: var(--pad); border-radius: 0; }
+  .order__box .riffs { margin-left: -2px; margin-right: -2px; }
+}
 .progress { display: flex; gap: 6px; list-style: none; margin: 0 0 28px; padding: 0; counter-reset: s; }
 .progress li { flex: 1; font-size: 13px; color: var(--faint); padding-top: 10px; border-top: 3px solid var(--surface-2); }
 .progress li.is-done { border-top-color: rgba(214, 239, 98, .55); color: var(--muted); }
