@@ -112,7 +112,10 @@ jobs:
       - name: Install the Riff Check app
         if: success() && env.MODE == 'apply'
         timeout-minutes: 8
-        run: ssh prod "RIFFKILLER_ROOT='$RIFFKILLER_ROOT' bash '$REMOTE_DIR/install-riffcheck-app.sh' '$REMOTE_DIR/release.tgz'"
+        env:
+          RC_TELEGRAM_BOT_TOKEN: ${{ secrets.RC_TELEGRAM_BOT_TOKEN }}
+        # The bot token goes over SSH stdin (never on a command line or in the log).
+        run: printf '%s\n' "$RC_TELEGRAM_BOT_TOKEN" | ssh prod "RIFFKILLER_ROOT='$RIFFKILLER_ROOT' bash '$REMOTE_DIR/install-riffcheck-app.sh' '$REMOTE_DIR/release.tgz'"
 
       - name: Provision and verify the Riff Check HTTPS host
         if: success() && env.MODE == 'apply'

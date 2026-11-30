@@ -83,6 +83,16 @@ function rc_notify_new_paid_order(int $id): void
     rc_notify_owner('paid:' . $id, $text, [['Open order', rc_admin_order_url($id)]]);
 }
 
+/** Once per order: the customer opened the payment page but has not paid yet (lets the owner follow up). */
+function rc_notify_checkout_started(int $id, string $method): void
+{
+    $o = rc_order_full($id);
+    $text = "CHECKOUT STARTED (not paid yet)\n\nOrder: {$o['public_number']}\nCustomer: {$o['customer_name']}\nRiff: " . rc_riff_label($o)
+        . "\nAmount: " . rc_money((int)$o['amount_cents'], $o['currency']) . ' — ' . ($method === 'lava' ? 'card' : $method)
+        . "\n\nYou will get NEW RIFF CHECK when the payment is confirmed.";
+    rc_notify_owner('checkout:' . $id, $text, [['Open order', rc_admin_order_url($id)]]);
+}
+
 function rc_notify_custom_request(int $id): void
 {
     $o = rc_order_full($id);

@@ -65,6 +65,34 @@ ff="$(command -v ffmpeg || true)"; fp="$(command -v ffprobe || true)"
 [ -n "$ff" ] && set_key RC_FFMPEG "$ff"
 [ -n "$fp" ] && set_key RC_FFPROBE "$fp"
 unset v from
+# Owner Telegram notifications. The deploy job sends the bot token (GitHub secret RC_TELEGRAM_BOT_TOKEN) on stdin.
+tg_token=""; [ -t 0 ] || IFS= read -r tg_token || true
+tg_token="$(printf '%s' "$tg_token" | tr -d ' \r\n')"
+if [ -n "$tg_token" ]; then
+  set_key RC_TELEGRAM_BOT_TOKEN "$tg_token"
+  tg_chat="$( (grep -E '^RC_TELEGRAM_CHAT_ID=' "$env" || true) | tail -n1 | cut -d= -f2- | tr -d ' ')"
+  if [ -z "$tg_chat" ]; then
+    # The owner pressed Start in the new bot: take the private chat that wrote to it last.
+    tg_chat="$(curl -s --max-time 15 "https://api.telegram.org/bot$tg_token/getUpdates" | php -r '
+      $j = json_decode(stream_get_contents(STDIN), true); $id = "";
+      foreach (($j["result"] ?? []) as $u) { $c = $u["message"]["chat"] ?? null; if ($c && ($c["type"] ?? "") === "private") $id = (string)$c["id"]; }
+      echo $id;' 2>/dev/null || true)"
+    if [ -n "$tg_chat" ]; then
+      set_key RC_TELEGRAM_CHAT_ID "$tg_chat"
+      curl -s --max-time 15 -o /dev/null "https://api.telegram.org/bot$tg_token/sendMessage" \
+        --data-urlencode "chat_id=$tg_chat" \
+        --data-urlencode "text=Riff Check: notifications are on. New orders, uploads and payments will appear here." || true
+      note "Telegram connected; test message sent to the owner"
+    else
+      echo "::warning::Riff Check: Telegram token set, but nobody wrote to the bot yet — open the bot, press Start, send any message, then redeploy" >&2
+    fi
+  else
+    note "Telegram notifications on"
+  fi
+  unset tg_token tg_chat
+else
+  grep -q '^RC_TELEGRAM_BOT_TOKEN=.' "$env" && note "Telegram notifications on (token kept from earlier)" || note "Telegram not configured (GitHub secret RC_TELEGRAM_BOT_TOKEN is empty)"
+fi
 chown "$web_user:$web_group" "$env"; chmod 640 "$env"
 
 # 3. PHP needs SQLite.
