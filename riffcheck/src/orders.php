@@ -238,6 +238,7 @@ function rc_start_checkout(array $o, ?string $method = null): array
     }
     $o = rc_one('SELECT * FROM orders WHERE id = ?', [$o['id']]);
     $checkout = rc_payments_create_checkout($o, $method);
+    try { rc_notify_checkout_started((int)$o['id'], $method); } catch (Throwable $e) { error_log('riffcheck notify: ' . $e->getMessage()); }
     return ['next' => 'checkout', 'url' => $checkout['url']];
 }
 

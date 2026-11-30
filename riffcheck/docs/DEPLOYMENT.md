@@ -16,7 +16,7 @@ Push to `main` of `riffkiller-site` → workflow "Deploy RiffKiller":
 5. Verify: landing equals `riffcheck/public/index.html`, `/api/config.php` answers with the price, `/admin/media.php` is 403.
 
 ## Your own settings
-Add lines to `/var/lib/riffcheck/.env` (they are kept): `RC_TELEGRAM_BOT_TOKEN`, `RC_TELEGRAM_CHAT_ID`, `RC_OWNER_EMAIL`, `RC_REPLY_TO`, `RC_LAVA_OFFER_ID` (skips the lookup).
+Telegram for the owner: add the GitHub secret `RC_TELEGRAM_BOT_TOKEN` (BotFather token); the owner presses Start in the bot and writes to it once; the next deploy stores the token, finds the owner's chat id via getUpdates, saves `RC_TELEGRAM_CHAT_ID` and sends a test message. Add lines to `/var/lib/riffcheck/.env` (they are kept): `RC_TELEGRAM_BOT_TOKEN`, `RC_TELEGRAM_CHAT_ID`, `RC_OWNER_EMAIL`, `RC_REPLY_TO`, `RC_LAVA_OFFER_ID` (skips the lookup).
 
 ## Switching payment methods
 Edit `riffcheck/deploy/payment-methods` (`lava,usdt_trc20`, or `mock` for a test site) and deploy.

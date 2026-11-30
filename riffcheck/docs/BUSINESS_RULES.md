@@ -44,6 +44,7 @@ Source: `PRODUCT.md` (the owner's spec, 26.11.2026). Where the code decides some
 - Deletion on request: admin → order → "Delete videos".
 
 ## Notifications
+- Owner is also told once per order when the customer opens the payment page ("CHECKOUT STARTED"), so unpaid orders can be followed up.
 - Owner: Telegram (when `RC_TELEGRAM_BOT_TOKEN` + `RC_TELEGRAM_CHAT_ID` are set) and/or email (`RC_OWNER_EMAIL`); otherwise listed in admin → Messages.
   No public video links in notifications — only the admin link.
 - Customer emails in the customer's language (EN/RU): confirmed, custom received/accepted/question/declined, clarification, delivered.

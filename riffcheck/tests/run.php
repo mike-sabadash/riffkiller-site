@@ -132,6 +132,7 @@ ok(mock_event($p1, 'paid', 'evt_paid_1') === 'duplicate', 'same webhook again is
 ok(mock_event($p1, 'paid', 'evt_paid_2') === 'duplicate', 'second paid event for the same payment changes nothing');
 ok((int)rc_one("SELECT COUNT(*) c FROM notifications WHERE dedupe_key LIKE ?", ['mail:cust:confirmed:' . $o1['id']])['c'] === 1, 'customer confirmation sent exactly once');
 ok((int)rc_one("SELECT COUNT(*) c FROM notifications WHERE dedupe_key = ?", ['tg:paid:' . $o1['id']])['c'] === 1, 'owner notified exactly once');
+ok((int)rc_one("SELECT COUNT(*) c FROM notifications WHERE dedupe_key = ?", ['tg:checkout:' . $o1['id']])['c'] === 1, 'owner told once that checkout started (before payment)');
 $mail = rc_one("SELECT * FROM notifications WHERE dedupe_key LIKE 'mail:cust:confirmed:%'");
 ok($mail['subject'] === 'Your Riff Check is confirmed', 'confirmation subject as specified');
 $out = implode("\n", array_map('file_get_contents', glob(rc_storage('outbox') . '/*telegram*')));
