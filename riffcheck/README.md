@@ -45,3 +45,19 @@ BASE=http://127.0.0.1:8099 ADMIN_PW=test-password-123 VIDEO=some.mp4 node riffch
 Push to `main` → the existing "Deploy RiffKiller" workflow also runs `scripts/install-riffcheck-app.sh`
 (code → `/var/www/riffcheck-app`, data → `/var/lib/riffcheck`, cron) and `scripts/provision-riffcheck-host.sh`
 (Nginx host + Let's Encrypt). See `docs/DEPLOYMENT.md`.
+
+## Top promotional banner
+
+Disabled by default (including on fresh installs). On the production server, enable with:
+
+```sh
+sudo sh -c 'printf "on\\n" > /var/lib/riffcheck/promo-enabled && chmod 644 /var/lib/riffcheck/promo-enabled'
+```
+
+Disable with:
+
+```sh
+sudo sh -c 'printf "off\\n" > /var/lib/riffcheck/promo-enabled && chmod 644 /var/lib/riffcheck/promo-enabled'
+```
+
+The flag persists across deployments. No rebuild or restart is required; reload the page. All responsive variants use the same flag. The existing campaign start/end dates in `public/index.html` still apply; update them for a new campaign. Missing, invalid or unreachable flag means hidden.
