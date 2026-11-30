@@ -11,7 +11,12 @@
   var promo = $('[data-promo-start][data-promo-end]');
   if (promo) {
     var now = Date.now();
-    promo.hidden = !(now >= Date.parse(promo.dataset.promoStart) && now < Date.parse(promo.dataset.promoEnd));
+    if (now >= Date.parse(promo.dataset.promoStart) && now < Date.parse(promo.dataset.promoEnd)) {
+      fetch('/api/promo.php', { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) throw new Error('Promo flag unavailable');
+        return r.json();
+      }).then(function (flag) { promo.hidden = flag.enabled !== true; }).catch(function () { promo.hidden = true; });
+    }
   }
 
   // ---- small helpers ------------------------------------------------------
