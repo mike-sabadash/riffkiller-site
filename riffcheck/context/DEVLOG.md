@@ -2,6 +2,14 @@
 
 Newest on top. Every agent adds one entry per session (format in `context/README.md`). Never delete entries.
 
+## 2026-11-30 14:50 UTC — Claude Code — marketing & product audit (docs only)
+
+- Task: owner: "плохой UX/UI? почему не регистрируются? много воды?" → audit.
+- Finding: all 5 orders in the DB are tests (RC-000101/105 Claude, rest Mike). No real visitor has left an email yet. Main causes: almost no outside traffic (riffkiller banner off, no tagged links) and no proof (no real sample review, no testimonials) for a $29 ask from a cold visitor; video required before payment. Page is ~8 430 px on a phone, riff list at ~5 420 px; 3 sections repeat one idea.
+- Output: Claude Doc "Riff Check — маркетинговый и продуктовый аудит (30.11.2026)" https://claude.ai/artifact/Vr45pDNTQ9PXpwPs84LoRu — plan for 2 weeks (Mike: 3–5 free reviews for proof + reels; agents: sample in hero, shorter page, exclude internal visits, per-step counters, "record later" link, riff search).
+- No code or production changes.
+- Owner needs to: answer the 5 questions at the end of the doc (audience language, free reviews, trust facts, riffkiller banner, pay-now-video-later).
+
 ## 2026-11-30 14:20 UTC — Claude Code — owner email report + calendar
 
 - Task: owner: "заведи в календаре, обратную связь на почту, статус и полный отчёт раз в какое-то время, без админки".
