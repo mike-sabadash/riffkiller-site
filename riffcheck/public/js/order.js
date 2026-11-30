@@ -8,8 +8,9 @@
   var token = q.get('t') || '';
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function day(iso) { return iso ? new Date(iso).toLocaleDateString(LOC, { weekday: 'long', month: 'long', day: 'numeric' }) : ''; }
+  var IH = (function () { try { return localStorage.getItem('rc_internal') === '1' ? { 'X-RC-Internal': '1' } : {}; } catch (e) { return {}; } })();
   function post(body) {
-    return fetch('/api/order.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    return fetch('/api/order.php', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, IH), body: JSON.stringify(body) })
       .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw d; return d; }); });
   }
   var brand = '<a class="checkout__brand" translate="no" href="/">Riff <span>Check</span></a>';
@@ -121,10 +122,10 @@
     var base = '/api/upload.php?t=' + token;
     function j(r) { return r.json().then(function (d) { if (!r.ok) throw d; return d; }); }
     st.textContent = T('Uploading… {p}%', { p: 0 });
-    fetch(base + '&op=begin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ size: file.size, type: file.type || '' }) }).then(j).then(function (b) {
+    fetch(base + '&op=begin', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, IH), body: JSON.stringify({ size: file.size, type: file.type || '' }) }).then(j).then(function (b) {
       var off = 0, size = b.chunk || 8388608;
       function next() {
-        if (off >= file.size) return fetch(base + '&op=finish&asset=' + b.assetId, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).then(j);
+        if (off >= file.size) return fetch(base + '&op=finish&asset=' + b.assetId, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, IH), body: '{}' }).then(j);
         var end = Math.min(file.size, off + size);
         return fetch(base + '&op=chunk&asset=' + b.assetId + '&offset=' + off, { method: 'PUT', body: file.slice(off, end) }).then(j).then(function (r) {
           off = r.received; st.textContent = T('Uploading… {p}%', { p: Math.floor(100 * off / file.size) }); return next();

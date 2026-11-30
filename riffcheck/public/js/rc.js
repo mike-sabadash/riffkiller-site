@@ -20,10 +20,20 @@
   }
 
   // ---- small helpers ------------------------------------------------------
+  // Owner / agent visits are not counted: open the site once with ?me=1 (?me=0 undoes it); the admin sets it too.
+  var INTERNAL = (function () {
+    try {
+      if (/[?&]me=1\b/.test(location.search)) localStorage.setItem('rc_internal', '1');
+      if (/[?&]me=0\b/.test(location.search)) localStorage.removeItem('rc_internal');
+      return localStorage.getItem('rc_internal') === '1';
+    } catch (e) { return false; }
+  })();
   function api(url, body, method) {
+    var h = body ? { 'Content-Type': 'application/json' } : {};
+    if (INTERNAL) h['X-RC-Internal'] = '1';
     return fetch(url, {
       method: method || (body ? 'POST' : 'GET'),
-      headers: body ? { 'Content-Type': 'application/json' } : {},
+      headers: h,
       body: body ? JSON.stringify(body) : undefined
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) { d.__status = r.status; if (!r.ok) throw d; return d; });
@@ -42,6 +52,7 @@
   }
   var source = utm().source;
   function track(name) {
+    if (INTERNAL) return;
     try {
       var body = JSON.stringify({ action: 'event', name: name, source: source });
       if (navigator.sendBeacon) navigator.sendBeacon('/api/misc.php', new Blob([body], { type: 'application/json' }));
@@ -268,6 +279,7 @@
     b.addEventListener('click', function () {
       if (!validate(state.step)) return;
       if (state.step === 1) track('order_started');
+      if (state.step === 2) track('details_entered');
       go(state.step + 1); save();
     });
   });
@@ -342,7 +354,6 @@
 
   function begin(file) {
     ensureOrder().then(function () {
-      track('upload_started');
       return api('/api/upload.php?t=' + state.token + '&op=begin', { size: file.size, type: file.type || '' });
     }).then(function (d) {
       state.asset = d.assetId; state.chunk = d.chunk; state.offset = 0; save();
@@ -393,7 +404,7 @@
     uiFile(state.file.name, fmtMB(state.file.size) + ' — ' + T('checking the video…'), 100);
     return api('/api/upload.php?t=' + state.token + '&op=finish&asset=' + state.asset, {}).then(function (d) {
       if (d.status === 'VALID') {
-        state.uploaded = true; save(); track('upload_completed');
+        state.uploaded = true; save();
         uiFile(state.file.name, '<span class="ok">' + esc(T('Uploaded and checked')) + '</span> — ' + fmtDur(d.duration) + ', ' + fmtMB(state.file.size), 100, 'ok');
         $('#toReview').disabled = false;
       } else {
@@ -427,7 +438,6 @@
     var btn = this; $('#submitBtn').disabled = true; $('#submitErr').textContent = '';
     var label = btn.textContent; btn.textContent = T('One moment…');
     api('/api/order.php', { action: 'submit', token: state.token, method: state.method, publish: !!formValues().publish, videoLater: !state.uploaded && state.later }).then(function (d) {
-      track(state.type === 'custom' ? 'custom_request_submitted' : 'checkout_started');
       try { localStorage.setItem('rc_last_order', state.token); } catch (e) { /* ignore */ }
       sessionStorage.removeItem(KEY);
       location.href = d.url;

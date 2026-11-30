@@ -76,10 +76,16 @@ function rc_owner_report(int $now, int $days): array
     foreach (rc_all('SELECT name, SUM(count) c FROM analytics WHERE day >= ? GROUP BY name', [gmdate('Y-m-d', $now - ($days - 1) * 86400)]) as $r) $tot[$r['name']] = (int)$r['c'];
     $L[] = '';
     $L[] = 'ВОРОНКА ЗА ПЕРИОД';
-    foreach (['landing_viewed' => 'Просмотры', 'order_started' => 'Начали заказ', 'upload_completed' => 'Загрузили видео', 'checkout_started' => 'Открыли оплату',
+    foreach (['landing_viewed' => 'Просмотры', 'cta_clicked' => 'Нажали кнопку заказа', 'order_started' => 'Выбрали рифф', 'details_entered' => 'Указали email', 'upload_completed' => 'Загрузили видео', 'video_later' => 'Выбрали «видео позже»', 'checkout_started' => 'Открыли оплату',
         'payment_completed' => 'Оплатили', 'custom_request_submitted' => 'Свой рифф', 'order_delivered' => 'Разборов отправлено', 'waitlist_joined' => 'Лист ожидания'] as $k => $l) {
         $L[] = "  $l: " . ($tot[$k] ?? 0);
     }
+
+    $src = rc_all('SELECT source, SUM(count) c FROM analytics WHERE day >= ? AND name = ? GROUP BY source ORDER BY c DESC LIMIT 6', [gmdate('Y-m-d', $now - ($days - 1) * 86400), 'landing_viewed']);
+    if ($src) {
+        $L[] = '  Откуда просмотры: ' . implode(', ', array_map(fn($s) => ($s['source'] ?: 'прямые / неизвестно') . ' ' . (int)$s['c'], $src));
+    }
+    $L[] = '  (свои визиты не считаются: открой сайт один раз с ?me=1 на каждом своём устройстве; вход в админку делает это сам)';
 
     $L[] = '';
     $L[] = 'Админка: ' . $admin . ' · все лиды и CSV: ' . $admin . '?p=leads';

@@ -1,4 +1,5 @@
-/* Admin: chunked upload of the response video. */
+/* Admin: marks this browser as the owner's (visits not counted on the landing), chunked upload of the response video. */
+try { localStorage.setItem('rc_internal', '1'); } catch (e) { /* private mode */ }
 (function () {
   var box = document.getElementById('respUpload');
   if (!box) return;
