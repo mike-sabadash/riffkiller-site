@@ -2,6 +2,35 @@
 
 Newest on top. Every agent adds one entry per session (format in `context/README.md`). Never delete entries.
 
+## 2026-11-30 13:20 UTC — Claude Code — context audit (docs only)
+
+- Task: owner asked to check that the shared context is current and available to every agent, and to keep it that way; documentation only — no code, business logic or production changes.
+- Did: checked main (last 25 commits), open PRs (#130, #106, #105, #1), CI runs and the live site (read-only). Built on PR #130 instead of duplicating it. Saved the owner's protocol verbatim as `context/PROTOCOL.md`; rewrote `context/README.md` to match it (claims with files/status, extended DEVLOG format, levels written/pushed/merged/deployed/verified, deploy only with owner's permission, handoff details, security list). Added to `STATE.md`: confirmed production commit with today's read-only checks, PR/CI table, **Known issues** (card payment not verified since PR #104; $5 tariff flaw; no notifications; no backups), task 0. Copied the unmerged PR #106 incident entry into this DEVLOG. Recorded the 60 s video limit and the $5 price in `docs/DECISIONS.md` / `BUSINESS_RULES.md`. Removed "merge immediately" from `riffcheck/AGENTS.md`/`CLAUDE.md` (conflicted with the owner's rule). Added root `AGENTS.md` (Codex/ChatGPT start at the repo root) and a Riff Check pointer in root `CLAUDE.md`. Made `context/CODEX_PROMPT.md` agent-neutral.
+- Files changed: riffcheck/context/{README,STATE,DEVLOG,PROTOCOL,CODEX_PROMPT}.md, riffcheck/{AGENTS,CLAUDE}.md, riffcheck/docs/{DECISIONS,BUSINESS_RULES}.md, AGENTS.md (new), CLAUDE.md (one section added).
+- Branch: `claude/riffcheck-context-audit` (from `codex/riffcheck-context-sync` = PR #130).
+- Commits: see the PR.
+- Pull Request: #131 (includes #130's commits).
+- CI status: PR #131 "Verify RiffKiller" failed twice (run 46420845185, attempt 2) only on the RiffKiller e2e `phone: one camera plays at a time; Split…`; all other checks passed. Same failure on #130. Merged anyway as docs-only per protocol (STATE/DEVLOG must be on main); recorded as Known issue 5.
+- Deployment status: docs only; merging deploys nothing new for the site (`*.md` are not served).
+- Verified: live landing == main `6b9b319`; config $29, lava + usdt, 220 riffs, 60 s; promo off; admin 200; admin media 403.
+- Not verified: any checkout after PR #104 (no test order made — this task must not change production); visuals of #123–129.
+- Decisions: GitHub `riffcheck/context/` stays the only shared memory; Claude's project notes and Notion only mirror it.
+- Known issues: STATE.md "Known issues" 1–4.
+- Stopped at: docs PR open; after merge, close #106 (superseded) and #130 (merged via this PR).
+- Next: owner — decide on the $5 price (task 0); then any agent — fix the tariff flow and verify a real checkout; then tasks 6 and 7.
+- Owner needs to: answer task 0; tasks 1–3 in STATE.md.
+
+## 2026-11-30 — ChatGPT — reconcile shared context (PRs #123–129)
+- Did: documentation-only reconciliation against main commit history; no runtime changes.
+- #123 `8c54a2d`: responsive promo artwork; #124 `09836bb`: lime interactive accents; #125 `f59b6cf`: tablet alignment, language menu, homepage promo link, return-to-hero control, progressive heading accents and mobile artwork.
+- #126 `7f400c60`: pick-check branding, subsequently refined by #127 `41e4c9e`: gray-white wordmark, scroll polish, tablet artwork, heading reveal reaching the upper third (67% viewport threshold).
+- #128 `f468f05`: reversible FAQ motion, earlier Continue reveal, replacement mobile artwork.
+- #129 `6b9b319a4ea9fbbe45fdc216d9025de143437f05`: persistent opt-in promo flag, default off, all responsive artwork retained, existing campaign dates still apply. Commands in riffcheck/README.md.
+- Verified: merge commits and changed paths inspected in GitHub; previous deployment report records Verify RiffKiller #166 and Deploy RiffKiller #208 successful, API enabled false. Visual verification of #129 was not performed. No new payment test or deployment verification in this documentation session.
+- Stopped at: documentation reconciliation; existing open tasks retained.
+- Next: consult STATE.md; check current main and live site before further work.
+- Owner needs to: no new action for this documentation update.
+
 ## 2026-11-28 — Riff Check — final landing polish
 - Five requested changes only: smooth hero top boundary; supplied AC/DC PNG banner with 20px corners; supplied author portrait; lime accents in major section headings; edge-to-edge waveform without border.
 - Kept existing payment, promo schedule, order flow, and mobile promo fallback unchanged.
@@ -103,6 +132,16 @@ Newest on top. Every agent adds one entry per session (format in `context/README
 - Stopped at: live and verified. No real charge was attempted.
 - Next: any agent starts task 6, then task 7.
 - Owner needs to: no action for this release.
+
+## 2026-11-28 14:25 UTC — ChatGPT — $5 checkout, tab outline, payment incident handoff
+- Did: owner created a separate link-only Lava.top USD $5 product (product `5223b28c-cb29-452e-abbc-23f8e4207aed`, offer `8136fb3b-c694-41b6-94e2-6e24328c0be3`); products API confirmed USD 5 after currency correction. PR #104 adds a second catalog checkout button beside $29, tariff parameter, server-side 500-cent amount and matching Lava offer. Custom orders unchanged by intent. JS cache v7. Existing standard product/offer: `e23c51de-13aa-4eb8-8215-f0a114b155a7` / `9ad527e2-f9f8-45fa-bbd7-ec3e5ef78206`.
+- Branch / commits: [PR #104](https://github.com/mike-sabadash/riffkiller-site/pull/104), `codex/riffcheck-five-dollar-checkout` head `70d0c9ad774a7b9b896da92e2f8498577dcd8d90`, squash main `636fc33562e4ff762edbfe1701c998cd7828dd37`. Deploy run `46153570237` check and deploy jobs succeeded. Files: src/payments.php, public/api/order.php, public/index.html, public/js/rc.js (under riffcheck/).
+- [PR #105](https://github.com/mike-sabadash/riffkiller-site/pull/105), `codex/riffcheck-tab-no-outline`: `3db321f2a5f197088e761990ebb1d1631dd819b3`, `e93092902e4ca55b02613741b32fa90f2c933feb`. Removes active segmented-tab inset outline only, retains fill and geometry; CSS cache v10. Not merged/deployed at last check; CI run `46153178678` failed at npm run test:e2e. Investigate logs and rebase against current main without reverting #104.
+- Verified: #104 CI succeeded and production deploy succeeded, but real card checkout failed. No successful live payment verified. Owner reported both buttons show Card payment is temporarily unavailable. Server /var/lib/riffcheck/logs/app-2026-11.log records lava_invoice_failed HTTP 400 for RC-000103 at 14:16:50 and 14:20:39 UTC. DB read confirmed catalog order amount_cents=500; standard offer lookup returned expected ID. Direct diagnostic POST /api/v3/invoice with $5 offer and owner email returned HTTP 400, error "Incorrect email to purchase". This proves rejection of that diagnostic email, not necessarily the actual order email; seller self-purchase restriction is a hypothesis, not confirmed. No funds charged. Do not circumvent merchant verification rules.
+- Stopped at: live #104 has unresolved payment incident. Known implementation flaw: discount amount persists on order; subsequent standard selection may still use $5, especially after failed checkout. Tariff changes are DRAFT-only, checkout transitions may lock selection; concurrent requests may race. Summary may still show $29. Offer ID hardcoded. Do not assume both prices work from green CI.
+- Next (priority): inspect actual schema/order lifecycle and actual buyer email privately; inspect Lava error response safely (no PII/secrets in logs). Fix server-side tariff selection, retries, atomic state transitions, existing invoice consistency and displayed amount; keep standard and discount offers separate and preserve verified-payment-only PAID invariant. Add targeted PHP and browser tests for both prices, failed/retried checkout, concurrent selection and custom orders; verify fresh real hosted checkout with legitimate buyer under Lava rules, without charging unless authorized. Consider rollback/disable discount if standard checkout cannot be restored safely. Diagnose #105 E2E failure separately. Owner enabled repository Allow auto-merge; attempts on #104/#105 rejected clean/unstable state respectively; per-PR auto-merge not active. Main auto-deploy already works.
+- Owner needs to: no further action to read this handoff; coordinate any actual paid test with Lava's authorized process.
+- _Copied into main on 2026-11-30 by Claude from unmerged PR #106 (`codex/riffcheck-104-105-handoff`, ChatGPT), unchanged._
 
 ## 2026-11-28 13:04 UTC — Codex — expanded live riff catalog
 - Did: added 166 classic-rock riff choices to the existing categories and advanced the insert-only seed to v3. Checked the Lava.top dashboard and official pricing documentation. The one-time USD product and dynamic USD API amount have a $5 minimum. No additional offer for merchant review or checkout change was made.

@@ -4,6 +4,10 @@
 
 Этот файл не попадает на сайт: деплой пропускает все `*.md`.
 
+## Riff Check (папка `riffcheck/`) — отдельный продукт
+- Работа над Riff Check начинается с `riffcheck/context/README.md` и `riffcheck/context/STATE.md`, правила кода — `riffcheck/CLAUDE.md`, правила владельца для всех агентов — `riffcheck/context/PROTOCOL.md`. В конце сессии обновить `riffcheck/context/STATE.md` и `DEVLOG.md` в `main`. Над проектом по очереди работают Claude Code, Codex и ChatGPT; общая память — только этот репозиторий.
+- Правила RiffKiller ниже к Riff Check не относятся, и наоборот.
+
 ## Стек и структура
 - Статические HTML/JS/CSS без сборки + PHP API в `api/*.php`, общая логика в `config/*.php`.
 - Данные только на сервере: `data/` (users.json, progress/, billing, подписки), `.env`, `assets/video/`. В git их нет, деплой их не трогает.

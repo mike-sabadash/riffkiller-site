@@ -4,6 +4,7 @@ Source: `PRODUCT.md` (the owner's spec, 26.11.2026). Where the code decides some
 
 ## Offer
 - One product: one riff, one customer video ≤ 1 min, one personal video response. Price **$29** (setting `price_cents`).
+- Since PR #104 (28.11) catalog orders also show a **$5** checkout (hard-coded 500 cents and lava.top offer). Intent not confirmed by the owner and the flow is not verified — see `context/STATE.md` Known issues 1–2 before relying on it.
 - Delivery: within **3 business days** after payment is confirmed and a reviewable video exists (`turnaround_business_days`).
   Due date = paid_at + 3 business days (Mon–Fri), `rc_add_business_days()`.
 - Not included: whole songs, tabs/transcriptions, calls, open chat, follow-up reviews. Shown on the landing and in Terms.
