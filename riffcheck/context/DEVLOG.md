@@ -2,6 +2,11 @@
 
 Newest on top. Every agent adds one entry per session (format in `context/README.md`). Never delete entries.
 
+## 2026-11-30 16:25 UTC — Claude Code — housekeeping
+
+- Owner closed PR #106 (handoff already in main) and archived the $5 lava.top product `5223b28c-…` (Claude found it in Chrome; the archive click itself was done by the owner). Live `/api/config.php` still shows $29 + lava + usdt.
+- Next / Owner needs to: unchanged — notifications (task 2), one real $29 purchase (task 3), language menu decision, RC-000104.
+
 ## 2026-11-30 14:45 UTC — Claude Code — one price $29: remove the $5 test checkout
 
 - Task: owner: "исправь срочно!" then "убери тестовый 5 баксов, должно быть 29" (Known issues 1–2, task 0).

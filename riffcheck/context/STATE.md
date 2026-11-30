@@ -39,7 +39,7 @@ Full spec: `docs/PRODUCT.md`. Priorities (spec §38): 1) accept a paid order, 2)
   before payment (accept / custom price / question / decline).
 - Reusable promotional placement above the header. The current Riff Killer campaign is in the `site-promo` block of `public/index.html`; update the artwork, EN/RU strings, billing destination and both date attributes together for the next campaign. It is disabled by default via persistent `/var/lib/riffcheck/promo-enabled`; `/api/promo.php` exposes the flag. Both the flag and campaign dates must allow display. On/off commands are in `riffcheck/README.md`; the flag survives deploys. Last reported production API: enabled false.
 - Support contact in the landing footer and legal pages is lostvoxmusic@gmail.com.
-- One price: catalog orders cost **$29** (server sets it at checkout). The $5 test price from PR #104 was removed on 30.11 by the owner (PR #132); its lava.top product `5223b28c-…` is unused (owner may archive it).
+- One price: catalog orders cost **$29** (server sets it at checkout). The $5 test price from PR #104 was removed on 30.11 by the owner (PR #132); its lava.top product `5223b28c-…` was archived by the owner on 30.11.
 - Payments: `src/payments.php` (mock, lava, usdt_trc20), idempotent, amount checked, owner can mark paid by hand.
 - Admin: queue, customer video, diagnosis checklist + script notes, production statuses, response upload, deliver,
   refund record, delete videos, settings (price, capacity, pause, password), catalog, waitlist, messages, numbers, lava diagnostics.
@@ -56,7 +56,7 @@ Five visual refinements were released in PR #122. Subsequent merged PRs #123–1
 |---|---|---|---|
 | #130 | `codex/riffcheck-context-sync` | open | Docs: PRs #123–129 into context (ChatGPT). Its commits are included in PR #131 (Claude); merging #131 merges #130 too. CI "Verify" failed only on the RiffKiller e2e test below. |
 | #132 | `claude/riffcheck-tariff-fix` | **merged, deployed** | $29 only, stuck-order repair, lava email message. CI green. |
-| #106 | `codex/riffcheck-104-105-handoff` | open, not merged | Docs: payment incident after #104. Its DEVLOG entry is now copied into main via the context-audit PR (2026-11-28 14:25 UTC entry) → #106 can be closed after that merge. |
+| #106 | `codex/riffcheck-104-105-handoff` | **closed by owner 30.11** (content already in main) | Docs: payment incident after #104. Its DEVLOG entry is now copied into main via the context-audit PR (2026-11-28 14:25 UTC entry) → #106 can be closed after that merge. |
 | #105 | `codex/riffcheck-tab-no-outline` | open, not merged | Removes the active riff tab outline (CSS only). CI e2e failed on 2026-11-28; needs rebase on main and re-check. Owner decides if still wanted (later PRs changed the picker). |
 | #1 | `codex/migration-hardening-2026-08-25` | draft | Old RiffKiller PR, not Riff Check. |
 
