@@ -1,6 +1,6 @@
 # Riff Check — current state
 
-_Last updated: 2026-11-30 by ChatGPT (documentation reconciliation). Update this file at the end of every session._
+_Last updated: 2026-11-30 13:20 UTC by Claude Code (context audit; docs only). Update this file at the end of every session — protocol: `context/README.md`, owner's rules: `context/PROTOCOL.md`._
 
 ## Product in one paragraph
 
@@ -14,7 +14,11 @@ Full spec: `docs/PRODUCT.md`. Priorities (spec §38): 1) accept a paid order, 2)
 ## Live
 
 - Site: https://riffcheck.riffkiller.fun (RU: `?lang=ru`), admin: https://riffcheck.riffkiller.fun/admin/ (owner's password).
-- Last reported production release: `6b9b319a4ea9fbbe45fdc216d9025de143437f05` (PR #129), Deploy RiffKiller #208 successful per prior deployment report. Visual verification not performed. Recheck live before further work. The landing hero follows the Figma draft and uses Mike’s portrait.
+- **Last confirmed production commit: `6b9b319` (PR #129)** — Deploy RiffKiller run on main 2026-11-30 08:27 UTC succeeded.
+  Read-only check 2026-11-30 13:10 UTC (Claude): live landing is byte-identical to `riffcheck/public/index.html` on main;
+  `/api/config.php` → $29, methods lava + usdt_trc20, 220 riffs, `maxDurationSeconds` 60, 5 slots; `/api/promo.php` → `enabled:false`;
+  `/admin/` 200, `/admin/media.php` 403. **Not verified:** a real or test checkout after PR #104, the $5 button flow, visuals of #123–129.
+  The landing hero follows the Figma draft and uses Mike’s portrait.
 - Server: code `/var/www/riffcheck-app` (folder swap on deploy), data `/var/lib/riffcheck` (SQLite `riffcheck.sqlite`,
   `media/`, `.env`, `logs/`, `outbox/`), cron `/etc/cron.d/riffcheck` (payments-check every minute, cleanup daily).
 - Payments are **real**: card via lava.top (one-time product $29, link-only, product `e23c51de-13aa-4eb8-8215-f0a114b155a7`,
@@ -35,7 +39,7 @@ Full spec: `docs/PRODUCT.md`. Priorities (spec §38): 1) accept a paid order, 2)
   before payment (accept / custom price / question / decline).
 - Reusable promotional placement above the header. The current Riff Killer campaign is in the `site-promo` block of `public/index.html`; update the artwork, EN/RU strings, billing destination and both date attributes together for the next campaign. It is disabled by default via persistent `/var/lib/riffcheck/promo-enabled`; `/api/promo.php` exposes the flag. Both the flag and campaign dates must allow display. On/off commands are in `riffcheck/README.md`; the flag survives deploys. Last reported production API: enabled false.
 - Support contact in the landing footer and legal pages is lostvoxmusic@gmail.com.
-- Catalog checkout offers the standard price and the $5 option introduced by PR #104; real charges were not part of this verification.
+- Catalog checkout offers the standard price and the $5 option introduced by PR #104 (lava.top product `5223b28c-cb29-452e-abbc-23f8e4207aed`, offer `8136fb3b-c694-41b6-94e2-6e24328c0be3`, link-only). **See Known issues 1–2: not verified working.**
 - Payments: `src/payments.php` (mock, lava, usdt_trc20), idempotent, amount checked, owner can mark paid by hand.
 - Admin: queue, customer video, diagnosis checklist + script notes, production statuses, response upload, deliver,
   refund record, delete videos, settings (price, capacity, pause, password), catalog, waitlist, messages, numbers, lava diagnostics.
@@ -46,12 +50,41 @@ Full spec: `docs/PRODUCT.md`. Priorities (spec §38): 1) accept a paid order, 2)
 
 Five visual refinements were released in PR #122. Subsequent merged PRs #123–129 are recorded in DEVLOG.md: responsive artwork, lime accents, language menu, wordmark, heading scroll reveal (67% viewport), reversible FAQ and earlier Continue motion, and the persistent promo toggle. Preserve these behaviors unless the owner requests changes.
 
+## Pull requests and CI (2026-11-30 13:10 UTC)
+
+| PR | Branch | State | Note |
+|---|---|---|---|
+| #130 | `codex/riffcheck-context-sync` | open | Docs: PRs #123–129 into context (ChatGPT). Its commits are included in Claude's context-audit PR; merging that one merges #130 too. CI "Verify" failed only on the RiffKiller e2e test below. |
+| #106 | `codex/riffcheck-104-105-handoff` | open, not merged | Docs: payment incident after #104. Its DEVLOG entry is now copied into main via the context-audit PR (2026-11-28 14:25 UTC entry) → #106 can be closed after that merge. |
+| #105 | `codex/riffcheck-tab-no-outline` | open, not merged | Removes the active riff tab outline (CSS only). CI e2e failed on 2026-11-28; needs rebase on main and re-check. Owner decides if still wanted (later PRs changed the picker). |
+| #1 | `codex/migration-hardening-2026-08-25` | draft | Old RiffKiller PR, not Riff Check. |
+
+CI note: "Verify RiffKiller" on docs-only branches can fail on the RiffKiller e2e test
+`phone: one camera plays at a time; Split downloads one video with both hands and plays it alone` (run 46418156953,
+`videoFileSplit` null). Known flaky phone test of the RiffKiller app, unrelated to Riff Check; re-run before assuming a regression.
+
+## Known issues (open until fixed and verified on production)
+
+1. **Card payment after PR #104 not confirmed working (priority #1 — "accept a paid order").** On 2026-11-28 ~14:17–14:21 UTC the owner saw
+   "Card payment is temporarily unavailable" on both buttons; server log had `lava_invoice_failed` HTTP 400 for RC-000103.
+   A diagnostic `POST /api/v3/invoice` with the $5 offer and the owner's own email returned 400 "Incorrect email to purchase".
+   Hypothesis (not confirmed): lava.top refuses a purchase by the seller's own email. Supporting fact: on 2026-11-28 ~12:00 UTC,
+   before #104, a test order with a third-party email (RC-000101) got a real lava.top checkout URL for $29.
+   Since then no checkout (standard or $5) has been verified. Details: DEVLOG 2026-11-28 14:25 UTC.
+2. **$5 tariff flaw (PR #104, live).** `public/api/order.php` sets `amount_cents = 500` on a DRAFT catalog order when `tariff=discount`
+   and never sets it back, so a customer who tried $5 and then chose $29 is still charged $5; the summary may show $29.
+   The $5 offer id `8136fb3b-c694-41b6-94e2-6e24328c0be3` is hard-coded in `src/payments.php`. No tests cover two prices,
+   retries or concurrent selection. Product intent of the $5 price (promo? permanent?) is not written anywhere — owner to confirm.
+3. Owner notifications are not connected (task 2): a new paid order is visible only in the admin.
+4. No backups of `/var/lib/riffcheck` (task 6).
+
 ## In progress (claims — one line per agent; remove yours when you stop)
 
 ## Open tasks and next action
 
 | # | Task | Next action | Who |
 |---|---|---|---|
+| 0 | **Payment incident + $5 tariff (Known issues 1–2)** | Owner: say whether the $5 price stays and for whom. Agent (after OK): fix tariff selection server-side (reset to $29 when standard is chosen, show the charged amount, offer id from config), add tests for both prices / retry / custom orders; then a real hosted-checkout check with a buyer email that is not the seller's, without paying unless the owner authorizes. If not fixable quickly — owner decides whether to hide the $5 button. | Owner, then any agent |
 | 1 | Admin password | Change it in admin → Settings | Owner |
 | 2 | Owner notifications about new orders | Owner creates a Telegram bot (BotFather) and sends token + chat id, **or** gives an email → set `RC_TELEGRAM_BOT_TOKEN`/`RC_TELEGRAM_CHAT_ID` or `RC_OWNER_EMAIL` in `/var/lib/riffcheck/.env` (only via deploy script or owner; agents have no SSH). Until then new orders are only visible in admin → Messages / To do. | Owner, then agent |
 | 3 | Real purchase test | One card purchase $29 + refund in lava.top; confirm the order turns PAID within a minute and the email arrives | Owner |

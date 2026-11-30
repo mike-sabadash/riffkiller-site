@@ -2,7 +2,7 @@
 
 **Start and finish every session with `context/README.md`** (handoff protocol): read `context/STATE.md` and the latest
 `context/DEVLOG.md` entries first; at the end update `STATE.md`, add a DEVLOG entry and push both to `main`.
-Several agents (Claude, Codex) take turns on this project; the next one must be able to continue exactly where you stopped.
+Several agents (Claude Code, Codex, ChatGPT) take turns on this project; the next one must be able to continue exactly where you stopped. Owner's rules: `context/PROTOCOL.md`.
 
 Then read `README.md`, `docs/BUSINESS_RULES.md` and `docs/ORDER_LIFECYCLE.md` before changing behaviour.
 `AGENTS.md` is the same file for Codex.
@@ -19,6 +19,6 @@ Then read `README.md`, `docs/BUSINESS_RULES.md` and `docs/ORDER_LIFECYCLE.md` be
 - Don't connect paid services (HeyGen, new payment providers, paid AI) without the owner's explicit OK.
 - Copy for customers: English by default; every new visible English string needs its Russian line in `public/js/i18n.js`.
 - Checks before a commit: `php riffcheck/tests/run.php`, `php -l` on changed PHP, e2e for UI changes, look at phone screenshots.
-- Work in `claude/…` or `codex/…` branches and open a PR. Once checks pass, merge to `main` to deploy immediately unless the owner asks to hold. Verify production before closing the task.
+- Work in `claude/…`, `codex/…` or `chatgpt/…` branches and open a PR. Merge to `main` (= production deploy) only with the owner's permission for that change (owner's protocol, 2026-11-30, `context/PROTOCOL.md`). After a deploy, verify production before closing the task.
 
 - For homepage promos, use the shared slot and the responsive dimensions and image corners in [docs/BANNERS.md](docs/BANNERS.md).
