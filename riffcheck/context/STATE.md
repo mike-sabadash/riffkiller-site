@@ -83,6 +83,7 @@ Not investigated (docs-only task). Deploy on `main` runs unit tests, not this e2
 5. RiffKiller e2e test `phone: one camera plays at a time; Split…` fails in "Verify RiffKiller" since 2026-11-30 (see CI note above). Riff Killer app, not Riff Check — owner decides who looks at it.
 
 ## In progress (claims — one line per agent; remove yours when you stop)
+- Claude Code — task 0: fix $5/$29 tariff switching + clearer lava.top error — branch `claude/riffcheck-tariff-fix` — since 2026-11-30 13:50 UTC — files: riffcheck/public/api/order.php, src/orders.php, src/payments.php, tests/run.php, public/js/i18n.js — status: in progress (owner: "исправь срочно").
 
 ## Open tasks and next action
 
