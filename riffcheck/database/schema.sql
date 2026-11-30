@@ -155,3 +155,10 @@ CREATE TABLE IF NOT EXISTS rate_limits (
   window_start INTEGER NOT NULL,
   count INTEGER NOT NULL
 );
+
+-- One-time data changes shipped through git (deploy/data-ops/*.php), each applied once. Owner 30.11.2026.
+CREATE TABLE IF NOT EXISTS data_ops (
+  name TEXT PRIMARY KEY,
+  applied_at TEXT NOT NULL,
+  result TEXT
+);

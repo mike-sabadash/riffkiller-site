@@ -49,6 +49,30 @@ switch ($cmd) {
         rc_set_setting('admin_password_hash', password_hash($pw, PASSWORD_DEFAULT));
         echo "Admin password updated\n";
         break;
+    case 'data-ops':
+        // Apply each deploy/data-ops/*.php once, in name order, inside a transaction. The file returns a short result string.
+        foreach (glob(RC_ROOT . '/deploy/data-ops/*.php') ?: [] as $f) {
+            $name = basename($f);
+            if (rc_one('SELECT name FROM data_ops WHERE name = ?', [$name])) continue;
+            try {
+                $res = rc_tx(fn() => (string)(require $f));
+                rc_exec('INSERT INTO data_ops(name, applied_at, result) VALUES (?,?,?)', [$name, rc_now(), mb_substr($res, 0, 500)]);
+                echo "data-op $name: $res\n";
+            } catch (Throwable $e) {
+                echo "data-op $name FAILED: " . $e->getMessage() . "\n";
+                exit(1);
+            }
+        }
+        break;
+    case 'agent-status':
+        // For agents reading the public deploy log: order numbers, statuses, riff, dates. No names, emails or messages.
+        foreach (rc_all("SELECT o.public_number, o.order_type, o.commercial_status, o.upload_status, o.production_status, o.created_at, o.paid_at, o.due_at, o.amount_cents, o.utm_source, r.artist, r.title
+            FROM orders o LEFT JOIN riffs r ON r.id = o.riff_id WHERE o.created_at >= ? ORDER BY o.id DESC LIMIT 40", [gmdate('Y-m-d', time() - 60 * 86400)]) as $o) {
+            echo implode(' | ', [$o['public_number'], $o['commercial_status'] . '/' . $o['upload_status'] . '/' . $o['production_status'],
+                $o['order_type'] === 'custom' ? 'custom' : trim(($o['artist'] ?? '') . ' — ' . ($o['title'] ?? '')), '$' . number_format($o['amount_cents'] / 100, 2),
+                'created ' . substr($o['created_at'], 0, 10), 'paid ' . ($o['paid_at'] ? substr($o['paid_at'], 0, 10) : '-'), 'due ' . ($o['due_at'] ? substr($o['due_at'], 0, 10) : '-'), 'src ' . ($o['utm_source'] ?: '-')]) . "\n";
+        }
+        break;
     case 'health':
         $ok = ['db' => (bool)rc_db(), 'ffprobe' => trim((string)shell_exec('command -v ' . escapeshellarg(rc_ffprobe_bin()))) !== '',
             'ffmpeg' => trim((string)shell_exec('command -v ' . escapeshellarg(rc_ffmpeg_bin()))) !== '',

@@ -118,6 +118,10 @@ chmod 644 /etc/cron.d/riffcheck
 
 # 5. Self-check as the web user (prints only yes/no flags).
 note "health $(su -s /bin/sh "$web_user" -c "$php_bin $app/src/cli.php health")"
+# One-time data changes from git (riffcheck/deploy/data-ops/*.php), each applied once — how agents change data (owner 30.11).
+note "$(su -s /bin/sh "$web_user" -c "$php_bin $app/src/cli.php data-ops" 2>&1 || echo 'data-ops failed')"
+# Order overview without personal data, so agents can read the state from the deploy log.
+echo "::group::Riff Check orders (no personal data)"; su -s /bin/sh "$web_user" -c "$php_bin $app/src/cli.php agent-status" || true; echo "::endgroup::"
 # First time a report address is set: send one report now so the owner sees what it looks like.
 [ -n "$report_new" ] && grep -q '^RC_REPORT_EMAIL=.' "$env" && note "$(su -s /bin/sh "$web_user" -c "$php_bin $app/src/cli.php report --now")"
 command -v ffprobe >/dev/null || echo "::warning::Riff Check: ffprobe missing — uploads cannot be validated" >&2
