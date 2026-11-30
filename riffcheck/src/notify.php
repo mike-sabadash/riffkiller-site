@@ -75,7 +75,7 @@ function rc_notify_new_paid_order(int $id): void
     $o = rc_order_full($id);
     $due = $o['due_at'] ? gmdate('D, M j', strtotime($o['due_at'])) : '—';
     $v = rc_current_asset($id, 'customer_video');
-    $text = "NEW RIFF CHECK\n\nOrder: {$o['public_number']}\nCustomer: {$o['customer_name']}\nRiff: " . rc_riff_label($o)
+    $text = "NEW RIFF CHECK\n\nOrder: {$o['public_number']}\nCustomer: {$o['customer_name']} <{$o['customer_email']}>\nRiff: " . rc_riff_label($o)
         . "\nPayment: " . rc_money((int)$o['amount_cents'], $o['currency']) . ' — confirmed' . (rc_test_mode() ? ' (TEST)' : '')
         . "\nVideo: " . ($v && $v['validation_status'] === 'VALID' ? 'uploaded, ' . rc_fmt_duration((float)$v['duration']) : 'missing')
         . "\nProblem: " . mb_substr(preg_replace('/\s+/', ' ', $o['customer_problem']), 0, 160)
@@ -87,7 +87,7 @@ function rc_notify_new_paid_order(int $id): void
 function rc_notify_checkout_started(int $id, string $method): void
 {
     $o = rc_order_full($id);
-    $text = "CHECKOUT STARTED (not paid yet)\n\nOrder: {$o['public_number']}\nCustomer: {$o['customer_name']}\nRiff: " . rc_riff_label($o)
+    $text = "CHECKOUT STARTED (not paid yet)\n\nOrder: {$o['public_number']}\nCustomer: {$o['customer_name']} <{$o['customer_email']}>\nRiff: " . rc_riff_label($o)
         . "\nAmount: " . rc_money((int)$o['amount_cents'], $o['currency']) . ' — ' . ($method === 'lava' ? 'card' : $method)
         . "\n\nYou will get NEW RIFF CHECK when the payment is confirmed.";
     rc_notify_owner('checkout:' . $id, $text, [['Open order', rc_admin_order_url($id)]]);
@@ -96,7 +96,7 @@ function rc_notify_checkout_started(int $id, string $method): void
 function rc_notify_custom_request(int $id): void
 {
     $o = rc_order_full($id);
-    $text = "CUSTOM RIFF REQUEST\n\nOrder: {$o['public_number']}\nCustomer: {$o['customer_name']}\nRiff: " . rc_riff_label($o)
+    $text = "CUSTOM RIFF REQUEST\n\nOrder: {$o['public_number']}\nCustomer: {$o['customer_name']} <{$o['customer_email']}>\nRiff: " . rc_riff_label($o)
         . ($o['custom_section'] ? "\nPart: {$o['custom_section']}" : '')
         . ($o['custom_timecode'] ? "\nTimecode: {$o['custom_timecode']}" : '')
         . "\nProblem: " . mb_substr(preg_replace('/\s+/', ' ', $o['customer_problem']), 0, 160)
