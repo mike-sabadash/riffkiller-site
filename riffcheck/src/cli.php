@@ -26,6 +26,7 @@ switch ($cmd) {
         if (in_array('usdt_trc20', $methods, true)) { $n = RcUsdtProvider::check(); if ($n) echo "usdt: $n paid\n"; }
         if (in_array('lava', $methods, true)) { $n = RcLavaProvider::check(); if ($n) echo "lava: $n paid\n"; }
         $n = rc_send_payment_reminders(); if ($n) echo "payment reminders: $n\n";
+        $n = rc_send_upload_reminders(); if ($n) echo "upload reminders: $n\n";
         break;
     case 'cleanup':
         // Retention (docs/SECURITY.md): videos 12 months after delivery or closing; unfinished drafts after 30 days.

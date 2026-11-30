@@ -61,3 +61,10 @@ Source: `PRODUCT.md` (the owner's spec, 26.11.2026). Where the code decides some
 - `cli.php report` from cron at 06:00 UTC (09:00 MSK) to `RC_REPORT_EMAIL` (deploy file `deploy/report-email`).
 - Weekdays: sent only if something happened in 24 h or waits for the owner. Mondays: always, 7-day summary.
 - Content (Russian): to do (reviews with due dates, custom requests), money and weekly slots, new leads with emails and opt-in, unpaid in 30 days with reminder status, funnel. First report is sent right after the first deploy with the address.
+
+## Pay now, video later (30.11.2026, owner)
+- Catalog orders only: "No video yet? Pay now and upload it within 7 days" under the upload box (consents still required). Custom requests still need the video first.
+- Paid without video: production stays NOT_STARTED, `due_at` empty; the order page shows an uploader; the confirmation email (`confirmed_novideo`) asks for the video.
+- When the video is valid: `due_at` = now + turnaround business days, order goes to READY_FOR_REVIEW, owner gets "VIDEO ARRIVED".
+- Upload reminders by email on day 2 and day 5 after payment (cron `payments-check`, once each). After 7 days nothing automatic: the owner decides (write or refund); the email report lists these orders under "Нужно сделать".
+- The paid order takes its weekly slot at payment.

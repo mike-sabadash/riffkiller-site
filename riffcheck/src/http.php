@@ -52,7 +52,7 @@ function rc_rate_limit(string $name, int $max, int $windowSeconds): void
 const RC_EVENTS = [
     'landing_viewed', 'cta_clicked', 'order_started', 'riff_selected', 'upload_started', 'upload_completed',
     'checkout_started', 'payment_completed', 'custom_request_submitted', 'order_delivered', 'waitlist_joined',
-    'sample_played',
+    'sample_played', 'video_later',
 ];
 
 function rc_track(string $name, string $source = ''): void

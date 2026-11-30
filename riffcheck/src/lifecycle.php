@@ -100,7 +100,8 @@ function rc_can_replace_video(array $o): bool
     // for a new video (NEEDS_CLARIFICATION) or the file was rejected.
     if (in_array($o['commercial_status'], ['DRAFT', 'AWAITING_APPROVAL', 'AWAITING_PAYMENT'], true)) return true;
     if ($o['commercial_status'] === 'PAID') {
-        return $o['upload_status'] === 'INVALID' || $o['production_status'] === 'NEEDS_CLARIFICATION';
+        // INVALID or never uploaded (paid before the video) → the customer uploads now.
+        return $o['upload_status'] !== 'VALID' || $o['production_status'] === 'NEEDS_CLARIFICATION';
     }
     return false;
 }

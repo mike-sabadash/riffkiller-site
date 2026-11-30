@@ -363,6 +363,28 @@ rc_send_payment_reminder((int)$m2['id'], 'owner');
 ok(order_row($m2['id'])['reminder_sent_at'] !== null, 'owner can send a reminder by hand');
 throws(fn() => rc_send_payment_reminder((int)$m1['id'], 'owner'), 'no reminder for an order that never reached payment', 'Only unpaid');
 
+echo "\nPay now, video later\n";
+$pl = rc_create_order(form(['email' => 'later@example.com']));
+throws(fn() => rc_submit_order(order_row($pl['id']), 'mock'), 'without the flag a catalog order still needs the video first', 'Upload your video');
+$r = rc_submit_order(order_row($pl['id']), 'mock', true);
+ok(!empty($r['url']), 'catalog order can go to payment before the video');
+$ppl = rc_one('SELECT * FROM payments WHERE order_id = ? ORDER BY id DESC LIMIT 1', [$pl['id']]);
+ok(mock_event($ppl, 'paid', 'evt_later_1') === 'applied', 'payment without video is applied');
+$or = order_row($pl['id']);
+ok($or['commercial_status'] === 'PAID' && $or['production_status'] === 'NOT_STARTED' && $or['due_at'] === null, 'paid without video: not in the queue, no due date yet');
+ok(rc_customer_stage(rc_order_full((int)$pl['id'])) === 'upload_video' && rc_can_replace_video($or), 'customer sees the upload step and may upload');
+ok(rc_one("SELECT id FROM notifications WHERE dedupe_key = ?", ['mail:cust:confirmed_novideo:' . $pl['id']]) !== null, 'confirmation email asks for the video');
+ok(rc_send_upload_reminders(strtotime($or['paid_at']) + 3600) === 0, 'no upload reminder on day 1');
+ok(rc_send_upload_reminders(strtotime($or['paid_at']) + 2 * 86400 + 60) === 1, 'upload reminder on day 2');
+ok(rc_send_upload_reminders(strtotime($or['paid_at']) + 3 * 86400) === 0, 'day-2 reminder only once');
+ok(rc_send_upload_reminders(strtotime($or['paid_at']) + 5 * 86400 + 60) === 1, 'second reminder on day 5');
+upload($pl, $good);
+$or = order_row($pl['id']);
+ok($or['production_status'] === 'READY_FOR_REVIEW' && $or['due_at'] !== null && strtotime($or['due_at']) > time(), 'video after payment: in the queue, due date counted from now');
+ok(rc_one("SELECT id FROM notifications WHERE dedupe_key LIKE 'tg:videoafterpay:%'") !== null, 'owner told the video arrived');
+$cl = rc_create_order(form(['type' => 'custom', 'riffId' => 0, 'email' => 'customlater@example.com', 'custom' => ['artist' => 'X', 'title' => 'Y', 'reference_url' => 'https://example.com/v']]));
+throws(fn() => rc_submit_order(order_row($cl['id']), null, true), 'custom requests still need the video', 'Upload your video');
+
 echo "\nOwner report\n";
 $rep = rc_owner_report(time(), 7);
 ok(str_contains($rep['text'], 'НОВЫЕ ЛИДЫ') && str_contains($rep['text'], 'optin@example.com') && str_contains($rep['text'], 'НЕ ОПЛАТИЛИ'), 'weekly report lists new leads and unpaid orders with emails');

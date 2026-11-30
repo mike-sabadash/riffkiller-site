@@ -32,6 +32,7 @@ function rc_owner_report(int $now, int $days): array
         $what = $o['commercial_status'] === 'AWAITING_APPROVAL' ? 'запрос на свой рифф — решить' : 'записать разбор, срок ' . $date($o['due_at'])
             . ($o['due_at'] && strtotime($o['due_at']) < $now ? ' — ПРОСРОЧЕН' : '');
         if ($o['production_status'] === 'NEEDS_CLARIFICATION') $what = 'ждём ответа клиента';
+        if ($o['commercial_status'] === 'PAID' && $o['upload_status'] !== 'VALID') $what = 'оплачено ' . $date($o['paid_at']) . ', ждём видео (до ' . RC_VIDEO_LATER_DAYS . ' дней, напоминания уходят сами)';
         $L[] = "  {$o['public_number']} · " . rc_riff_label($o) . " · {$o['customer_name']} <{$o['customer_email']}> · $what";
     }
 

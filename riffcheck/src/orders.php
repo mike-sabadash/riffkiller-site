@@ -165,7 +165,8 @@ function rc_public_order(array $o): array
         'dueAt' => $full['due_at'],
         'paidAt' => $full['paid_at'],
         'ownerMessage' => $full['owner_message'],
-        'canPay' => $full['commercial_status'] === 'AWAITING_PAYMENT' && $full['upload_status'] === 'VALID',
+        'canPay' => $full['commercial_status'] === 'AWAITING_PAYMENT' && ($full['upload_status'] === 'VALID' || $full['order_type'] === 'catalog'),
+        'videoDays' => RC_VIDEO_LATER_DAYS,
         'canReplaceVideo' => rc_can_replace_video($full),
         'video' => $cust ? ['status' => $cust['validation_status'], 'error' => $cust['validation_error'], 'duration' => $cust['duration']] : null,
         'response' => $delivered ? [
@@ -192,6 +193,7 @@ function rc_customer_stage(array $o): string
     if ($o['production_status'] === 'DELIVERED') return 'delivered';
     if ($o['production_status'] === 'NEEDS_CLARIFICATION') return 'needs_clarification';
     if ($o['upload_status'] === 'INVALID') return 'needs_video';
+    if ($o['upload_status'] !== 'VALID') return 'upload_video';   // paid before the video
     return 'in_progress';
 }
 
@@ -199,9 +201,12 @@ function rc_customer_stage(array $o): string
  * Customer finished the form and the upload. Catalog orders go to checkout (if a slot is free);
  * custom requests wait for the owner's decision and are never charged before it.
  */
-function rc_submit_order(array $o, ?string $method = null): array
+function rc_submit_order(array $o, ?string $method = null, bool $videoLater = false): array
 {
-    if ($o['upload_status'] !== 'VALID') throw new RcInputError('Upload your video first.');
+    // Catalog orders may be paid before the video ("pay now, upload within 7 days", owner 30.11.2026).
+    // Custom requests always need the video: the owner decides on it.
+    $later = $videoLater && $o['order_type'] === 'catalog';
+    if ($o['upload_status'] !== 'VALID' && !$later) throw new RcInputError('Upload your video first.');
     if ($o['order_type'] === 'custom') {
         if ($o['commercial_status'] === 'DRAFT') {
             rc_transition((int)$o['id'], 'commercial_status', 'AWAITING_APPROVAL', 'customer');
@@ -218,7 +223,7 @@ function rc_start_checkout(array $o, ?string $method = null): array
     if (!in_array($o['commercial_status'], ['DRAFT', 'AWAITING_PAYMENT'], true)) {
         throw new RcInputError('This order cannot be paid.');
     }
-    if ($o['upload_status'] !== 'VALID') throw new RcInputError('Upload your video first.');
+    if ($o['upload_status'] !== 'VALID' && $o['order_type'] === 'custom') throw new RcInputError('Upload your video first.');
     // A custom order accepted by the owner already holds its place; catalog orders need a free slot now.
     $alreadyAccepted = $o['order_type'] === 'custom';
     if (!$alreadyAccepted) {
@@ -315,4 +320,26 @@ function rc_send_payment_reminder(int $id, string $by): void
     rc_notify_customer($id, 'pay_reminder', $by === 'auto' ? [] : ['nonce' => (string)time()]);
     rc_exec('UPDATE orders SET reminder_sent_at = ? WHERE id = ?', [rc_now(), $id]);
     rc_event($id, 'payment_reminder', ['by' => $by]);
+}
+
+/** Paid before the video: the customer has this many days to upload it (owner 30.11.2026). */
+const RC_VIDEO_LATER_DAYS = 7;
+
+/** Reminders to upload the video after paying without it: day 2 and day 5, each once (cron). */
+function rc_send_upload_reminders(?int $now = null): int
+{
+    $now = $now ?? time();
+    $rows = rc_all("SELECT id, paid_at FROM orders WHERE commercial_status = 'PAID' AND upload_status != 'VALID' AND production_status = 'NOT_STARTED' AND paid_at IS NOT NULL AND paid_at >= ?",
+        [gmdate('Y-m-d\\TH:i:s\\Z', $now - 14 * 86400)]);
+    $n = 0;
+    foreach ($rows as $r) {
+        $age = $now - strtotime($r['paid_at']);
+        $mark = $age >= 5 * 86400 ? 'day5' : ($age >= 2 * 86400 ? 'day2' : null);
+        if (!$mark) continue;
+        if (rc_one('SELECT id FROM notifications WHERE dedupe_key = ?', ['mail:cust:upload_reminder:' . $r['id'] . ':' . $mark])) continue;
+        rc_notify_customer((int)$r['id'], 'upload_reminder', ['nonce' => $mark]);
+        rc_event((int)$r['id'], 'upload_reminder', ['mark' => $mark]);
+        $n++;
+    }
+    return $n;
 }
