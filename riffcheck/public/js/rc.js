@@ -420,7 +420,7 @@
     } else {
       btn.textContent = T('Pay {price}', { price: c.price });
       $('#methods').hidden = $$('#methods input').length < 2;
-      $('#fine').textContent = T(c.testMode ? 'Test mode — no money will be charged.' : 'You\'ll pay on a secure payment page. Your video and order are already saved.');
+      $('#fine').textContent = T(c.testMode ? 'Test mode — no money will be charged.' : 'You\'ll pay on a secure payment page. Full refund if I can\'t review your video.');
     }
   }
   function submitCheckout() {
