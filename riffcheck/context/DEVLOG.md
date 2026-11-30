@@ -2,6 +2,19 @@
 
 Newest on top. Every agent adds one entry per session (format in `context/README.md`). Never delete entries.
 
+## 2026-11-30 15:20 UTC — Claude Code — leads for support and upsell
+
+- Task: owner: lead contacts in alerts; "сохранять для разных случаев — поддержка и апсейл"; "сделай".
+- Did: owner alerts show `Name <email>`; optional unticked box "email me practice tips and occasional offers" (`customers.marketing_opt_in_at`); admin → Leads (all / did not pay / paid / agreed to offers) + CSV; automatic payment reminder once, 24 h–7 d after an unpaid checkout started on/after 30.11 (EN/RU, cron payments-check); "Send payment reminder" button on unpaid orders; privacy policy updated; `rc_migrate()` adds `customers.marketing_opt_in_at`, `orders.reminder_sent_at`.
+- Files changed: riffcheck/src/{db,orders,notify,cli}.php, riffcheck/public/{index.html,order.html,js/rc.js,js/i18n.js,legal/privacy.html,admin/index.php}, riffcheck/tests/run.php, riffcheck/docs/{BUSINESS_RULES,DECISIONS}.md (removed a duplicated 30.11 row).
+- Branch / PR: `claude/riffcheck-lead-contact`, PR #134 — merged as `6333b9f`.
+- CI status: Verify RiffKiller green; locally 108 PHP checks + Riff Check e2e passed.
+- Deployment status: Deploy RiffKiller succeeded; health db/telegram/email true.
+- Verified: live landing == main, rc.js v21 sends `marketing`, privacy text live, /admin/?p=leads responds (login page). Locally: Leads page and CSV render.
+- Not verified: Leads page with production data (owner login); a real reminder email.
+- Decisions: offers only to opted-in people with unsubscribe; order messages (support) to anyone about their own order. A bulk offers mailing would need an unsubscribe link — not built.
+- Next: owner — look at Leads, decide on RC-000104 (button), real $29 purchase (task 3), language menu.
+
 ## 2026-11-30 13:50 UTC — Claude Code — owner Telegram notifications (task 2)
 
 - Task: task 2; owner created the bot and the GitHub secret himself.

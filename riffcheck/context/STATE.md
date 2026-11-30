@@ -43,6 +43,7 @@ Full spec: `docs/PRODUCT.md`. Priorities (spec §38): 1) accept a paid order, 2)
 - Payments: `src/payments.php` (mock, lava, usdt_trc20), idempotent, amount checked, owner can mark paid by hand.
 - Admin: queue, customer video, diagnosis checklist + script notes, production statuses, response upload, deliver,
   refund record, delete videos, settings (price, capacity, pause, password), catalog, waitlist, messages, numbers, lava diagnostics.
+- **Leads** (30.11): admin → Leads (filters + CSV); optional offers opt-in in the form; one automatic payment reminder 24 h after an unpaid checkout (from 30.11), button "Send payment reminder" on unpaid orders. Rules: `docs/BUSINESS_RULES.md` → Leads.
 - Customer emails EN/RU, owner notifications (Telegram/email if configured, else admin → Messages), retention cleanup.
 - Tests: `php riffcheck/tests/run.php` (94 checks, also in CI), `riffcheck/tests/e2e.cjs` (iPhone flow, see README).
 
@@ -55,6 +56,7 @@ Five visual refinements were released in PR #122. Subsequent merged PRs #123–1
 | PR | Branch | State | Note |
 |---|---|---|---|
 | #130 | `codex/riffcheck-context-sync` | open | Docs: PRs #123–129 into context (ChatGPT). Its commits are included in PR #131 (Claude); merging #131 merges #130 too. CI "Verify" failed only on the RiffKiller e2e test below. |
+| #134 | `claude/riffcheck-lead-contact` | **merged, deployed** (`6333b9f`) | Leads: email in owner alerts, offers opt-in box, admin Leads page + CSV, automatic payment reminder after 24 h + manual button, privacy updated. |
 | #133 | `claude/riffcheck-telegram` | **merged, deployed** | Owner Telegram notifications + checkout-started alert. CI green. |
 | #132 | `claude/riffcheck-tariff-fix` | **merged, deployed** | $29 only, stuck-order repair, lava email message. CI green. |
 | #106 | `codex/riffcheck-104-105-handoff` | **closed by owner 30.11** (content already in main) | Docs: payment incident after #104. Its DEVLOG entry is now copied into main via the context-audit PR (2026-11-28 14:25 UTC entry) → #106 can be closed after that merge. |
@@ -78,7 +80,7 @@ Not investigated (docs-only task). Deploy on `main` runs unit tests, not this e2
 4. No backups of `/var/lib/riffcheck` (task 6).
 5. RiffKiller e2e test `phone: one camera plays at a time; Split…` fails in "Verify RiffKiller" since 2026-11-30 (see CI note above). Riff Killer app, not Riff Check — owner decides who looks at it.
 6. **Header language menu is gone.** PR #127 ("wordmark and scroll polish") removed the EN/RU menu from the header (`index.html`); CSS for `.top__menu-panel` remains. Russian is reachable only via `?lang=ru` (order page still has its RU link). Not mentioned in #127 — **owner to confirm** whether to bring it back.
-7. Orders RC-000103 (owner's own email) and RC-000104 (another Gmail address) from 28.11 are still "Awaiting payment" with $5 stored; if paid now they are charged $29 (reset at checkout). Owner: check RC-000104 in the admin — it may be a real customer hit by the 28.11 incident; cancel test orders.
+7. Orders RC-000103 (owner's own email) and RC-000104 (another Gmail address) from 28.11 are still "Awaiting payment" with $5 stored; if paid now they are charged $29 (reset at checkout). Owner: check RC-000104 in the admin — it may be a real customer hit by the 28.11 incident (not reminded automatically: before 30.11; use the "Send payment reminder" button); cancel test orders.
 
 ## In progress (claims — one line per agent; remove yours when you stop)
 
