@@ -250,6 +250,7 @@
     'The upload is incomplete. Retry to continue.': 'Загрузка не завершена. Нажмите «Повторить загрузку».',
     'Too many requests. Please wait a minute and try again.': 'Слишком много запросов. Подождите минуту и попробуйте снова.',
     'Card payment is temporarily unavailable. Please try again in a few minutes.': 'Оплата картой временно недоступна. Попробуйте через несколько минут.',
+    'The card payment page did not accept this email address. Please start a new order with another email, or pay with USDT.': 'Страница оплаты картой не приняла этот email. Оформите заказ заново с другим email или оплатите в USDT.',
     'Payments are not open yet. Please check back soon.': 'Оплата пока не открыта. Загляните чуть позже.',
     'Upload your video first.': 'Сначала загрузите видео.',
     'Order not found.': 'Заказ не найден.',

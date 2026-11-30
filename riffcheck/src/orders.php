@@ -225,10 +225,18 @@ function rc_start_checkout(array $o, ?string $method = null): array
             [$o['id'], gmdate('Y-m-d\TH:i:s\Z', time() - 60 * rc_reservation_minutes())]);
         if (!$existing && !rc_capacity()['open']) throw new RcInputError('full');
     }
+    // Catalog orders always cost the current price from settings ($29), decided here on the server.
+    // (Removed the $5 test price on 30.11.2026; this also repairs unpaid orders left at 500 cents.)
+    // Custom orders keep the price the owner set when accepting them.
+    if ($o['order_type'] === 'catalog' && (int)$o['amount_cents'] !== rc_price_cents()) {
+        rc_exec("UPDATE orders SET amount_cents = ?, updated_at = ? WHERE id = ? AND commercial_status IN ('DRAFT','AWAITING_PAYMENT')",
+            [rc_price_cents(), rc_now(), $o['id']]);
+        rc_event((int)$o['id'], 'price_reset', ['from' => (int)$o['amount_cents'], 'to' => rc_price_cents()]);
+    }
     if ($o['commercial_status'] === 'DRAFT') {
         rc_transition((int)$o['id'], 'commercial_status', 'AWAITING_PAYMENT', 'customer');
-        $o = rc_one('SELECT * FROM orders WHERE id = ?', [$o['id']]);
     }
+    $o = rc_one('SELECT * FROM orders WHERE id = ?', [$o['id']]);
     $checkout = rc_payments_create_checkout($o, $method);
     return ['next' => 'checkout', 'url' => $checkout['url']];
 }

@@ -50,6 +50,7 @@ const must = (c, m) => { if (!c) throw new Error('FAILED: ' + m); console.log(' 
   await p.waitForSelector('.step[data-step="4"]:not([hidden])');
   await shot(p, '05-phone-review');
   must(/Pay \$29/.test(await p.locator('#submitBtn').textContent()), 'pay button shows server price');
+  must(await p.locator('#discountBtn').count() === 0, 'only one price: no $5 button');
   await p.click('#submitBtn');
   await p.waitForURL(/\/pay\/mock\.php/);
   await shot(p, '06-phone-test-checkout');
@@ -105,7 +106,9 @@ const must = (c, m) => { if (!c) throw new Error('FAILED: ' + m); console.log(' 
   await shot(p, '12-phone-ru', true);
   await p.goto(BASE + '/', { waitUntil: 'networkidle' });
   must((await p.locator('h1').textContent()).includes('видеоразбор'), 'language choice remembered');
-  await p.click('[data-lang-switch]');
+  // The header language menu was removed in PR #127 (owner to confirm); switch via the link if there is one, else via ?lang=en.
+  if (await p.locator('[data-lang-switch], .top__menu-panel a[lang="en"]').count()) await p.locator('[data-lang-switch], .top__menu-panel a[lang="en"]').first().click({ force: true });
+  else await p.goto(BASE + '/?lang=en');
   await p.waitForLoadState('networkidle');
   must((await p.locator('h1').textContent()).includes('My video review.'), 'switch back to English');
 

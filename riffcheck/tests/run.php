@@ -234,9 +234,10 @@ rc_exec("UPDATE payments SET status = 'CREATED' WHERE id = ?", [$pu2['id']]);
 rc_exec('UPDATE payments SET amount_cents = ? WHERE id = ?', [$pu['amount_cents'], $pu2['id']]);
 ok(RcUsdtProvider::check() === 0 && order_row($u2['id'])['commercial_status'] === 'AWAITING_PAYMENT', 'one transaction can pay only one order');
 putenv('RC_TRONGRID_FIXTURE');
-rc_exec("UPDATE orders SET amount_cents = 2000 WHERE id = ?", [$u2['id']]);
-rc_exec("UPDATE payments SET status = 'FAILED' WHERE order_id = ?", [$u2['id']]);
-throws(fn() => rc_start_checkout(order_row($u2['id']), 'usdt_trc20'), 'USDT price 20 (RiffKiller\'s) is refused', 'cannot be paid in USDT');
+$c20 = rc_create_order(form(['type' => 'custom', 'email' => 'c20@example.com', 'custom' => ['artist' => 'AC/DC', 'title' => 'Jailbreak', 'reference_url' => 'youtube.com/x']]));
+upload($c20, $good); rc_submit_order(order_row($c20['id']));
+rc_custom_decision($c20['id'], 'price', ['price' => '20']);
+throws(fn() => rc_start_checkout(order_row($c20['id']), 'usdt_trc20'), 'USDT price 20 (RiffKiller\'s) is refused for a custom price', 'cannot be paid in USDT');
 
 echo "Manual payment and refund\n";
 rc_exec("UPDATE orders SET amount_cents = 2900 WHERE id = ?", [$u2['id']]);
@@ -292,6 +293,7 @@ if ($p === '/api/v2/products') {
 }
 if ($p === '/api/v3/invoice') {
   $b = json_decode(file_get_contents('php://input'), true);
+  if ($b['email'] === 'seller@example.com') { http_response_code(400); exit(json_encode(['error' => 'Incorrect email to purchase'])); }
   $amt = $b['offerId'] === 'offer-29' ? 29 : 19;
   exit(json_encode(['id' => 'contract-' . substr(md5($b['email']), 0, 6), 'status' => 'in-progress', 'amountTotal' => ['amount' => $amt, 'currency' => 'USD'], 'paymentUrl' => 'https://pay.lava.example/x']));
 }
@@ -319,6 +321,24 @@ rc_set_setting('lava_offer_for_prod-hidden', 'offer-19');
 $l2 = rc_create_order(form(['email' => 'lava2@example.com']));
 upload($l2, $good);
 throws(fn() => rc_submit_order(order_row($l2['id']), 'lava'), 'lava.top price different from ours → checkout refused', 'temporarily unavailable');
+rc_set_setting('lava_offer_for_prod-hidden', 'offer-29');
+echo "Single price \$29 (the \$5 test price was removed 30.11)\n";
+$s5 = rc_create_order(form(['email' => 'stuck5@example.com']));
+upload($s5, $good);
+rc_exec('UPDATE orders SET amount_cents = 500 WHERE id = ?', [$s5['id']]);
+$r = rc_submit_order(order_row($s5['id']), 'lava');
+ok((int)order_row($s5['id'])['amount_cents'] === 2900 && $r['url'] === 'https://pay.lava.example/x', 'a draft left at $5 is charged $29 at checkout');
+$s6 = rc_create_order(form(['email' => 'stuck6@example.com']));
+upload($s6, $good);
+rc_submit_order(order_row($s6['id']), 'lava');
+rc_exec('UPDATE orders SET amount_cents = 500 WHERE id = ?', [$s6['id']]);
+rc_start_checkout(order_row($s6['id']), 'lava');
+$p6 = rc_one('SELECT amount_cents FROM payments WHERE order_id = ? ORDER BY id DESC LIMIT 1', [$s6['id']]);
+ok((int)order_row($s6['id'])['amount_cents'] === 2900 && (int)$p6['amount_cents'] === 2900, 'an order awaiting payment at $5 gets a new $29 checkout on retry');
+ok(!str_contains((string)file_get_contents(__DIR__ . '/../public/index.html'), 'discountBtn') && !str_contains((string)file_get_contents(__DIR__ . '/../src/payments.php'), '8136fb3b'), 'no $5 button and no $5 offer left in the code');
+$sx = rc_create_order(form(['email' => 'seller@example.com']));
+upload($sx, $good);
+throws(fn() => rc_submit_order(order_row($sx['id']), 'lava'), 'lava.top refusing the email gives a clear message', 'did not accept this email');
 proc_terminate($proc);
 putenv('RC_PAYMENT_METHODS=mock,usdt_trc20');
 
