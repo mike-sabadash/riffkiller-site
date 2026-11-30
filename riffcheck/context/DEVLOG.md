@@ -2,6 +2,12 @@
 
 Newest on top. Every agent adds one entry per session (format in `context/README.md`). Never delete entries.
 
+## 2026-11-30 (later) — Claude Code — production payment check
+
+- Owner asked: "оплата сейчас работает?". Checked on production with the "pay now, video later" path (X-RC-Internal, utm test, mailinator emails):
+  RC-000106 → card: real lava.top page "Riff Check — personal guitar feedback", $29.00, pay button active; RC-000107 → USDT: page with 29.97 USDT to the TRC-20 wallet.
+- Not verified: an actual charge (no card used). RC-000106/107 are test orders awaiting payment — owner should cancel them in the admin (otherwise one payment reminder goes to the mailinator address).
+
 ## 2026-11-30 15:10 UTC — Claude Code — audit follow-up: copy, pay-later, numbers, layout, SEO, calendar
 
 - Task: owner's answers to the audit + "переделать продающую составляющую без редизайна", "всё вести в календаре и почте", layout request (order box edge to edge on phones).
