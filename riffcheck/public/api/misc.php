@@ -11,6 +11,7 @@ $in = rc_json_input(4096);
 switch ($in['action'] ?? '') {
     case 'event':
         rc_rate_limit('event', 120, 3600);
+        if (!empty($in['internal'])) rc_json(['ok' => true]);
         rc_track((string)($in['name'] ?? ''), (string)($in['source'] ?? ''));
         rc_json(['ok' => true]);
     case 'waitlist':

@@ -385,6 +385,14 @@ ok(rc_one("SELECT id FROM notifications WHERE dedupe_key LIKE 'tg:videoafterpay:
 $cl = rc_create_order(form(['type' => 'custom', 'riffId' => 0, 'email' => 'customlater@example.com', 'custom' => ['artist' => 'X', 'title' => 'Y', 'reference_url' => 'https://example.com/v']]));
 throws(fn() => rc_submit_order(order_row($cl['id']), null, true), 'custom requests still need the video', 'Upload your video');
 
+echo "\nOwn visits are not counted\n";
+$before = (int)(rc_one("SELECT SUM(count) c FROM analytics WHERE name = 'landing_viewed'")['c'] ?? 0);
+$_SERVER['HTTP_X_RC_INTERNAL'] = '1'; rc_track('landing_viewed'); unset($_SERVER['HTTP_X_RC_INTERNAL']);
+ok((int)(rc_one("SELECT SUM(count) c FROM analytics WHERE name = 'landing_viewed'")['c'] ?? 0) === $before, 'a visit marked as the owner\'s is not counted');
+rc_track('landing_viewed');
+ok((int)(rc_one("SELECT SUM(count) c FROM analytics WHERE name = 'landing_viewed'")['c'] ?? 0) === $before + 1, 'a normal visit is counted');
+ok(!str_contains((string)file_get_contents(__DIR__ . '/../public/js/rc.js'), "track('upload_completed')") && !str_contains((string)file_get_contents(__DIR__ . '/../public/js/rc.js'), "track('upload_started')"), 'uploads are counted once (server only)');
+
 echo "\nOwner report\n";
 $rep = rc_owner_report(time(), 7);
 ok(str_contains($rep['text'], 'НОВЫЕ ЛИДЫ') && str_contains($rep['text'], 'optin@example.com') && str_contains($rep['text'], 'НЕ ОПЛАТИЛИ'), 'weekly report lists new leads and unpaid orders with emails');

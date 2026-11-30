@@ -136,7 +136,7 @@ function admin_deliver(int $id): void
 function admin_head(string $title): void
 {
     echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">'
-        . '<title>' . htmlspecialchars($title) . ' — Riff Check admin</title><link rel="stylesheet" href="/css/rc.css?v=22"><link rel="stylesheet" href="/admin/admin.css?v=2"></head><body class="adm">';
+        . '<title>' . htmlspecialchars($title) . ' — Riff Check admin</title><link rel="stylesheet" href="/css/rc.css?v=22"><link rel="stylesheet" href="/admin/admin.css?v=2"><script src="/admin/admin.js?v=3" defer></script></head><body class="adm">';
 }
 
 function admin_nav(string $p): void
@@ -307,7 +307,6 @@ case 'order':
         echo '<li><time>' . $h(gmdate('M j H:i', strtotime($e['created_at']))) . '</time> ' . $h($txt) . '</li>';
     }
     echo '</ol></section>';
-    echo '<script src="/admin/admin.js?v=2"></script>';
     break;
 
 // ---------------------------------------------------------------------------------
@@ -387,8 +386,8 @@ case 'stats':
     $refunds = rc_one("SELECT COUNT(*) c FROM orders WHERE commercial_status = 'REFUNDED'");
     $pct = fn($a, $b) => $b ? round(100 * $a / $b) . '%' : '—';
     $v = $tot['landing_viewed'] ?? 0;
-    echo '<div class="adm-head"><h1>Numbers, last 30 days</h1><p>Daily totals only — no cookies, no personal data.</p></div><div class="adm-grid"><section class="adm-card"><table class="adm-table"><tbody>';
-    foreach (['landing_viewed' => 'Page views', 'cta_clicked' => 'CTA clicks', 'order_started' => 'Orders started', 'riff_selected' => 'Riff picked', 'upload_started' => 'Uploads started', 'upload_completed' => 'Uploads finished',
+    echo '<div class="adm-head"><h1>Numbers, last 30 days</h1><p>Daily totals only — no cookies, no personal data. Your own visits are not counted once this browser has opened the admin (or the site with ?me=1). Counts before 30.11 include tests and some events counted twice.</p></div><div class="adm-grid"><section class="adm-card"><table class="adm-table"><tbody>';
+    foreach (['landing_viewed' => 'Page views', 'cta_clicked' => 'CTA clicks', 'riff_selected' => 'Riff picked', 'order_started' => 'Step 1 done (riff)', 'details_entered' => 'Step 2 done (email)', 'order_created' => 'Order saved', 'upload_started' => 'Uploads started', 'upload_completed' => 'Uploads finished', 'video_later' => 'Chose “video later”',
         'checkout_started' => 'Checkouts started', 'payment_completed' => 'Payments', 'custom_request_submitted' => 'Custom requests', 'order_delivered' => 'Delivered', 'waitlist_joined' => 'Waitlist sign-ups'] as $k => $l) {
         echo '<tr><td>' . $l . '</td><td><b>' . ($tot[$k] ?? 0) . '</b></td><td>' . ($k !== 'landing_viewed' ? $pct($tot[$k] ?? 0, $v) . ' of views' : '') . '</td></tr>';
     }

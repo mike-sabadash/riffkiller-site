@@ -25,7 +25,7 @@ if ($action === 'create') {
     rc_rate_limit('create', 8, 3600);
     if (!empty($in['website'])) rc_json(['error' => 'Please try again.'], 422);   // honeypot
     $r = rc_create_order($in);
-    rc_track('order_started', (string)($in['utm']['source'] ?? ''));
+    rc_track('order_created', (string)($in['utm']['source'] ?? ''));
     rc_json(['number' => $r['number'], 'token' => $r['token']]);
 }
 
