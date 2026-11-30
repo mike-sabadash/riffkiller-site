@@ -43,6 +43,7 @@ Full spec: `docs/PRODUCT.md`. Priorities (spec §38): 1) accept a paid order, 2)
 - Payments: `src/payments.php` (mock, lava, usdt_trc20), idempotent, amount checked, owner can mark paid by hand.
 - Admin: queue, customer video, diagnosis checklist + script notes, production statuses, response upload, deliver,
   refund record, delete videos, settings (price, capacity, pause, password), catalog, waitlist, messages, numbers, lava diagnostics.
+- **Owner report** (30.11): email to `RC_REPORT_EMAIL` (from `deploy/report-email`) at 09:00 MSK if anything happened, always on Mondays; plus a weekly Google Calendar event "Riff Check: недельный отчёт и лиды" (Mondays 10:00 MSK, owner's calendar). Rules: `docs/BUSINESS_RULES.md`.
 - **Leads** (30.11): admin → Leads (filters + CSV); optional offers opt-in in the form; one automatic payment reminder 24 h after an unpaid checkout (from 30.11), button "Send payment reminder" on unpaid orders. Rules: `docs/BUSINESS_RULES.md` → Leads.
 - Customer emails EN/RU, owner notifications (Telegram/email if configured, else admin → Messages), retention cleanup.
 - Tests: `php riffcheck/tests/run.php` (94 checks, also in CI), `riffcheck/tests/e2e.cjs` (iPhone flow, see README).
@@ -56,6 +57,7 @@ Five visual refinements were released in PR #122. Subsequent merged PRs #123–1
 | PR | Branch | State | Note |
 |---|---|---|---|
 | #130 | `codex/riffcheck-context-sync` | open | Docs: PRs #123–129 into context (ChatGPT). Its commits are included in PR #131 (Claude); merging #131 merges #130 too. CI "Verify" failed only on the RiffKiller e2e test below. |
+| #135 | `claude/riffcheck-owner-report` | **merged, deployed** | Owner email report (daily 09:00 MSK if busy, Mondays always). First report delivered to the owner's Gmail 30.11. |
 | #134 | `claude/riffcheck-lead-contact` | **merged, deployed** (`6333b9f`) | Leads: email in owner alerts, offers opt-in box, admin Leads page + CSV, automatic payment reminder after 24 h + manual button, privacy updated. |
 | #133 | `claude/riffcheck-telegram` | **merged, deployed** | Owner Telegram notifications + checkout-started alert. CI green. |
 | #132 | `claude/riffcheck-tariff-fix` | **merged, deployed** | $29 only, stuck-order repair, lava email message. CI green. |

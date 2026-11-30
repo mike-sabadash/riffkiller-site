@@ -2,6 +2,15 @@
 
 Newest on top. Every agent adds one entry per session (format in `context/README.md`). Never delete entries.
 
+## 2026-11-30 14:20 UTC — Claude Code — owner email report + calendar
+
+- Task: owner: "заведи в календаре, обратную связь на почту, статус и полный отчёт раз в какое-то время, без админки".
+- Did: `src/report.php` + `cli.php report` (cron 06:00 UTC): Russian plain-text report — to do with due dates, money/slots, new leads with emails and opt-in, unpaid 30 d with reminder status, funnel. Weekdays only if busy; Mondays always (7 d). Installer sets `RC_REPORT_EMAIL` from `deploy/report-email` and sends the first report once. Google Calendar: weekly event Mondays 10:00 MSK in the owner's calendar with a checklist and links.
+- Branch / PR: `claude/riffcheck-owner-report`, PR #135 — merged. CI: first run hit the known flaky RiffKiller phone e2e (partClips), re-run green. 113 PHP checks.
+- Deployment status: success; log "owner report: sent (7 d)"; Gmail shows "Riff Check за 7 дней: 0 оплат, 5 лидов".
+- Not verified: the 06:00 UTC cron run (first one tomorrow).
+- Next: owner — read the report; task 3; language menu.
+
 ## 2026-11-30 15:20 UTC — Claude Code — leads for support and upsell
 
 - Task: owner: lead contacts in alerts; "сохранять для разных случаев — поддержка и апсейл"; "сделай".
