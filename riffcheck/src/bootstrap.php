@@ -109,3 +109,4 @@ require_once __DIR__ . '/media.php';
 require_once __DIR__ . '/payments.php';
 require_once __DIR__ . '/notify.php';
 require_once __DIR__ . '/http.php';
+require_once __DIR__ . '/report.php';

@@ -363,6 +363,17 @@ rc_send_payment_reminder((int)$m2['id'], 'owner');
 ok(order_row($m2['id'])['reminder_sent_at'] !== null, 'owner can send a reminder by hand');
 throws(fn() => rc_send_payment_reminder((int)$m1['id'], 'owner'), 'no reminder for an order that never reached payment', 'Only unpaid');
 
+echo "\nOwner report\n";
+$rep = rc_owner_report(time(), 7);
+ok(str_contains($rep['text'], 'НОВЫЕ ЛИДЫ') && str_contains($rep['text'], 'optin@example.com') && str_contains($rep['text'], 'НЕ ОПЛАТИЛИ'), 'weekly report lists new leads and unpaid orders with emails');
+ok(str_contains($rep['text'], 'согласен на предложения'), 'report shows who agreed to offers');
+putenv('RC_REPORT_EMAIL=owner@example.com');
+$mon = strtotime('next monday 06:00 UTC');
+ok(str_starts_with(rc_send_owner_report($mon), 'sent (7 d)'), 'Monday report covers 7 days and is always sent');
+ok(rc_send_owner_report($mon) !== 'quiet day, skipped' && (int)rc_one("SELECT COUNT(*) c FROM notifications WHERE dedupe_key LIKE 'mail:report:%'")['c'] === 1, 'the same day is not sent twice');
+ok(rc_owner_report(time(), 1)['busy'] === true, 'a day with paid orders waiting for review counts as busy (report is sent)');
+putenv('RC_REPORT_EMAIL');
+
 echo "\n$pass passed, $fail failed\n";
 exec('rm -rf ' . escapeshellarg($tmp));
 exit($fail ? 1 : 0);

@@ -56,3 +56,8 @@ Source: `PRODUCT.md` (the owner's spec, 26.11.2026). Where the code decides some
 - Optional unticked box "email me practice tips and occasional offers" → `customers.marketing_opt_in_at`. Offers go **only** to opted-in people, each with an unsubscribe. Order-related messages (support) may go to anyone about their own order.
 - One automatic payment reminder 24 h after an unpaid checkout (up to 7 days; only checkouts from 30.11.2026 on). Older/any unpaid order: "Send payment reminder" button on the order page.
 - Owner Telegram/email alerts show `Name <email>`.
+
+## Owner report by email (30.11.2026, owner)
+- `cli.php report` from cron at 06:00 UTC (09:00 MSK) to `RC_REPORT_EMAIL` (deploy file `deploy/report-email`).
+- Weekdays: sent only if something happened in 24 h or waits for the owner. Mondays: always, 7-day summary.
+- Content (Russian): to do (reviews with due dates, custom requests), money and weekly slots, new leads with emails and opt-in, unpaid in 30 days with reminder status, funnel. First report is sent right after the first deploy with the address.

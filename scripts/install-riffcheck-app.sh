@@ -52,6 +52,8 @@ set_key RC_PAYMENT_METHODS "$(tr -d ' \n' < "$app/deploy/payment-methods")"
 set_key RC_USDT_ADDRESS "$(tr -d ' \n' < "$app/deploy/usdt-address")"
 set_key RC_LAVA_PRODUCT_ID "$(tr -d ' \n' < "$app/deploy/lava-product-id")"
 set_key RC_ADMIN_PASSWORD_HASH "$(tr -d '\n' < "$app/deploy/admin-password.hash")"
+report_new=""; grep -q '^RC_REPORT_EMAIL=.' "$env" || report_new=1
+[ -f "$app/deploy/report-email" ] && set_key RC_REPORT_EMAIL "$(tr -d ' \n' < "$app/deploy/report-email")"
 # Keys shared with RiffKiller (the owner allowed reusing them, 26.11.2026). Copied on the server only.
 for pair in RC_LAVA_API_KEY:LAVA_API_KEY RC_LAVA_WEBHOOK_SECRET:LAVA_WEBHOOK_SECRET RC_RESEND_API_KEY:RESEND_API_KEY RC_TRONGRID_API_KEY:TRONGRID_API_KEY; do
   v="$(rk_val "${pair#*:}")"
@@ -110,10 +112,13 @@ cat > /etc/cron.d/riffcheck <<CRON
 # Managed by the Riff Check deploy
 * * * * * $web_user $php_bin $app/src/cli.php payments-check >> $data/logs/cron.log 2>&1
 17 4 * * * $web_user $php_bin $app/src/cli.php cleanup >> $data/logs/cron.log 2>&1
+0 6 * * * $web_user $php_bin $app/src/cli.php report >> $data/logs/cron.log 2>&1
 CRON
 chmod 644 /etc/cron.d/riffcheck
 
 # 5. Self-check as the web user (prints only yes/no flags).
 note "health $(su -s /bin/sh "$web_user" -c "$php_bin $app/src/cli.php health")"
+# First time a report address is set: send one report now so the owner sees what it looks like.
+[ -n "$report_new" ] && grep -q '^RC_REPORT_EMAIL=.' "$env" && note "$(su -s /bin/sh "$web_user" -c "$php_bin $app/src/cli.php report --now")"
 command -v ffprobe >/dev/null || echo "::warning::Riff Check: ffprobe missing — uploads cannot be validated" >&2
 note "installed to $app, data in $data (web user $web_user)"
