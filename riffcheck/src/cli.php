@@ -6,6 +6,7 @@ declare(strict_types=1);
 //   php src/cli.php cleanup                         daily: deletes videos past the retention period
 //   php src/cli.php set-password                     reads a new admin password from STDIN
 //   php src/cli.php payments-check                  once a minute from cron: USDT transfers and lava.top invoices
+//   php src/cli.php report [--now]                  daily: owner status email (RC_REPORT_EMAIL)
 //   php src/cli.php health                           prints a short self-check (no secrets)
 
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
@@ -36,6 +37,10 @@ switch ($cmd) {
             if (rc_one("SELECT id FROM media_assets WHERE order_id = ? AND validation_status != 'DELETED'", [$o['id']])) $n += rc_delete_order_media((int)$o['id']);
         }
         if ($n) echo "deleted $n file(s)\n";
+        break;
+    case 'report':
+        // daily from cron at 06:00 UTC (09:00 Moscow); `report --now` sends one immediately
+        echo 'owner report: ' . rc_send_owner_report(null, in_array('--now', $argv, true)) . "\n";
         break;
     case 'set-password':
         $pw = trim((string)fgets(STDIN));
