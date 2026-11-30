@@ -70,9 +70,15 @@
           + (o.response.message ? '<p class="notice">' + esc(o.response.message) + '</p>' : '')
           + '<div class="checkout__actions"><a class="btn btn--ghost" href="' + esc(o.response.download) + '">Download the video</a><a class="btn" href="/#order">Send your next riff</a></div>' + summary;
         break;
+      case 'upload_video':
+        title = 'Payment confirmed — now send your video';
+        body = '<p>' + esc(T('Thanks, {name}. Record the riff once or twice — up to 1 minute, both hands in the frame, the guitar clearly audible — and upload it here within {days} days.', { name: o.name, days: o.videoDays || 7 })) + '</p>'
+          + uploader() + '<p class="fine">' + esc(T('Your Riff Check arrives within 3 business days after your video reaches me.')) + '</p>' + summary + keep;
+        break;
       case 'needs_video':
         title = 'Your video needs another try';
-        body = '<p class="notice notice--warn">' + esc((o.video && o.video.error) || 'The video could not be used.') + '</p><p>Please record it again and paste a link below (Google Drive, Dropbox or an unlisted YouTube video).</p>' + replyBox() + summary;
+        body = '<p class="notice notice--warn">' + esc((o.video && o.video.error) || 'The video could not be used.') + '</p>'
+          + (o.canReplaceVideo && o.paidAt ? '<p>Please record it again and upload the new take here.</p>' + uploader() : '<p>Please record it again and paste a link below (Google Drive, Dropbox or an unlisted YouTube video).</p>' + replyBox()) + summary;
         break;
       case 'ready_to_submit':
         title = 'Almost there';
@@ -103,10 +109,42 @@
       return '<label class="method"><input type="radio" name="method" value="' + esc(x.id) + '"' + (i ? '' : ' checked') + '> <span>' + esc(x.label) + '</span></label>';
     }).join('') + '</fieldset>';
   }
+  function uploader() {
+    return '<div class="field"><input type="file" id="vid" accept="video/*" hidden><button class="btn" id="pickVid" type="button">Choose video</button></div>'
+      + '<p class="fine" id="vidState" aria-live="polite"></p><p class="err" id="vidErr"></p>';
+  }
+  // Chunked upload, same API as the order form (the server checks the file by its content).
+  function uploadFile(file, done) {
+    var st = document.getElementById('vidState'), er = document.getElementById('vidErr');
+    er.textContent = '';
+    if (file.size > 200 * 1048576) { er.textContent = T('The limit is 200 MB — trim the video to the riff or record at 1080p.'); done(); return; }
+    var base = '/api/upload.php?t=' + token;
+    function j(r) { return r.json().then(function (d) { if (!r.ok) throw d; return d; }); }
+    st.textContent = T('Uploading… {p}%', { p: 0 });
+    fetch(base + '&op=begin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ size: file.size, type: file.type || '' }) }).then(j).then(function (b) {
+      var off = 0, size = b.chunk || 8388608;
+      function next() {
+        if (off >= file.size) return fetch(base + '&op=finish&asset=' + b.assetId, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).then(j);
+        var end = Math.min(file.size, off + size);
+        return fetch(base + '&op=chunk&asset=' + b.assetId + '&offset=' + off, { method: 'PUT', body: file.slice(off, end) }).then(j).then(function (r) {
+          off = r.received; st.textContent = T('Uploading… {p}%', { p: Math.floor(100 * off / file.size) }); return next();
+        });
+      }
+      return next();
+    }).then(function (d) {
+      if (d.status === 'VALID') { st.textContent = T('Uploaded and checked.'); load().then(render); }
+      else { st.textContent = ''; er.textContent = d.error || T('This video could not be used. Please choose another one.'); done(); }
+    }).catch(function (d) { st.textContent = ''; er.textContent = (d && d.error) || T('The upload stopped. Check your connection and try again.'); done(); });
+  }
   function replyBox() {
     return '<div class="field"><label for="reply">Your answer</label><textarea id="reply" maxlength="500"></textarea></div><button class="btn btn--ghost" id="sendReply">Send answer</button><p class="err" id="replyErr"></p>';
   }
   function wire(o) {
+    var pick = document.getElementById('pickVid'), vid = document.getElementById('vid');
+    if (pick && vid) {
+      pick.addEventListener('click', function () { vid.click(); });
+      vid.addEventListener('change', function () { if (!vid.files[0]) return; pick.disabled = true; uploadFile(vid.files[0], function () { pick.disabled = false; vid.value = ''; }); });
+    }
     var pay = document.getElementById('pay');
     if (pay) pay.addEventListener('click', function () {
       pay.disabled = true;

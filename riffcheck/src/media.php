@@ -100,6 +100,12 @@ function rc_upload_finish(array $asset): array
             if ($o['commercial_status'] === 'PAID' && $o['production_status'] === 'NEEDS_CLARIFICATION') {
                 rc_transition($orderId, 'production_status', 'READY_FOR_REVIEW', 'customer');
                 rc_notify_owner('newvideo:' . $asset['id'], "NEW VIDEO {$o['public_number']}\n\nThe customer uploaded a new video. It is back in your queue.");
+            } elseif ($o['commercial_status'] === 'PAID' && $o['production_status'] === 'NOT_STARTED') {
+                // Paid first, video now: the delivery clock starts today.
+                $due = rc_add_business_days(time(), (int)rc_setting('turnaround_business_days'));
+                rc_exec('UPDATE orders SET due_at = ? WHERE id = ?', [gmdate('Y-m-d\TH:i:s\Z', $due), $orderId]);
+                rc_maybe_ready_for_review($orderId);
+                rc_notify_owner('videoafterpay:' . $asset['id'], "VIDEO ARRIVED {$o['public_number']}\n\nThe customer paid earlier and has now uploaded the video. It is in your queue, due " . gmdate('D, M j', $due) . '.');
             } else {
                 rc_maybe_ready_for_review($orderId);
             }

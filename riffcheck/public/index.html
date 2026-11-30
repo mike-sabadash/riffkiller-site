@@ -12,7 +12,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%239355e5'/%3E%3Cpath d='M7 18h3l2-7 3 12 3-15 2 10h5' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preload" href="/fonts/unbounded-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/rc.css?v=30">
+<link rel="stylesheet" href="/css/rc.css?v=31">
 </head>
 <body>
 <!-- Keep the slot and replace the campaign content, assets, URL and dates together. -->
@@ -274,7 +274,7 @@
       <h2 class="section__title">How it <em>works</em></h2>
       <ol class="steps">
         <li><span class="steps__n">01</span><h3>Record</h3><p>Record yourself playing one riff. Your phone camera is enough.</p></li>
-        <li><span class="steps__n">02</span><h3>Send</h3><p>Upload your video and tell me what you're struggling with.</p></li>
+        <li><span class="steps__n">02</span><h3>Send</h3><p>Upload your video and tell me what you're struggling with. No video yet? Pay now and upload it within 7 days.</p></li>
         <li><span class="steps__n">03</span><h3>Improve</h3><p>Get a personal video response showing what to fix and how to practice it.</p></li>
       </ol>
     </div>
@@ -441,6 +441,7 @@
               </div>
               <p class="err" id="uploadErr" role="alert"></p>
             </div>
+            <p class="fine" data-when="catalog" style="margin:12px 0 18px">No video yet? <button class="linkbtn" type="button" id="payLater">Pay now and upload it within 7 days</button></p>
             <ul class="tips">
               <li>Hold the phone sideways and keep both hands in the frame.</li>
               <li>Play at the speed you're comfortable with — I'd rather hear it clean.</li>
@@ -472,6 +473,7 @@
         <details><summary>Do I need professional recording equipment?</summary><p>No. A phone is enough. Make sure I can see both hands and hear the guitar clearly.</p></details>
         <details><summary>How long should my video be?</summary><p>Up to 1 minute. Aim for 15–45 seconds and play the riff once or twice.</p></details>
         <details><summary>When will I receive my feedback?</summary><p>Within 3 business days after your payment is confirmed and your video is accepted. You'll get an email with a private link.</p></details>
+        <details><summary>Can I pay now and record later?</summary><p>Yes. Choose "Pay now and upload it within 7 days" in the form. After paying you get a private link to upload your video; the 3 business days start when it reaches me.</p></details>
         <details><summary>Is this a live guitar lesson?</summary><p>No. There's no call to schedule. You record when it suits you, and you can rewatch my response as many times as you like.</p></details>
         <details><summary>Will I receive guitar tabs?</summary><p>No. Riff Check is feedback on how you play, not a transcription. I'll show you the fix on the guitar, slowly.</p></details>
         <details><summary>Can I submit a custom riff?</summary><p>Yes. Choose "Custom riff" in the form. You won't pay anything until I accept it. Riffs that need a lot of study may get a different price — I'll tell you before you pay.</p></details>
@@ -496,8 +498,8 @@
     </nav>
   </div>
 </footer>
-<script src="/js/i18n.js?v=14"></script>
-<script src="/js/rc.js?v=22"></script>
+<script src="/js/i18n.js?v=15"></script>
+<script src="/js/rc.js?v=23"></script>
 <a class="back-to-hero" href="#" aria-label="Back to top" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></a>
 </body>
 </html>

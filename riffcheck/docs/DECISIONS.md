@@ -20,3 +20,4 @@
 | 30.11 | **Leads**: contacts kept for support; offers only with a separate opt-in; one automatic payment reminder after 24 h; Leads page + CSV in admin. | Owner ("сохранять для поддержки и апсейла") |
 | 30.11 | **Owner email report**: daily 09:00 MSK if anything happened, weekly on Mondays; plus a weekly Google Calendar review slot. | Owner: "не смотреть через админку, видеть статус и полный отчёт раз в какое-то время" |
 | 30.11 | **Sales copy**: hero byline 25+ years / 200K+ followers; Riff DNA as the method behind every review (Notice → Explain → Do → Transfer); refund line by the CTA and on the payment step; FAQ 'What is Riff DNA?' and 'What if it doesn't work out?'. Design unchanged. | Owner: audit answers 30.11 (English audience; real facts given by the owner). |
+| 30.11 | **Pay now, upload the video within 7 days** (catalog only); 3 business days count from the video; reminders day 2 and 5. | Owner: "да, разрешить" (audit question 5) |

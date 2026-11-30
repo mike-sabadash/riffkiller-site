@@ -405,7 +405,9 @@ function rc_payments_apply_event(string $providerName, array $e): string
             }
             $now = time();
             $due = rc_add_business_days($now, (int)rc_setting('turnaround_business_days'));
-            rc_exec('UPDATE orders SET paid_at = ?, due_at = ? WHERE id = ?', [gmdate('Y-m-d\TH:i:s\Z', $now), gmdate('Y-m-d\TH:i:s\Z', $due), $o['id']]);
+            // Paid before the video: the clock starts when the video arrives (rc_media finish sets due_at then).
+            $dueAt = $o['upload_status'] === 'VALID' ? gmdate('Y-m-d\TH:i:s\Z', $due) : null;
+            rc_exec('UPDATE orders SET paid_at = ?, due_at = ? WHERE id = ?', [gmdate('Y-m-d\TH:i:s\Z', $now), $dueAt, $o['id']]);
             rc_transition((int)$o['id'], 'commercial_status', 'PAID', 'webhook', ['payment' => $p['id']]);
             rc_maybe_ready_for_review((int)$o['id']);
             return ['applied', 'paid:' . $o['id']];

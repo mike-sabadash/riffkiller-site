@@ -77,9 +77,9 @@ function rc_notify_new_paid_order(int $id): void
     $v = rc_current_asset($id, 'customer_video');
     $text = "NEW RIFF CHECK\n\nOrder: {$o['public_number']}\nCustomer: {$o['customer_name']} <{$o['customer_email']}>\nRiff: " . rc_riff_label($o)
         . "\nPayment: " . rc_money((int)$o['amount_cents'], $o['currency']) . ' — confirmed' . (rc_test_mode() ? ' (TEST)' : '')
-        . "\nVideo: " . ($v && $v['validation_status'] === 'VALID' ? 'uploaded, ' . rc_fmt_duration((float)$v['duration']) : 'missing')
+        . "\nVideo: " . ($v && $v['validation_status'] === 'VALID' ? 'uploaded, ' . rc_fmt_duration((float)$v['duration']) : 'not yet — the customer will upload it within ' . RC_VIDEO_LATER_DAYS . ' days')
         . "\nProblem: " . mb_substr(preg_replace('/\s+/', ' ', $o['customer_problem']), 0, 160)
-        . "\nDue: $due";
+        . "\nDue: " . ($o['due_at'] ? $due : 'counts from the video');
     rc_notify_owner('paid:' . $id, $text, [['Open order', rc_admin_order_url($id)]]);
 }
 
@@ -108,6 +108,7 @@ function rc_notify_custom_request(int $id): void
 function rc_notify_customer(int $id, string $kind, array $extra = []): void
 {
     $o = rc_order_full($id);
+    if ($kind === 'confirmed' && $o['upload_status'] !== 'VALID') $kind = 'confirmed_novideo';
     $name = $o['customer_name'];
     $riff = rc_riff_label($o);
     $link = rc_order_url($o) . (($o['lang'] ?? 'en') === 'ru' ? '&lang=ru' : '');
@@ -117,6 +118,8 @@ function rc_notify_customer(int $id, string $kind, array $extra = []): void
     if (($o['lang'] ?? 'en') === 'ru') {
         $test = rc_test_mode() ? "\n\n(Тестовый режим: деньги не списывались.)" : '';
         $ru = [
+            'confirmed_novideo' => ['Оплата получена — пришлите видео', "Привет, $name!\n\nОплата получена, заказ {$o['public_number']} — $riff — подтверждён.\n\nОсталось прислать видео: до 1 минуты, видно обе руки, хорошо слышна гитара. Загрузить его можно в течение " . RC_VIDEO_LATER_DAYS . " дней здесь: $link\n\nРазбор придёт в течение $days рабочих дней после того, как видео будет у меня.\n\nМайк$test"],
+            'upload_reminder' => ['Жду ваше видео для Riff Check', "Привет, $name!\n\nВаш Riff Check ($riff) оплачен, но видео пока нет. Запишите рифф — до 1 минуты, видно обе руки — и загрузите его здесь: $link\n\nКак только видео придёт, я начну разбор.\n\nМайк"],
             'confirmed' => ['Ваш Riff Check подтверждён', "Привет, $name!\n\nЯ получил ваш рифф, заказ подтверждён.\n\nПосмотрю, как вы играете, и запишу личное видео: что можно улучшить и как над этим работать.\n\nРазбор придёт в течение $days рабочих дней.\n\nЗаказ {$o['public_number']} — $riff\nСтатус заказа: $link\n\nСпасибо, что прислали свою игру!\n\nМайк$test"],
             'custom_received' => ['Я получил ваш запрос', "Привет, $name!\n\nСпасибо за запрос — $riff.\n\nЯ посмотрю его и отвечу, обычно в течение двух рабочих дней. Деньги не спишутся, пока вы не согласитесь.\n\nВаш запрос: $link\n\nМайк"],
             'custom_accepted' => ['Да, я разберу ваш рифф', "Привет, $name!\n\nХорошие новости — я возьмусь за $riff.\n\nЦена: " . rc_money((int)$o['amount_cents'], $o['currency']) . ($msg ? "\n\n$msg" : '') . "\n\nКогда будете готовы, оплатите здесь: $link\n\nМайк"],
@@ -132,6 +135,14 @@ function rc_notify_customer(int $id, string $kind, array $extra = []): void
         return;
     }
     switch ($kind) {
+        case 'confirmed_novideo':
+            $subject = 'Payment received — now send your video';
+            $body = "Hi $name,\n\nYour payment is in and order {$o['public_number']} — $riff — is confirmed.\n\nThe last step is your video: up to 1 minute, both hands in the frame, the guitar clearly audible. Upload it within " . RC_VIDEO_LATER_DAYS . " days here: $link\n\nYou'll get your Riff Check within $days business days after your video reaches me.\n\nMike$test";
+            break;
+        case 'upload_reminder':
+            $subject = 'Waiting for your Riff Check video';
+            $body = "Hi $name,\n\nYour Riff Check ($riff) is paid, but I don't have your video yet. Record the riff — up to 1 minute, both hands in the frame — and upload it here: $link\n\nI'll start as soon as it arrives.\n\nMike";
+            break;
         case 'confirmed':
             $subject = 'Your Riff Check is confirmed';
             $body = "Hi $name,\n\nI've received your riff and your order is confirmed.\n\nI'll review your playing and record a personal video showing what you can improve and how to work on it.\n\nYou'll receive your Riff Check within $days business days.\n\nOrder {$o['public_number']} — $riff\nCheck the status any time: $link\n\nThanks for sending your playing!\n\nMike$test";

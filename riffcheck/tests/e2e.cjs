@@ -119,6 +119,34 @@ const must = (c, m) => { if (!c) throw new Error('FAILED: ' + m); console.log(' 
   await shot(d, '13-desktop-hero');
   await shot(d, '14-desktop-full', true);
 
+  // Pay now, upload the video later (phone)
+  const lp = await phone.newPage();
+  await lp.goto(BASE + '/', { waitUntil: 'networkidle' });
+  await lp.evaluate(() => sessionStorage.clear());
+  await lp.goto(BASE + '/#order', { waitUntil: 'networkidle' });
+  await lp.locator('.riff:visible').nth(2).click();
+  await lp.locator('.step[data-step="1"] [data-next]').click();
+  await lp.fill('#fName', 'Lee');
+  await lp.fill('#fEmail', 'lee@example.com');
+  await lp.fill('#fProblem', 'I want feedback but have not recorded yet.');
+  await lp.locator('.step[data-step="2"] [data-next]').click();
+  for (const n of ['own', 'format', 'privacy']) await lp.check(`input[name="consent.${n}"]`);
+  await lp.click('#payLater');
+  await lp.waitForSelector('.step[data-step="4"]:not([hidden])');
+  must(/after paying/.test(await lp.locator('#summary').textContent()), 'review says the video comes after paying');
+  await shot(lp, '15-phone-pay-later-review');
+  await lp.click('#submitBtn');
+  await lp.waitForURL(/\/pay\/mock\.php/);
+  await lp.click('button[value=pay]');
+  await lp.waitForURL(/order\.html\?t=.*paid=1/);
+  await lp.waitForSelector('#pickVid');
+  must(/now send your video/.test(await lp.locator('h1').textContent()), 'after paying: upload step on the order page');
+  await shot(lp, '16-phone-upload-after-pay');
+  await lp.setInputFiles('#vid', process.env.VIDEO);
+  await lp.waitForFunction(() => /on its way|in progress/i.test(document.querySelector('h1').textContent), null, { timeout: 60000 });
+  must(/Expected by/.test(await lp.locator('.checkout__summary').textContent()), 'after the upload: due date shown');
+  await shot(lp, '17-phone-video-after-pay');
+
   must(errors.length === 0, 'no JavaScript errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
   await b.close();
   console.log('E2E passed');

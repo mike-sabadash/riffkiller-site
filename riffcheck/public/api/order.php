@@ -38,7 +38,7 @@ switch ($action) {
         if ($o['commercial_status'] === 'DRAFT') {
             rc_exec('UPDATE orders SET publish_permission = ?, updated_at = ? WHERE id = ?', [!empty($in['publish']) ? 1 : 0, rc_now(), $o['id']]);
         }
-        $r = rc_submit_order($o, isset($in['method']) ? (string)$in['method'] : null);
+        $r = rc_submit_order($o, isset($in['method']) ? (string)$in['method'] : null, !empty($in['videoLater']));
         rc_track($o['order_type'] === 'custom' ? 'custom_request_submitted' : 'checkout_started', $o['utm_source']);
         rc_json($r);
     case 'pay':

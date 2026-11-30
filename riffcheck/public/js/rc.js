@@ -6,7 +6,7 @@
   var KEY = 'rc_draft_v1';
   var T = window.T || function (s, v) { if (v) Object.keys(v).forEach(function (k) { s = s.split('{' + k + '}').join(v[k]); }); return s; };
   var LOC = window.RC_LANG === 'ru' ? 'ru-RU' : 'en-US';
-  var state = { type: 'catalog', step: 1, token: null, number: null, asset: null, uploaded: false, config: null, method: null, file: null };
+  var state = { type: 'catalog', step: 1, token: null, number: null, asset: null, uploaded: false, config: null, method: null, file: null, later: false };
 
   var promo = $('[data-promo-start][data-promo-end]');
   if (promo) {
@@ -54,7 +54,7 @@
   function save() {
     try {
       sessionStorage.setItem(KEY, JSON.stringify({
-        type: state.type, token: state.token, number: state.number, uploaded: state.uploaded,
+        type: state.type, token: state.token, number: state.number, uploaded: state.uploaded, later: state.later,
         riffId: ($('input[name=riffId]:checked') || {}).value || '',
         f: formValues()
       }));
@@ -410,8 +410,8 @@
   }
   function renderSummary() {
     var v = formValues(), c = state.config || { price: '$29', turnaroundDays: 3 };
-    var rows = [['Riff', riffLabel()], ['Name', v.name], ['Email', v.email], ['Your note', v.problem], ['Video', state.file ? state.file.name : 'uploaded'],
-      ['Price', state.type === 'custom' ? 'After I review your request' : c.price], ['Delivery', T('Within {n} business days of payment', { n: c.turnaroundDays })]];
+    var rows = [['Riff', riffLabel()], ['Name', v.name], ['Email', v.email], ['Your note', v.problem], ['Video', state.uploaded ? (state.file ? state.file.name : 'uploaded') : 'You\'ll upload it after paying, within 7 days'],
+      ['Price', state.type === 'custom' ? 'After I review your request' : c.price], ['Delivery', state.uploaded ? T('Within {n} business days of payment', { n: c.turnaroundDays }) : T('Within {n} business days after your video arrives', { n: c.turnaroundDays })]];
     $('#summary').innerHTML = rows.map(function (r) { return '<div><dt>' + esc(T(r[0])) + '</dt><dd>' + esc(T(r[1])) + '</dd></div>'; }).join('');
     var btn = $('#submitBtn');
     if (state.type === 'custom') {
@@ -426,7 +426,7 @@
   function submitCheckout() {
     var btn = this; $('#submitBtn').disabled = true; $('#submitErr').textContent = '';
     var label = btn.textContent; btn.textContent = T('One moment…');
-    api('/api/order.php', { action: 'submit', token: state.token, method: state.method, publish: !!formValues().publish }).then(function (d) {
+    api('/api/order.php', { action: 'submit', token: state.token, method: state.method, publish: !!formValues().publish, videoLater: !state.uploaded && state.later }).then(function (d) {
       track(state.type === 'custom' ? 'custom_request_submitted' : 'checkout_started');
       try { localStorage.setItem('rc_last_order', state.token); } catch (e) { /* ignore */ }
       sessionStorage.removeItem(KEY);
@@ -438,6 +438,14 @@
     });
   }
   $('#submitBtn').addEventListener('click', submitCheckout);
+  // Pay before the video (catalog only): the order is created now, the upload link comes by email.
+  var later = $('#payLater');
+  if (later) later.addEventListener('click', function () {
+    if (!validate(3)) return;
+    later.disabled = true;
+    ensureOrder().then(function () { state.later = true; save(); track('video_later'); go(4); })
+      .catch(function () { /* errors are shown by ensureOrder */ }).then(function () { later.disabled = false; });
+  });
 
   // ---- restore a draft after a reload --------------------------------------
   function restore() {
@@ -451,7 +459,7 @@
     if (d.riffId) { var r = $('input[name=riffId][value="' + d.riffId + '"]'); if (r) { r.checked = true; showGroupOf(r); } }
     $('#pCount').textContent = prob.value.length;
     if (d.token) {
-      state.token = d.token; state.number = d.number;
+      state.token = d.token; state.number = d.number; state.later = !!d.later;
       $$('.seg button').forEach(function (b) { b.disabled = true; });
       api('/api/order.php?t=' + d.token).then(function (o) {
         if (o.commercial !== 'DRAFT') { sessionStorage.removeItem(KEY); location.href = '/order.html?t=' + d.token; return; }
