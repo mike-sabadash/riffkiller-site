@@ -2,6 +2,17 @@
 
 Newest on top. Every agent adds one entry per session (format in `context/README.md`). Never delete entries.
 
+## 2026-11-30 — ChatGPT — reconcile shared context (PRs #123–129)
+- Did: documentation-only reconciliation against main commit history; no runtime changes.
+- #123 `8c54a2d`: responsive promo artwork; #124 `09836bb`: lime interactive accents; #125 `f59b6cf`: tablet alignment, language menu, homepage promo link, return-to-hero control, progressive heading accents and mobile artwork.
+- #126 `7f400c60`: pick-check branding, subsequently refined by #127 `41e4c9e`: gray-white wordmark, scroll polish, tablet artwork, heading reveal reaching the upper third (67% viewport threshold).
+- #128 `f468f05`: reversible FAQ motion, earlier Continue reveal, replacement mobile artwork.
+- #129 `6b9b319a4ea9fbbe45fdc216d9025de143437f05`: persistent opt-in promo flag, default off, all responsive artwork retained, existing campaign dates still apply. Commands in riffcheck/README.md.
+- Verified: merge commits and changed paths inspected in GitHub; previous deployment report records Verify RiffKiller #166 and Deploy RiffKiller #208 successful, API enabled false. Visual verification of #129 was not performed. No new payment test or deployment verification in this documentation session.
+- Stopped at: documentation reconciliation; existing open tasks retained.
+- Next: consult STATE.md; check current main and live site before further work.
+- Owner needs to: no new action for this documentation update.
+
 ## 2026-11-28 — Riff Check — final landing polish
 - Five requested changes only: smooth hero top boundary; supplied AC/DC PNG banner with 20px corners; supplied author portrait; lime accents in major section headings; edge-to-edge waveform without border.
 - Kept existing payment, promo schedule, order flow, and mobile promo fallback unchanged.
