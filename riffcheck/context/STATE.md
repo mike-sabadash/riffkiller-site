@@ -1,6 +1,6 @@
 # Riff Check — current state
 
-_Last updated: 2026-11-28 by Codex. Update this file at the end of every session._
+_Last updated: 2026-11-30 by ChatGPT (documentation reconciliation). Update this file at the end of every session._
 
 ## Product in one paragraph
 
@@ -14,7 +14,7 @@ Full spec: `docs/PRODUCT.md`. Priorities (spec §38): 1) accept a paid order, 2)
 ## Live
 
 - Site: https://riffcheck.riffkiller.fun (RU: `?lang=ru`), admin: https://riffcheck.riffkiller.fun/admin/ (owner's password).
-- Live commit: `5a9faf1` (main) — deployed 2026-11-28 by "Deploy RiffKiller". The landing hero follows the Figma draft and uses Mike’s portrait.
+- Last reported production release: `6b9b319a4ea9fbbe45fdc216d9025de143437f05` (PR #129), Deploy RiffKiller #208 successful per prior deployment report. Visual verification not performed. Recheck live before further work. The landing hero follows the Figma draft and uses Mike’s portrait.
 - Server: code `/var/www/riffcheck-app` (folder swap on deploy), data `/var/lib/riffcheck` (SQLite `riffcheck.sqlite`,
   `media/`, `.env`, `logs/`, `outbox/`), cron `/etc/cron.d/riffcheck` (payments-check every minute, cleanup daily).
 - Payments are **real**: card via lava.top (one-time product $29, link-only, product `e23c51de-13aa-4eb8-8215-f0a114b155a7`,
@@ -33,7 +33,7 @@ Full spec: `docs/PRODUCT.md`. Priorities (spec §38): 1) accept a paid order, 2)
   `RC_SEED_VERSION` in `src/db.php`). Every seeded passage has an editorial difficulty level shown in EN/RU. "Classic rock only, no metal" stated in form, scope and FAQ.
 - Order lifecycle with 3 status fields (`src/lifecycle.php`); weekly capacity 5 + waitlist; custom riff = owner approves
   before payment (accept / custom price / question / decline).
-- Reusable promotional placement above the header. The current Riff Killer campaign is in the `site-promo` block of `public/index.html`; update the artwork, EN/RU strings, billing destination and both date attributes together for the next campaign. It is hidden outside its configured window.
+- Reusable promotional placement above the header. The current Riff Killer campaign is in the `site-promo` block of `public/index.html`; update the artwork, EN/RU strings, billing destination and both date attributes together for the next campaign. It is disabled by default via persistent `/var/lib/riffcheck/promo-enabled`; `/api/promo.php` exposes the flag. Both the flag and campaign dates must allow display. On/off commands are in `riffcheck/README.md`; the flag survives deploys. Last reported production API: enabled false.
 - Support contact in the landing footer and legal pages is lostvoxmusic@gmail.com.
 - Catalog checkout offers the standard price and the $5 option introduced by PR #104; real charges were not part of this verification.
 - Payments: `src/payments.php` (mock, lava, usdt_trc20), idempotent, amount checked, owner can mark paid by hand.
@@ -44,7 +44,7 @@ Full spec: `docs/PRODUCT.md`. Priorities (spec §38): 1) accept a paid order, 2)
 
 ## Latest landing update
 
-Five visual refinements are recorded in DEVLOG.md under 2026-11-28. The update is released through `codex/riffcheck-final-polish` → PR → main deployment.
+Five visual refinements were released in PR #122. Subsequent merged PRs #123–129 are recorded in DEVLOG.md: responsive artwork, lime accents, language menu, wordmark, heading scroll reveal (67% viewport), reversible FAQ and earlier Continue motion, and the persistent promo toggle. Preserve these behaviors unless the owner requests changes.
 
 ## In progress (claims — one line per agent; remove yours when you stop)
 
