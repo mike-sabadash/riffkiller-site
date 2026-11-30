@@ -402,6 +402,11 @@ preg_match('~<script type="application/ld\+json">(.*?)</script>~s', (string)file
 $ld = json_decode($ldm[1] ?? '', true);
 ok(is_array($ld) && $ld[0]['offers']['price'] === (string)(rc_price_cents() / 100), 'structured data is valid JSON and shows the real price');
 
+echo "\nData ops\n";
+$t1 = rc_create_order(form(['email' => 'dataop@mailinator.com']));
+$ops = rc_all("SELECT name FROM sqlite_master WHERE type='table' AND name='data_ops'");
+ok(count($ops) === 1, 'data_ops table exists');
+
 echo "\nOwner report\n";
 $rep = rc_owner_report(time(), 7);
 ok(str_contains($rep['text'], 'НОВЫЕ ЛИДЫ') && str_contains($rep['text'], 'optin@example.com') && str_contains($rep['text'], 'НЕ ОПЛАТИЛИ'), 'weekly report lists new leads and unpaid orders with emails');
