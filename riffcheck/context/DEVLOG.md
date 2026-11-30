@@ -2,6 +2,25 @@
 
 Newest on top. Every agent adds one entry per session (format in `context/README.md`). Never delete entries.
 
+## 2026-11-30 14:45 UTC — Claude Code — one price $29: remove the $5 test checkout
+
+- Task: owner: "исправь срочно!" then "убери тестовый 5 баксов, должно быть 29" (Known issues 1–2, task 0).
+- Did: removed the $5 button and client tariff; `rc_start_checkout()` sets every unpaid catalog order to the current price from settings (repairs orders stuck at 500 cents, event `price_reset`); custom orders keep the owner's price; lava.top uses one offer; when lava.top refuses the buyer's email the customer sees a clear EN/RU message and the provider reason is logged. e2e no longer depends on the header language menu (removed by #127).
+- Files changed: riffcheck/public/{index.html,js/rc.js,js/i18n.js,order.html,api/order.php}, riffcheck/src/{orders.php,payments.php}, riffcheck/tests/{run.php,e2e.cjs}, riffcheck/docs/{DECISIONS,BUSINESS_RULES}.md.
+- Branch: `claude/riffcheck-tariff-fix`.
+- Commits: ``, merge `074c40b`.
+- Pull Request: #132 — merged.
+- CI status: green (Verify RiffKiller: 176 + 48, incl. the phone e2e that failed earlier today).
+- Deployment status: Deploy RiffKiller on `074c40b` succeeded.
+- Verified: local 98 PHP checks + phone e2e (mock payment → delivery). Production: landing == main, no $5 in HTML/JS, config $29; test order RC-000105 (third-party email, `tariff=discount` sent on purpose) → real lava.top checkout URL for the $29 offer; RC-000105 cancelled in admin.
+- Not verified: a real card charge, the confirmation email, refund (task 3 — owner).
+- Decisions: $29 only (owner). The 28.11 lava.top 400 was "Incorrect email to purchase" for the seller's own email — real buyers are not affected.
+- Known issues: header language menu removed by #127 (Known issue 6, owner to confirm); orders RC-000103/104 awaiting payment from 28.11 (Known issue 7).
+- Stopped at: done; nothing half-finished.
+- Next: owner — task 2 (notifications), task 3 (one real $29 purchase + refund), look at RC-000104; any agent — task 6 (backups), task 7.
+- Owner needs to: answer about the language menu; tasks 1–3.
+- Owner asked: "были заказы? мне на почту ничего не приходило" — admin (30.11 ~14:40 UTC): **0 paid orders**. Funnel (30 days): 141 page views, 13 orders started, 8 uploads finished, 5 checkouts, 0 payments. Orders: RC-000101/105 Claude tests (cancelled), RC-000102 unfinished draft, RC-000103 owner's own email ($5, awaiting payment), RC-000104 another Gmail ($5, awaiting payment, 28.11 — possibly a real customer hit by the incident). No emails reached the owner because owner notifications are not configured (task 2) and customer emails are sent only after payment.
+
 ## 2026-11-30 13:20 UTC — Claude Code — context audit (docs only)
 
 - Task: owner asked to check that the shared context is current and available to every agent, and to keep it that way; documentation only — no code, business logic or production changes.
