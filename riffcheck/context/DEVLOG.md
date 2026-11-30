@@ -2,6 +2,15 @@
 
 Newest on top. Every agent adds one entry per session (format in `context/README.md`). Never delete entries.
 
+## 2026-11-30 15:10 UTC — Claude Code — audit follow-up: copy, pay-later, numbers, layout, SEO, calendar
+
+- Task: owner's answers to the audit + "переделать продающую составляющую без редизайна", "всё вести в календаре и почте", layout request (order box edge to edge on phones).
+- Did / PRs (all merged, CI green, deployed, live checked): #136 sales copy; #137 pay now, upload within 7 days (catalog only; due date from the video; reminders day 2/5; VIDEO ARRIVED alert; order-page uploader); #138 honest numbers (X-RC-Internal / ?me=1 / admin marks browser; server-only counting for order/upload/checkout; details_entered, order_created, video_later; sources in report); #139 order box edge to edge ≤700px; #140 SEO (/learn/ three guides from the Notion methodology, JSON-LD Service/Offer/Person/FAQPage/Article, robots, sitemap).
+- Verified: PHP 131 checks, e2e incl. full pay-later path on phone, live 200 for /, /learn/*, robots, sitemap; landing == main.
+- Calendar (owner's Google Calendar): 1.12 11:00 Search Console, 1.12 18:00 free-review outreach (DM text inside), 4.12 12:00 sample review + reel, Mondays 10:00 weekly review. Summary email sent to the owner.
+- Not verified: real payment without video on production; Google indexing.
+- Next: agent — add Search Console meta when the owner sends it; put the sample video into #sampleSlot when it arrives; task 6 backups. Owner — calendar items, task 3.
+
 ## 2026-11-30 14:50 UTC — Claude Code — marketing & product audit (docs only)
 
 - Task: owner: "плохой UX/UI? почему не регистрируются? много воды?" → audit.
