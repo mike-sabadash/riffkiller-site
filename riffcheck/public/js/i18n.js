@@ -184,6 +184,8 @@
     "The upload stopped. Check your connection and try again.": "Загрузка прервалась. Проверьте интернет и попробуйте ещё раз.",
     "Please record it again and upload the new take here.": "Запишите, пожалуйста, ещё раз и загрузите новый дубль здесь.",
     "Within {n} business days after your video arrives": "В течение {n} рабочих дней после получения видео",
+    "Read more about Riff DNA": "Подробнее о Riff DNA",
+    "Riff DNA guides": "Статьи о Riff DNA",
     'Questions': 'Вопросы',
     'Classic rock, hard rock and blues-rock. Pick a riff from the list, or send another one in the same style.': 'Классический рок, хард-рок и блюз-рок. Выберите рифф из списка или отправьте другой в том же стиле.',
     'Bands': 'Группы',
