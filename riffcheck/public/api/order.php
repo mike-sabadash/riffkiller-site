@@ -38,10 +38,6 @@ switch ($action) {
         if ($o['commercial_status'] === 'DRAFT') {
             rc_exec('UPDATE orders SET publish_permission = ?, updated_at = ? WHERE id = ?', [!empty($in['publish']) ? 1 : 0, rc_now(), $o['id']]);
         }
-        if ($o['commercial_status'] === 'DRAFT' && $o['order_type'] === 'catalog' && $o['upload_status'] === 'VALID' && ($in['tariff'] ?? '') === 'discount') {
-            rc_exec("UPDATE orders SET amount_cents = 500 WHERE id = ? AND commercial_status = 'DRAFT'", [$o['id']]);
-            $o = rc_order_by_token($o['access_token']);
-        }
         $r = rc_submit_order($o, isset($in['method']) ? (string)$in['method'] : null);
         rc_track($o['order_type'] === 'custom' ? 'custom_request_submitted' : 'checkout_started', $o['utm_source']);
         rc_json($r);

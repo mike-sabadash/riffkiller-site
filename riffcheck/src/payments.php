@@ -217,7 +217,7 @@ class RcLavaProvider implements RcPaymentProvider
         $url = rc_base_url() . '/order.html?t=' . $order['access_token'];
         [$code, $data] = self::api('POST', '/api/v3/invoice', [
             'email' => $full['customer_email'],
-            'offerId' => ((int)$order['amount_cents'] === 500 && $order['order_type'] === 'catalog') ? '8136fb3b-c694-41b6-94e2-6e24328c0be3' : self::offerId(),
+            'offerId' => self::offerId(),
             'currency' => 'USD',
             'periodicity' => 'ONE_TIME',
             'buyerLanguage' => 'EN',
@@ -227,7 +227,12 @@ class RcLavaProvider implements RcPaymentProvider
             'cancel_return_url' => $url,
         ]);
         if ($code < 200 || $code >= 300 || empty($data['id']) || empty($data['paymentUrl'])) {
-            rc_log('lava_invoice_failed', ['code' => $code, 'order' => $order['public_number']]);
+            $reason = mb_substr((string)($data['error'] ?? $data['message'] ?? ''), 0, 120);
+            rc_log('lava_invoice_failed', ['code' => $code, 'order' => $order['public_number'], 'reason' => $reason]);
+            if (stripos($reason, 'email') !== false) {
+                // lava.top refuses some addresses, e.g. the seller's own email (seen 28.11.2026).
+                throw new RcInputError('The card payment page did not accept this email address. Please start a new order with another email, or pay with USDT.');
+            }
             throw new RcInputError('Card payment is temporarily unavailable. Please try again in a few minutes.');
         }
         $amount = (int)round(((float)($data['amountTotal']['amount'] ?? 0)) * 100);
