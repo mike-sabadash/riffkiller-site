@@ -135,6 +135,7 @@
     'This is my own playing, or I have the right to send this video.': 'Это моя игра, или у меня есть право отправить это видео.',
     'I understand this is feedback on one riff, not a full lesson or a song transcription.': 'Я понимаю, что это разбор одного риффа, а не полноценный урок или транскрипция песни.',
     'I agree to the': 'Я принимаю',
+    'Optional: email me practice tips and occasional offers. Unsubscribe any time.': 'Необязательно: присылайте мне советы по практике и иногда предложения. Отписаться можно в любой момент.',
     'Terms': 'Условия',
     'and to my video being stored privately as described in the': 'и согласен, что видео хранится приватно, как описано в',
     'Privacy Policy': 'Политике конфиденциальности',

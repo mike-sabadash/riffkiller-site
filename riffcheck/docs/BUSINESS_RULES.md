@@ -49,3 +49,10 @@ Source: `PRODUCT.md` (the owner's spec, 26.11.2026). Where the code decides some
   No public video links in notifications — only the admin link.
 - Customer emails in the customer's language (EN/RU): confirmed, custom received/accepted/question/declined, clarification, delivered.
 - Every message has a dedupe key: a repeated webhook never sends twice.
+
+## Leads (30.11.2026, owner)
+- Every order form stores name + email at creation (before payment); kept after the 30-day video cleanup, deleted on request.
+- Admin → Leads: all / did not pay / paid / agreed to offers, CSV export.
+- Optional unticked box "email me practice tips and occasional offers" → `customers.marketing_opt_in_at`. Offers go **only** to opted-in people, each with an unsubscribe. Order-related messages (support) may go to anyone about their own order.
+- One automatic payment reminder 24 h after an unpaid checkout (up to 7 days; only checkouts from 30.11.2026 on). Older/any unpaid order: "Send payment reminder" button on the order page.
+- Owner Telegram/email alerts show `Name <email>`.

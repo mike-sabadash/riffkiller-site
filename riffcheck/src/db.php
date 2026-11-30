@@ -12,8 +12,24 @@ function rc_db(): PDO
     ]);
     $pdo->exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
     $pdo->exec((string)file_get_contents(RC_ROOT . '/database/schema.sql'));
+    rc_migrate($pdo);
     rc_seed($pdo);
     return $pdo;
+}
+
+/** Columns added after launch (schema.sql only creates missing tables). */
+function rc_migrate(PDO $pdo): void
+{
+    $add = [
+        'customers' => ['marketing_opt_in_at' => 'TEXT'],
+        'orders' => ['reminder_sent_at' => 'TEXT'],
+    ];
+    foreach ($add as $table => $cols) {
+        $have = array_column($pdo->query("PRAGMA table_info($table)")->fetchAll(PDO::FETCH_ASSOC), 'name');
+        foreach ($cols as $col => $type) {
+            if (!in_array($col, $have, true)) $pdo->exec("ALTER TABLE $table ADD COLUMN $col $type");
+        }
+    }
 }
 
 const RC_SEED_VERSION = 4;

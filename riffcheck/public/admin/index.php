@@ -63,6 +63,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $o = rc_one('SELECT * FROM orders WHERE id = ?', [$id]);
                 if ($o && $o['commercial_status'] === 'PAID') { rc_transition($id, 'commercial_status', 'REFUNDED', 'owner', ['note' => rc_clean_text($_POST['note'] ?? '', 200)]); $flash = 'Marked as refunded. Make the actual refund in the payment provider or wallet.'; }
                 break;
+            case 'remind':
+                rc_send_payment_reminder($id, 'owner');
+                $flash = 'Payment reminder sent.';
+                break;
             case 'cancel':
                 rc_transition($id, 'commercial_status', 'CANCELLED', 'owner');
                 $flash = 'Order cancelled.';
@@ -137,7 +141,7 @@ function admin_head(string $title): void
 
 function admin_nav(string $p): void
 {
-    $items = ['orders' => 'Orders', 'catalog' => 'Riffs', 'settings' => 'Settings', 'waitlist' => 'Waitlist', 'outbox' => 'Messages', 'stats' => 'Numbers'];
+    $items = ['orders' => 'Orders', 'leads' => 'Leads', 'catalog' => 'Riffs', 'settings' => 'Settings', 'waitlist' => 'Waitlist', 'outbox' => 'Messages', 'stats' => 'Numbers'];
     echo '<header class="adm-top"><a class="mark" href="/admin/">Riff <span>Check</span></a><nav>';
     foreach ($items as $k => $v) echo '<a href="/admin/?p=' . $k . '"' . ($p === $k || ($k === 'orders' && $p === 'order') ? ' aria-current="page"' : '') . '>' . $v . '</a>';
     echo '<a href="/admin/?p=logout">Log out</a></nav></header>';
@@ -154,6 +158,28 @@ $labels = [
     'FAILED' => 'Problem', 'NOT_STARTED' => '—', 'AWAITING_APPROVAL' => 'Needs your decision', 'AWAITING_PAYMENT' => 'Awaiting payment', 'PAID' => 'Paid',
     'DRAFT' => 'Draft', 'REFUNDED' => 'Refunded', 'CANCELLED' => 'Cancelled', 'DECLINED' => 'Declined',
 ];
+
+// ---- Leads: everyone who left an email (support follow-up; offers only to those who opted in) ----
+$leadFilters = ['all' => 'All', 'unpaid' => 'Did not pay', 'paid' => 'Paid', 'optin' => 'Agreed to offers'];
+function admin_leads(string $f): array
+{
+    $where = ['unpaid' => "o.commercial_status IN ('DRAFT','AWAITING_PAYMENT')", 'paid' => 'o.paid_at IS NOT NULL', 'optin' => 'c.marketing_opt_in_at IS NOT NULL'][$f] ?? '1=1';
+    return rc_all("SELECT o.id, o.public_number, o.created_at, o.commercial_status, o.production_status, o.reminder_sent_at, o.lang, o.utm_source,
+                   c.name, c.email, c.marketing_opt_in_at, o.order_type, o.custom_artist, o.custom_title, o.custom_section, r.artist AS riff_artist, r.title AS riff_title, r.section AS riff_section
+                   FROM orders o JOIN customers c ON c.id = o.customer_id LEFT JOIN riffs r ON r.id = o.riff_id WHERE $where ORDER BY o.id DESC");
+}
+if ($p === 'leads' && isset($_GET['csv'])) {
+    $f = array_key_exists($_GET['f'] ?? '', $leadFilters) ? (string)$_GET['f'] : 'all';
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="riffcheck-leads-' . $f . '-' . gmdate('Y-m-d') . '.csv"');
+    $out = fopen('php://output', 'w');
+    fputcsv($out, ['order', 'date', 'name', 'email', 'riff', 'status', 'production', 'offers_opt_in', 'reminder_sent', 'language', 'source']);
+    foreach (admin_leads($f) as $l) {
+        fputcsv($out, [$l['public_number'], substr($l['created_at'], 0, 10), $l['name'], $l['email'], rc_riff_label($l), $l['commercial_status'], $l['production_status'],
+            $l['marketing_opt_in_at'] ? 'yes' : 'no', $l['reminder_sent_at'] ? substr($l['reminder_sent_at'], 0, 10) : '', $l['lang'], $l['utm_source']]);
+    }
+    exit;
+}
 
 admin_head($p === 'order' ? 'Order' : ucfirst($p));
 admin_nav($p);
@@ -208,7 +234,12 @@ case 'order':
             . ($cv['preview_key'] === '' ? ' — browser copy is being prepared; if it does not play, <a href="/admin/media.php?asset=' . $cv['id'] . '&original=1">download the original</a>' : '') . '</p>';
     } else echo '<p>' . $h($cv ? $cv['validation_status'] . ' ' . $cv['validation_error'] : 'No video yet.') . '</p>';
     echo '<h2>What they wrote</h2><p class="adm-quote">' . nl2br($h($o['customer_problem'])) . '</p>';
-    echo '<dl class="adm-dl"><div><dt>Name</dt><dd>' . $h($o['customer_name']) . '</dd></div><div><dt>Email</dt><dd><a href="mailto:' . $h($o['customer_email']) . '">' . $h($o['customer_email']) . '</a></dd></div>';
+    echo '<dl class="adm-dl"><div><dt>Name</dt><dd>' . $h($o['customer_name']) . '</dd></div><div><dt>Email</dt><dd><a href="mailto:' . $h($o['customer_email']) . '">' . $h($o['customer_email']) . '</a>'
+        . ($o['marketing_opt_in_at'] ? ' · agreed to offers' : '') . '</dd></div>';
+    if ($o['commercial_status'] === 'AWAITING_PAYMENT') {
+        echo '<div><dt>Reminder</dt><dd>' . ($o['reminder_sent_at'] ? 'sent ' . $h(substr($o['reminder_sent_at'], 0, 10)) : 'not sent') . ' '
+            . form_open('remind', $id, $back) . '<button class="btn btn--ghost" onclick="return confirm(\'Email ' . $h($o['customer_email']) . ' a payment reminder?\')">Send payment reminder</button></form></dd></div>';
+    }
     if ($o['order_type'] === 'custom') {
         echo '<div><dt>Part</dt><dd>' . $h($o['custom_section'] ?: '—') . '</dd></div><div><dt>Reference</dt><dd>' . ($o['custom_reference_url'] ? '<a href="' . $h($o['custom_reference_url']) . '" rel="noreferrer" target="_blank">' . $h($o['custom_reference_url']) . '</a>' : '—') . ($o['custom_timecode'] ? ' at ' . $h($o['custom_timecode']) : '') . '</dd></div>';
     } else {
@@ -312,6 +343,22 @@ case 'settings':
     break;
 
 // ---------------------------------------------------------------------------------
+case 'leads':
+    $f = array_key_exists($_GET['f'] ?? '', $leadFilters) ? (string)$_GET['f'] : 'all';
+    $rows = admin_leads($f);
+    echo '<div class="adm-head"><h1>Leads</h1><p>Everyone who left an email in the order form. Write to anyone about their order; send offers only to people in “Agreed to offers”.</p></div><nav class="adm-tabs">';
+    foreach ($leadFilters as $k => $v) echo '<a href="?p=leads&f=' . $k . '"' . ($f === $k ? ' aria-current="page"' : '') . '>' . $v . '</a>';
+    echo '</nav><section class="adm-card"><p><a class="btn btn--ghost" href="?p=leads&f=' . $f . '&csv=1">Download CSV</a></p><table class="adm-table"><thead><tr><th>Order</th><th>Date</th><th>Name</th><th>Email</th><th>Riff</th><th>Status</th><th>Offers</th><th>Reminder</th></tr></thead><tbody>';
+    foreach ($rows as $l) {
+        echo '<tr><td><a href="?p=order&id=' . $l['id'] . '">' . $h($l['public_number']) . '</a></td><td>' . $h(substr($l['created_at'], 0, 10)) . '</td><td>' . $h($l['name']) . '</td>'
+            . '<td><a href="mailto:' . $h($l['email']) . '">' . $h($l['email']) . '</a></td><td>' . $h(rc_riff_label($l)) . '</td>'
+            . '<td>' . $h($labels[$l['commercial_status']] ?? $l['commercial_status']) . ($l['commercial_status'] === 'PAID' ? ' · ' . $h($labels[$l['production_status']] ?? '') : '') . '</td>'
+            . '<td>' . ($l['marketing_opt_in_at'] ? 'Yes' : '—') . '</td><td>' . ($l['reminder_sent_at'] ? $h(substr($l['reminder_sent_at'], 0, 10)) : '—') . '</td></tr>';
+    }
+    if (!$rows) echo '<tr><td colspan="8">No one here yet.</td></tr>';
+    echo '</tbody></table></section>';
+    break;
+
 case 'waitlist':
     $rows = rc_all('SELECT * FROM waitlist ORDER BY id DESC');
     echo '<div class="adm-head"><h1>Waitlist</h1><p>' . count($rows) . ' people asked to hear when a slot opens.</p></div><section class="adm-card">';

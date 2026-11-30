@@ -74,6 +74,7 @@ function rc_validate_order_input(array $in): array
         'name' => $name, 'email' => $email, 'type' => $type, 'problem' => $problem,
         'riff' => $riff, 'custom' => $custom,
         'publish' => !empty($in['publish']) ? 1 : 0,
+        'marketing' => !empty($in['marketing']),
         'lang' => ($in['lang'] ?? '') === 'ru' ? 'ru' : 'en',
         'utm' => [
             'source' => rc_clean_text($utm['source'] ?? '', 40),
@@ -94,7 +95,7 @@ function rc_create_order(array $in): array
     }
     return rc_tx(function () use ($d) {
         $now = rc_now();
-        rc_exec('INSERT INTO customers(name, email, created_at) VALUES (?,?,?)', [$d['name'], $d['email'], $now]);
+        rc_exec('INSERT INTO customers(name, email, created_at, marketing_opt_in_at) VALUES (?,?,?,?)', [$d['name'], $d['email'], $now, $d['marketing'] ? $now : null]);
         $customerId = (int)rc_db()->lastInsertId();
         $token = bin2hex(random_bytes(24));
         rc_exec('INSERT INTO orders (access_token, customer_id, riff_id, order_type, custom_artist, custom_title, custom_section,
@@ -123,7 +124,7 @@ function rc_order_by_token(string $token): ?array
 
 function rc_order_full(int $id): ?array
 {
-    return rc_one('SELECT o.*, c.name AS customer_name, c.email AS customer_email,
+    return rc_one('SELECT o.*, c.name AS customer_name, c.email AS customer_email, c.marketing_opt_in_at,
         r.artist AS riff_artist, r.title AS riff_title, r.section AS riff_section, r.reference_url AS riff_reference_url
         FROM orders o JOIN customers c ON c.id = o.customer_id LEFT JOIN riffs r ON r.id = o.riff_id WHERE o.id = ?', [$id]);
 }
@@ -287,4 +288,31 @@ function rc_customer_reply(array $o, string $text): void
         ["\n\n[Reply " . gmdate('M j') . "] " . $text, rc_now(), $o['id']]);
     rc_event((int)$o['id'], 'customer_reply', []);
     rc_notify_owner('reply:' . $o['id'] . ':' . time(), "REPLY ON {$o['public_number']}\n\nThe customer answered your question. Open the order in the admin.");
+}
+
+/** Reminders only for checkouts started after this feature went live (older leads: button in the admin). */
+const RC_REMINDER_SINCE = '2026-11-30T00:00:00Z';
+
+/**
+ * One email per order to a customer who opened the payment page but did not pay: 24 hours later, up to 7 days.
+ * Service message about their own order (not marketing). Run from cron (payments-check).
+ */
+function rc_send_payment_reminders(?int $now = null): int
+{
+    $now = $now ?? time();
+    $rows = rc_all("SELECT o.id, MIN(p.created_at) started FROM orders o JOIN payments p ON p.order_id = o.id
+                    WHERE o.commercial_status = 'AWAITING_PAYMENT' AND o.reminder_sent_at IS NULL
+                    GROUP BY o.id HAVING started >= ? AND started <= ? AND started >= ?",
+        [RC_REMINDER_SINCE, gmdate('Y-m-d\\TH:i:s\\Z', $now - 86400), gmdate('Y-m-d\\TH:i:s\\Z', $now - 7 * 86400)]);
+    foreach ($rows as $r) rc_send_payment_reminder((int)$r['id'], 'auto');
+    return count($rows);
+}
+
+function rc_send_payment_reminder(int $id, string $by): void
+{
+    $o = rc_one('SELECT * FROM orders WHERE id = ?', [$id]);
+    if (!$o || $o['commercial_status'] !== 'AWAITING_PAYMENT') throw new RcInputError('Only unpaid orders get a payment reminder.');
+    rc_notify_customer($id, 'pay_reminder', $by === 'auto' ? [] : ['nonce' => (string)time()]);
+    rc_exec('UPDATE orders SET reminder_sent_at = ? WHERE id = ?', [rc_now(), $id]);
+    rc_event($id, 'payment_reminder', ['by' => $by]);
 }
