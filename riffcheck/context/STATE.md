@@ -59,6 +59,7 @@ Five visual refinements were released in PR #122. Subsequent merged PRs #123–1
 | PR | Branch | State | Note |
 |---|---|---|---|
 | #130 | `codex/riffcheck-context-sync` | open | Docs: PRs #123–129 into context (ChatGPT). Its commits are included in PR #131 (Claude); merging #131 merges #130 too. CI "Verify" failed only on the RiffKiller e2e test below. |
+| #142 | `claude/riffcheck-cancel-owner-tests` | **merged, deployed** | Data-op 0002 cancelled the owner's test orders RC-000102/103/104. |
 | #141 | `claude/riffcheck-agent-access` | **merged, deployed** | Agents change prod data via `deploy/data-ops/*.php` (once each); PII-free order overview in every deploy log. Op 0001 cancelled RC-000106/107. |
 | #140 | `claude/riffcheck-seo` | **merged, deployed** | /learn/ 3 Riff DNA guides, JSON-LD, sitemap, robots. |
 | #139 | `claude/riffcheck-order-box-width` | **merged, deployed** | Order box edge to edge on phones (owner). |
@@ -90,7 +91,7 @@ Not investigated (docs-only task). Deploy on `main` runs unit tests, not this e2
 4. No backups of `/var/lib/riffcheck` (task 6).
 5. RiffKiller e2e test `phone: one camera plays at a time; Split…` fails in "Verify RiffKiller" since 2026-11-30 (see CI note above). Riff Killer app, not Riff Check — owner decides who looks at it.
 6. **Header language menu is gone.** PR #127 ("wordmark and scroll polish") removed the EN/RU menu from the header (`index.html`); CSS for `.top__menu-panel` remains. Russian is reachable only via `?lang=ru` (order page still has its RU link). Not mentioned in #127 — **owner to confirm** whether to bring it back.
-7. Orders RC-000103 (owner's own email) and RC-000104 (another Gmail address) from 28.11 are still "Awaiting payment" with $5 stored; if paid now they are charged $29 (reset at checkout). Owner: check RC-000104 in the admin — it may be a real customer hit by the 28.11 incident (not reminded automatically: before 30.11; use the "Send payment reminder" button); cancel test orders.
+7. Orders RC-000103 (owner's own email) and RC-000104 (another Gmail address) from 28.11 are still "Awaiting payment" with $5 stored; if paid now they are charged $29 (reset at checkout). All test orders RC-000101…107 are cancelled (30.11); RC-000104 was the owner's own test, not a customer.
 
 ## In progress (claims — one line per agent; remove yours when you stop)
 

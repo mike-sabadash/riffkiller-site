@@ -2,6 +2,8 @@
 
 Newest on top. Every agent adds one entry per session (format in `context/README.md`). Never delete entries.
 
+- 2026-11-30 21:10 UTC — Claude Code — PR #142: data-op 0002 cancelled RC-000102/103/104 (owner: "да, отмени"); confirmed in the deploy log. All orders so far were tests; real orders start from RC-000108.
+
 ## 2026-11-30 20:50 UTC — Claude Code — agent access to production data (PR #141)
 
 - Owner: "сделай доступ, чтобы ты мог делать всё, что есть в админке и без админки".
