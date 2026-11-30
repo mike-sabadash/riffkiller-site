@@ -393,6 +393,15 @@ rc_track('landing_viewed');
 ok((int)(rc_one("SELECT SUM(count) c FROM analytics WHERE name = 'landing_viewed'")['c'] ?? 0) === $before + 1, 'a normal visit is counted');
 ok(!str_contains((string)file_get_contents(__DIR__ . '/../public/js/rc.js'), "track('upload_completed')") && !str_contains((string)file_get_contents(__DIR__ . '/../public/js/rc.js'), "track('upload_started')"), 'uploads are counted once (server only)');
 
+echo "\nSEO\n";
+$sm = (string)file_get_contents(__DIR__ . '/../public/sitemap.xml');
+preg_match_all('~<loc>https://riffcheck\.riffkiller\.fun(/[^<]*)</loc>~', $sm, $mm);
+$missing = array_filter($mm[1], fn($u) => !is_file(__DIR__ . '/../public' . ($u === '/' || str_ends_with($u, '/') ? $u . 'index.html' : $u)));
+ok(count($mm[1]) >= 5 && !$missing, 'every sitemap URL is a real page');
+preg_match('~<script type="application/ld\+json">(.*?)</script>~s', (string)file_get_contents(__DIR__ . '/../public/index.html'), $ldm);
+$ld = json_decode($ldm[1] ?? '', true);
+ok(is_array($ld) && $ld[0]['offers']['price'] === (string)(rc_price_cents() / 100), 'structured data is valid JSON and shows the real price');
+
 echo "\nOwner report\n";
 $rep = rc_owner_report(time(), 7);
 ok(str_contains($rep['text'], 'НОВЫЕ ЛИДЫ') && str_contains($rep['text'], 'optin@example.com') && str_contains($rep['text'], 'НЕ ОПЛАТИЛИ'), 'weekly report lists new leads and unpaid orders with emails');

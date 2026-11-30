@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /pay/
+Disallow: /order.html
+Disallow: /media.php
+
+Sitemap: https://riffcheck.riffkiller.fun/sitemap.xml
