@@ -345,6 +345,24 @@ throws(fn() => rc_submit_order(order_row($sx['id']), 'lava'), 'lava.top refusing
 proc_terminate($proc);
 putenv('RC_PAYMENT_METHODS=mock,usdt_trc20');
 
+echo "\nLeads and payment reminders\n";
+$m1 = rc_create_order(form(['email' => 'optin@example.com', 'marketing' => true]));
+$m2 = rc_create_order(form(['email' => 'nooptin@example.com']));
+ok(rc_order_full($m1['id'])['marketing_opt_in_at'] !== null && rc_order_full($m2['id'])['marketing_opt_in_at'] === null, 'offers opt-in is stored only when the optional box is ticked');
+upload($m2, $good);
+rc_submit_order(order_row($m2['id']), 'mock');
+$start = rc_one('SELECT MIN(created_at) s FROM payments WHERE order_id = ?', [$m2['id']])['s'];
+ok(rc_send_payment_reminders(strtotime($start) + 3600) === 0, 'no reminder within the first 24 hours');
+ok(rc_send_payment_reminders(strtotime($start) + 90000) >= 1 && order_row($m2['id'])['reminder_sent_at'] !== null, 'one reminder 24 hours after an unpaid checkout');
+ok(rc_send_payment_reminders(strtotime($start) + 100000) === 0, 'the reminder is sent only once');
+ok(rc_one("SELECT id FROM notifications WHERE dedupe_key = ?", ['mail:cust:pay_reminder:' . $m2['id']]) !== null, 'reminder email goes to the customer');
+rc_exec("UPDATE payments SET created_at = '2026-11-28T10:00:00Z' WHERE order_id = ?", [$m2['id']]);
+rc_exec('UPDATE orders SET reminder_sent_at = NULL WHERE id = ?', [$m2['id']]);
+ok(rc_send_payment_reminders(strtotime('2026-11-29T12:00:00Z')) === 0, 'orders from before the feature are not reminded automatically');
+rc_send_payment_reminder((int)$m2['id'], 'owner');
+ok(order_row($m2['id'])['reminder_sent_at'] !== null, 'owner can send a reminder by hand');
+throws(fn() => rc_send_payment_reminder((int)$m1['id'], 'owner'), 'no reminder for an order that never reached payment', 'Only unpaid');
+
 echo "\n$pass passed, $fail failed\n";
 exec('rm -rf ' . escapeshellarg($tmp));
 exit($fail ? 1 : 0);

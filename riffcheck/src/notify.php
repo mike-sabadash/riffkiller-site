@@ -123,6 +123,7 @@ function rc_notify_customer(int $id, string $kind, array $extra = []): void
             'custom_clarify' => ['Короткий вопрос по вашему риффу', "Привет, $name!\n\nПрежде чем взяться за $riff, мне нужно уточнить:\n\n$msg\n\nОтветить можно на странице заказа: $link\n\nМайк"],
             'custom_declined' => ['О вашем запросе', "Привет, $name!\n\nСпасибо, что прислали $riff. К сожалению, взяться за него я не могу" . ($msg ? ":\n\n$msg" : '.') . "\n\nДеньги не списаны. Можно в любой момент выбрать рифф из списка: " . rc_base_url() . "/?lang=ru#order\n\nМайк"],
             'clarification' => ['Riff Check: нужно кое-что уточнить', "Привет, $name!\n\nЯ начал разбирать ваш рифф ($riff), и мне нужно кое-что от вас, прежде чем записать ответ:\n\n$msg\n\nОтветить можно здесь: $link. Если я попросил новое видео, запишите рифф длительностью до 1 минуты и вставьте ссылку в ответ.\n\nМайк"],
+            'pay_reminder' => ['Ваш Riff Check ждёт оплаты', "Привет, $name!\n\nВы начали заказ — $riff, — но оплата не прошла.\n\nЕсли что-то не сработало на странице оплаты картой, попробуйте ещё раз или оплатите в USDT — всё на странице заказа: $link\n\nВаше видео сохранено, загружать заново не нужно.\n\nМайк"],
             'delivered' => ['Ваш Riff Check готов', "Привет, $name!\n\nВаш личный разбор — $riff — готов.\n\nСмотреть: $link\n\nЕго можно пересматривать сколько угодно и скачать. Не спешите — и приятной практики.\n\nМайк"],
         ];
         if (!isset($ru[$kind])) return;
@@ -154,6 +155,10 @@ function rc_notify_customer(int $id, string $kind, array $extra = []): void
         case 'clarification':
             $subject = 'Your Riff Check: I need one thing from you';
             $body = "Hi $name,\n\nI started on your riff ($riff), and I need one thing before I record your feedback:\n\n$msg\n\nYou can reply here: $link. If I asked for a new video, keep it to 1 minute or less and paste the link in your reply.\n\nMike";
+            break;
+        case 'pay_reminder':
+            $subject = 'Your Riff Check is waiting for payment';
+            $body = "Hi $name,\n\nYou started an order for $riff, but the payment didn't go through.\n\nIf something went wrong on the card page, you can try again or pay with USDT — both are on your order page: $link\n\nYour video is saved, no need to upload it again.\n\nMike";
             break;
         case 'delivered':
             $subject = 'Your Riff Check is ready';

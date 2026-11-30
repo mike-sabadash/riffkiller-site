@@ -280,7 +280,7 @@
       action: 'create', type: state.type, riffId: +(($('input[name=riffId]:checked') || {}).value || 0),
       custom: { artist: v['custom.artist'], title: v['custom.title'], section: v['custom.section'], reference_url: v['custom.reference_url'], timecode: v['custom.timecode'] },
       name: v.name, email: v.email, problem: v.problem, website: v.website, lang: window.RC_LANG || 'en',
-      consent: { own: v['consent.own'], format: v['consent.format'], privacy: v['consent.privacy'] },
+      consent: { own: v['consent.own'], format: v['consent.format'], privacy: v['consent.privacy'] }, marketing: !!v.marketing,
       utm: utm()
     };
   }
