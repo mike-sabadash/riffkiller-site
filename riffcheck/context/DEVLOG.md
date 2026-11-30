@@ -2,6 +2,17 @@
 
 Newest on top. Every agent adds one entry per session (format in `context/README.md`). Never delete entries.
 
+## 2026-11-30 13:50 UTC — Claude Code — owner Telegram notifications (task 2)
+
+- Task: task 2; owner created the bot and the GitHub secret himself.
+- Did: deploy passes secret `RC_TELEGRAM_BOT_TOKEN` to the installer over SSH stdin; installer stores it, finds the owner's private chat via getUpdates, saves `RC_TELEGRAM_CHAT_ID`, sends a test message once. New owner alert "CHECKOUT STARTED (not paid yet)" once per order.
+- Files changed: .github/workflows/deploy.yml, scripts/install-riffcheck-app.sh, riffcheck/src/{notify,orders}.php, riffcheck/tests/run.php, riffcheck/docs/{DEPLOYMENT,BUSINESS_RULES}.md.
+- Branch / PR: `claude/riffcheck-telegram`, PR #133 — merged as `6766fd3`.
+- CI status: Verify RiffKiller green; 99 PHP checks.
+- Deployment status: first deploy ran seconds before the owner pressed Start (warning); re-run of run 46430061658 → "Telegram connected; test message sent to the owner"; health telegram:true.
+- Not verified: owner confirming the test message arrived; a real CHECKOUT STARTED alert.
+- Next: owner — one real $29 purchase (task 3), language menu decision, RC-000104. Agents — task 6 backups.
+
 ## 2026-11-30 16:25 UTC — Claude Code — housekeeping
 
 - Owner closed PR #106 (handoff already in main) and archived the $5 lava.top product `5223b28c-…` (Claude found it in Chrome; the archive click itself was done by the owner). Live `/api/config.php` still shows $29 + lava + usdt.

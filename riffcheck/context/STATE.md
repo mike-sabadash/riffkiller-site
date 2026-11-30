@@ -55,6 +55,7 @@ Five visual refinements were released in PR #122. Subsequent merged PRs #123–1
 | PR | Branch | State | Note |
 |---|---|---|---|
 | #130 | `codex/riffcheck-context-sync` | open | Docs: PRs #123–129 into context (ChatGPT). Its commits are included in PR #131 (Claude); merging #131 merges #130 too. CI "Verify" failed only on the RiffKiller e2e test below. |
+| #133 | `claude/riffcheck-telegram` | **merged, deployed** | Owner Telegram notifications + checkout-started alert. CI green. |
 | #132 | `claude/riffcheck-tariff-fix` | **merged, deployed** | $29 only, stuck-order repair, lava email message. CI green. |
 | #106 | `codex/riffcheck-104-105-handoff` | **closed by owner 30.11** (content already in main) | Docs: payment incident after #104. Its DEVLOG entry is now copied into main via the context-audit PR (2026-11-28 14:25 UTC entry) → #106 can be closed after that merge. |
 | #105 | `codex/riffcheck-tab-no-outline` | open, not merged | Removes the active riff tab outline (CSS only). CI e2e failed on 2026-11-28; needs rebase on main and re-check. Owner decides if still wanted (later PRs changed the picker). |
@@ -73,7 +74,7 @@ Not investigated (docs-only task). Deploy on `main` runs unit tests, not this e2
    The 28.11 failure was lava.top's 400 "Incorrect email to purchase" for the seller's own email; the site now explains that case (EN/RU).
    Still open: one real paid charge + refund (task 3).
 2. ~~$5 tariff flaw~~ — **removed 30.11** (PR #132): no $5 option; unpaid catalog orders are reset to $29 at checkout.
-3. Owner notifications are not connected (task 2): a new paid order is visible only in the admin.
+3. ~~Owner notifications not connected~~ — **done 30.11** (PR #133): Telegram bot "Riff Check Orders"; token in GitHub secret `RC_TELEGRAM_BOT_TOKEN`, chat id found by the installer; deploy log: "Telegram connected; test message sent".
 4. No backups of `/var/lib/riffcheck` (task 6).
 5. RiffKiller e2e test `phone: one camera plays at a time; Split…` fails in "Verify RiffKiller" since 2026-11-30 (see CI note above). Riff Killer app, not Riff Check — owner decides who looks at it.
 6. **Header language menu is gone.** PR #127 ("wordmark and scroll polish") removed the EN/RU menu from the header (`index.html`); CSS for `.top__menu-panel` remains. Russian is reachable only via `?lang=ru` (order page still has its RU link). Not mentioned in #127 — **owner to confirm** whether to bring it back.
@@ -87,7 +88,7 @@ Not investigated (docs-only task). Deploy on `main` runs unit tests, not this e2
 |---|---|---|---|
 | 0 | ~~Payment incident + $5 tariff~~ | Done 30.11 (PR #132, owner: $29 only). Remaining: task 3. | — |
 | 1 | Admin password | Change it in admin → Settings | Owner |
-| 2 | Owner notifications about new orders | Owner creates a Telegram bot (BotFather) and sends token + chat id, **or** gives an email → set `RC_TELEGRAM_BOT_TOKEN`/`RC_TELEGRAM_CHAT_ID` or `RC_OWNER_EMAIL` in `/var/lib/riffcheck/.env` (only via deploy script or owner; agents have no SSH). Until then new orders are only visible in admin → Messages / To do. | Owner, then agent |
+| 2 | ~~Owner notifications~~ | Done 30.11 (PR #133, main `6766fd3`, deploy re-run). Owner also gets "CHECKOUT STARTED (not paid yet)" once per order. To change the bot: replace the GitHub secret and delete `RC_TELEGRAM_CHAT_ID` from the server .env (needs SSH/owner). | — |
 | 3 | Real purchase test | One card purchase $29 + refund in lava.top; confirm the order turns PAID within a minute and the email arrives | Owner |
 | 4 | Optional sample review | Portrait is live in the hero and author section. If the owner provides a sample review, publish it as `public/media/sample.mp4`. | Owner, then agent |
 | 6 | **Backups of `/var/lib/riffcheck`** (spec §30) | Add a nightly backup in `scripts/install-riffcheck-app.sh` (e.g. `sqlite3 .backup` + tar of DB to `/var/backups/riffcheck`, keep 14 days; media optional) — priority #2 "no loss" | Any agent |
