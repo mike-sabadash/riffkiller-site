@@ -71,7 +71,7 @@ rc_exec('UPDATE riffs SET is_available = 1 WHERE id = 2');
 
 echo "Upload validation (server side, by content)\n";
 $o1 = rc_create_order(form());
-ok(order_row($o1['id'])['commercial_status'] === 'DRAFT' && order_row($o1['id'])['amount_cents'] == 2900, 'order created as DRAFT with server price');
+ok(order_row($o1['id'])['commercial_status'] === 'DRAFT' && order_row($o1['id'])['amount_cents'] == rc_price_cents(), 'order created as DRAFT with server price');
 ok(preg_match('/^RC-\d{6}$/', $o1['number']) === 1, 'public order number looks like RC-000101');
 $a = upload($o1, $fake);
 ok($a['validation_status'] === 'INVALID' && str_contains($a['validation_error'], 'MP4'), 'text file named .mp4 is refused');
@@ -214,7 +214,7 @@ $u = rc_create_order(form(['email' => 'u@example.com']));
 upload($u, $good);
 $r = rc_submit_order(order_row($u['id']), 'usdt_trc20');
 $pu = rc_one('SELECT * FROM payments WHERE order_id = ?', [$u['id']]);
-ok($pu['currency'] === 'USDT' && $pu['amount_cents'] > 2900 && $pu['amount_cents'] < 3000, 'unique amount 29.01–29.99 USDT');
+ok($pu['currency'] === 'USDT' && $pu['amount_cents'] > rc_price_cents() && $pu['amount_cents'] < rc_price_cents() + 100, 'unique amount price+0.01…0.99 USDT');
 ok(str_starts_with($r['url'], '/pay/usdt.php?p=usdt_'), 'customer goes to the USDT page');
 $u2 = rc_create_order(form(['email' => 'u2@example.com']));
 upload($u2, $good);
@@ -291,13 +291,13 @@ header('Content-Type: application/json');
 if (($_SERVER['HTTP_X_API_KEY'] ?? '') !== 'k') { http_response_code(401); exit('{}'); }
 if ($p === '/api/v2/products') {
   $items = [['type' => 'PRODUCT', 'data' => ['id' => 'visible-1', 'offers' => [['id' => 'offer-visible']]]]];
-  if (($q['feedVisibility'] ?? '') === 'ALL') $items[] = ['type' => 'PRODUCT', 'data' => ['id' => 'prod-hidden', 'type' => 'CONSULTATION', 'offers' => [['id' => 'offer-29']]]];
+  if (($q['feedVisibility'] ?? '') === 'ALL') $items[] = ['type' => 'PRODUCT', 'data' => ['id' => 'prod-hidden', 'type' => 'CONSULTATION', 'offers' => [['id' => 'offer-main']]]];
   exit(json_encode(['items' => $items]));
 }
 if ($p === '/api/v3/invoice') {
   $b = json_decode(file_get_contents('php://input'), true);
   if ($b['email'] === 'seller@example.com') { http_response_code(400); exit(json_encode(['error' => 'Incorrect email to purchase'])); }
-  $amt = $b['offerId'] === 'offer-29' ? 29 : 19;
+  $amt = $b['offerId'] === 'offer-main' ? 49 : 19;
   exit(json_encode(['id' => 'contract-' . substr(md5($b['email']), 0, 6), 'status' => 'in-progress', 'amountTotal' => ['amount' => $amt, 'currency' => 'USD'], 'paymentUrl' => 'https://pay.lava.example/x']));
 }
 if (preg_match('~^/api/v2/invoices/(.+)$~', $p, $m)) exit(json_encode(['id' => $m[1], 'status' => file_exists(__DIR__ . '/paid') ? 'COMPLETED' : 'IN_PROGRESS']));
@@ -310,7 +310,7 @@ putenv("RC_LAVA_API_BASE=http://127.0.0.1:$port");
 putenv('RC_LAVA_API_KEY=k');
 putenv('RC_LAVA_PRODUCT_ID=prod-hidden');
 putenv('RC_PAYMENT_METHODS=lava,usdt_trc20');
-ok(RcLavaProvider::offerId() === 'offer-29', 'link-only (hidden) product found, offer id resolved');
+ok(RcLavaProvider::offerId() === 'offer-main', 'link-only (hidden) product found, offer id resolved');
 ok(rc_payment_methods()[0] === 'lava', 'card payment becomes available');
 $l = rc_create_order(form(['email' => 'lava@example.com']));
 upload($l, $good);
@@ -324,20 +324,20 @@ rc_set_setting('lava_offer_for_prod-hidden', 'offer-19');
 $l2 = rc_create_order(form(['email' => 'lava2@example.com']));
 upload($l2, $good);
 throws(fn() => rc_submit_order(order_row($l2['id']), 'lava'), 'lava.top price different from ours → checkout refused', 'temporarily unavailable');
-rc_set_setting('lava_offer_for_prod-hidden', 'offer-29');
-echo "Single price \$29 (the \$5 test price was removed 30.11)\n";
+rc_set_setting('lava_offer_for_prod-hidden', 'offer-main');
+echo "Single price (the \$5 test price was removed 30.11)\n";
 $s5 = rc_create_order(form(['email' => 'stuck5@example.com']));
 upload($s5, $good);
 rc_exec('UPDATE orders SET amount_cents = 500 WHERE id = ?', [$s5['id']]);
 $r = rc_submit_order(order_row($s5['id']), 'lava');
-ok((int)order_row($s5['id'])['amount_cents'] === 2900 && $r['url'] === 'https://pay.lava.example/x', 'a draft left at $5 is charged $29 at checkout');
+ok((int)order_row($s5['id'])['amount_cents'] === rc_price_cents() && $r['url'] === 'https://pay.lava.example/x', 'a draft left at $5 is charged the current price at checkout');
 $s6 = rc_create_order(form(['email' => 'stuck6@example.com']));
 upload($s6, $good);
 rc_submit_order(order_row($s6['id']), 'lava');
 rc_exec('UPDATE orders SET amount_cents = 500 WHERE id = ?', [$s6['id']]);
 rc_start_checkout(order_row($s6['id']), 'lava');
 $p6 = rc_one('SELECT amount_cents FROM payments WHERE order_id = ? ORDER BY id DESC LIMIT 1', [$s6['id']]);
-ok((int)order_row($s6['id'])['amount_cents'] === 2900 && (int)$p6['amount_cents'] === 2900, 'an order awaiting payment at $5 gets a new $29 checkout on retry');
+ok((int)order_row($s6['id'])['amount_cents'] === rc_price_cents() && (int)$p6['amount_cents'] === rc_price_cents(), 'an order awaiting payment at $5 gets a new checkout at the current price on retry');
 ok(!str_contains((string)file_get_contents(__DIR__ . '/../public/index.html'), 'discountBtn') && !str_contains((string)file_get_contents(__DIR__ . '/../src/payments.php'), '8136fb3b'), 'no $5 button and no $5 offer left in the code');
 $sx = rc_create_order(form(['email' => 'seller@example.com']));
 upload($sx, $good);

@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 const RC_DEFAULT_SETTINGS = [
-    'price_cents' => '2900',
+    'price_cents' => '4900',
     'currency' => 'USD',
     'weekly_capacity' => '5',
     'accepting_orders' => '1',

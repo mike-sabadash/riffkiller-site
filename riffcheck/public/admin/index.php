@@ -332,7 +332,7 @@ case 'settings':
         . '<div class="field"><label>Orders per week</label><input type="number" name="capacity" min="0" max="100" value="' . (int)rc_setting('weekly_capacity') . '"></div></div>'
         . '<div class="field"><label>Delivery time, business days</label><input type="number" name="days" min="1" max="30" value="' . (int)rc_setting('turnaround_business_days') . '"></div>'
         . '<label class="check"><input type="checkbox" name="accepting"' . (rc_setting('accepting_orders') === '1' ? ' checked' : '') . '> <span>Accepting orders (untick to pause — visitors can leave an email)</span></label><p></p>'
-        . '<p class="fine">Card payments use the lava.top product price ($29). If you change the price here, change it in lava.top too — otherwise card checkout is refused to protect customers. USDT prices of 9, 20 and 90 are reserved by RiffKiller.</p>'
+        . '<p class="fine">Card payments use the lava.top product price ($49). If you change the price here, change it in lava.top too — otherwise card checkout is refused to protect customers. USDT prices of 9, 20 and 90 are reserved by RiffKiller.</p>'
         . '<button class="btn btn--block">Save</button></form></section>';
     $lavaDebug = json_decode(rc_setting('lava_offer_debug') ?: '{}', true) ?: [];
     echo '<section class="adm-card"><h2>Payments</h2><p>Enabled: <b>' . $h(implode(', ', array_column(rc_payment_method_labels(), 'label')) ?: 'none') . '</b></p>'
