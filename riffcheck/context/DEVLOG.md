@@ -2,7 +2,14 @@
 
 Newest on top. Every agent adds one entry per session (format in `context/README.md`). Never delete entries.
 
-- 2026-11-30 21:10 UTC — Claude Code — PR #142: data-op 0002 cancelled RC-000102/103/104 (owner: "да, отмени"); confirmed in the deploy log. All orders so far were tests; real orders start from RC-000108.
+## 2026-12-01 — Claude Code — price $49 (PR #143, #144, #145)
+
+- Owner: $49 instead of $29 ("да, меняй", wording too). Discussed economics: one review realistically takes ~1 hour today (learning the riff, takes, HeyGen); suggestions still open: shrink the catalog to riffs Mike already plays, drop HeyGen (simple English / subtitles), one-take answers 3–5 min.
+- Did: lava.top product "Riff Check — personal guitar feedback" price edited $29 → $49 in the owner's Chrome (offer id unchanged, payout $45.08); data-op 0003 price_cents=4900; default 4900; texts (meta/OG/JSON-LD/button fallback/learn CTAs/terms/admin note); FAQ "Why does it cost $49?" EN/RU; tests follow the setting. Deploy live check had 2900 hard-coded → failed after a successful deploy; fixed in #144.
+- Verified: config 4900 "$49"; RC-000108 (Claude, mailinator, utm test) got a lava checkout — the server's price guard passes only when lava's amount equals ours, so lava = $49. RC-000108 cancelled by data-op 0004.
+- Next: owner — catalog list of riffs he plays; English approach (A simple English / B subtitles / C captions); 3 free founder reviews.
+
+- 2026-11-30 21:10 UTC — Claude Code — PR #142: data-op 0002 cancelled RC-000102/103/104 (owner: "да, отмени"); confirmed in the deploy log. All orders so far were tests; real orders start from RC-000109 (RC-000108 = Claude's $49 check, cancelled by data-op 0004).
 
 ## 2026-11-30 20:50 UTC — Claude Code — agent access to production data (PR #141)
 
