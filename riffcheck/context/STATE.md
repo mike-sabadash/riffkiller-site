@@ -59,6 +59,9 @@ Five visual refinements were released in PR #122. Subsequent merged PRs #123–1
 | PR | Branch | State | Note |
 |---|---|---|---|
 | #130 | `codex/riffcheck-context-sync` | open | Docs: PRs #123–129 into context (ChatGPT). Its commits are included in PR #131 (Claude); merging #131 merges #130 too. CI "Verify" failed only on the RiffKiller e2e test below. |
+| #145 | `claude/riffcheck-cancel-108` | merging | Data-op 0004 cancels RC-000108 (Claude's $49 checkout check). |
+| #144 | `claude/riffcheck-deploy-check` | **merged, deployed** | Deploy live check no longer expects priceCents 2900. |
+| #143 | `claude/riffcheck-price-49` | **merged, deployed** | **Price $49** (owner 01.12): lava.top product edited to $49, data-op 0003, texts, FAQ 'Why $49'. Live check: RC-000108 → lava checkout accepted at $49. |
 | #142 | `claude/riffcheck-cancel-owner-tests` | **merged, deployed** | Data-op 0002 cancelled the owner's test orders RC-000102/103/104. |
 | #141 | `claude/riffcheck-agent-access` | **merged, deployed** | Agents change prod data via `deploy/data-ops/*.php` (once each); PII-free order overview in every deploy log. Op 0001 cancelled RC-000106/107. |
 | #140 | `claude/riffcheck-seo` | **merged, deployed** | /learn/ 3 Riff DNA guides, JSON-LD, sitemap, robots. |
