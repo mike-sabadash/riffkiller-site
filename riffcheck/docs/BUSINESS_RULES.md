@@ -3,8 +3,8 @@
 Source: `PRODUCT.md` (the owner's spec, 26.11.2026). Where the code decides something, the file is named.
 
 ## Offer
-- One product: one riff, one customer video ≤ 1 min, one personal video response. Price **$29** (setting `price_cents`).
-- One price for catalog orders: **$29** from settings, set by the server at checkout (the $5 test price of PR #104 was removed on 30.11 by the owner's decision). Custom orders: the price the owner sets when accepting.
+- One product: one riff, one customer video ≤ 1 min, one personal video response. Price **$49** since 01.12.2026, was $29 (setting `price_cents`).
+- One price for catalog orders: **$49** from settings, set by the server at checkout (the $5 test price of PR #104 was removed on 30.11 by the owner's decision). Custom orders: the price the owner sets when accepting.
 - Delivery: within **3 business days** after payment is confirmed and a reviewable video exists (`turnaround_business_days`).
   Due date = paid_at + 3 business days (Mon–Fri), `rc_add_business_days()`.
 - Not included: whole songs, tabs/transcriptions, calls, open chat, follow-up reviews. Shown on the landing and in Terms.
@@ -32,7 +32,7 @@ Source: `PRODUCT.md` (the owner's spec, 26.11.2026). Where the code decides some
 - Before payment the customer may replace the video; after payment only when the owner asks (NEEDS_CLARIFICATION).
 
 ## Payments (`src/payments.php`)
-- Card: lava.top hosted checkout, one-time product "Riff Check — personal guitar feedback", $29 (fee 8% → $26.68).
+- Card: lava.top hosted checkout, one-time product "Riff Check — personal guitar feedback", $49 since 01.12.2026 (fee 8% → $45.08).
   lava.top's amount must equal our price or checkout is refused.
 - USDT TRC-20 to `TEunwGUHGjVZJ47eZznSh3EbRPn1q1Ra4p` (shared with RiffKiller): unique amount 29.01–29.99, 60 min window
   + 15 min grace, matched by exact amount on confirmed transfers; one transaction pays one order.

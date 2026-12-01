@@ -231,7 +231,7 @@ function rc_start_checkout(array $o, ?string $method = null): array
             [$o['id'], gmdate('Y-m-d\TH:i:s\Z', time() - 60 * rc_reservation_minutes())]);
         if (!$existing && !rc_capacity()['open']) throw new RcInputError('full');
     }
-    // Catalog orders always cost the current price from settings ($29), decided here on the server.
+    // Catalog orders always cost the current price from settings ($49 since 01.12.2026), decided here on the server.
     // (Removed the $5 test price on 30.11.2026; this also repairs unpaid orders left at 500 cents.)
     // Custom orders keep the price the owner set when accepting them.
     if ($o['order_type'] === 'catalog' && (int)$o['amount_cents'] !== rc_price_cents()) {

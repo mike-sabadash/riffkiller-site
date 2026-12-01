@@ -49,7 +49,7 @@ const must = (c, m) => { if (!c) throw new Error('FAILED: ' + m); console.log(' 
   await p.click('#toReview');
   await p.waitForSelector('.step[data-step="4"]:not([hidden])');
   await shot(p, '05-phone-review');
-  must(/Pay \$29/.test(await p.locator('#submitBtn').textContent()), 'pay button shows server price');
+  must(/Pay \$49/.test(await p.locator('#submitBtn').textContent()), 'pay button shows server price');
   must(await p.locator('#discountBtn').count() === 0, 'only one price: no $5 button');
   await p.click('#submitBtn');
   await p.waitForURL(/\/pay\/mock\.php/);

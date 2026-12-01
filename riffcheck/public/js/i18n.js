@@ -186,6 +186,8 @@
     "Within {n} business days after your video arrives": "В течение {n} рабочих дней после получения видео",
     "Read more about Riff DNA": "Подробнее о Riff DNA",
     "Riff DNA guides": "Статьи о Riff DNA",
+    "Why does it cost $49?": "Почему это стоит $49?",
+    "About the price of one private lesson with an experienced teacher. You don't schedule anything, the feedback is built on Riff DNA and aimed at your take, and the video stays with you to rewatch.": "Примерно как один частный урок у опытного преподавателя. Ничего не нужно согласовывать по времени, разбор построен на Riff DNA и сделан именно по вашему дублю, а видео остаётся у вас — его можно пересматривать.",
     'Questions': 'Вопросы',
     'Classic rock, hard rock and blues-rock. Pick a riff from the list, or send another one in the same style.': 'Классический рок, хард-рок и блюз-рок. Выберите рифф из списка или отправьте другой в том же стиле.',
     'Bands': 'Группы',

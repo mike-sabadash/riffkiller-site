@@ -420,7 +420,7 @@
     var r = $('input[name=riffId]:checked'); return r ? r.parentNode.querySelector('.riff__title').textContent + ' (' + r.parentNode.querySelector('.riff__meta').textContent + ')' : '';
   }
   function renderSummary() {
-    var v = formValues(), c = state.config || { price: '$29', turnaroundDays: 3 };
+    var v = formValues(), c = state.config || { price: '$49', turnaroundDays: 3 };
     var rows = [['Riff', riffLabel()], ['Name', v.name], ['Email', v.email], ['Your note', v.problem], ['Video', state.uploaded ? (state.file ? state.file.name : 'uploaded') : 'You\'ll upload it after paying, within 7 days'],
       ['Price', state.type === 'custom' ? 'After I review your request' : c.price], ['Delivery', state.uploaded ? T('Within {n} business days of payment', { n: c.turnaroundDays }) : T('Within {n} business days after your video arrives', { n: c.turnaroundDays })]];
     $('#summary').innerHTML = rows.map(function (r) { return '<div><dt>' + esc(T(r[0])) + '</dt><dd>' + esc(T(r[1])) + '</dd></div>'; }).join('');
