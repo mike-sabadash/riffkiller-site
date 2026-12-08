@@ -20,3 +20,7 @@ Telegram for the owner: add the GitHub secret `RC_TELEGRAM_BOT_TOKEN` (BotFather
 
 ## Switching payment methods
 Edit `riffcheck/deploy/payment-methods` (`lava,usdt_trc20`, or `mock` for a test site) and deploy.
+
+## VPS recovery
+
+Follow the [private VPS recovery journal](https://github.com/mike-sabadash/ghostriff-deploy/issues/6) for the current address migration, deployment checks, and recovery status.
