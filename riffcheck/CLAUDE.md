@@ -22,3 +22,7 @@ Then read `README.md`, `docs/BUSINESS_RULES.md` and `docs/ORDER_LIFECYCLE.md` be
 - Work in `claude/…`, `codex/…` or `chatgpt/…` branches and open a PR. Merge to `main` (= production deploy) only with the owner's permission for that change (owner's protocol, 2026-11-30, `context/PROTOCOL.md`). After a deploy, verify production before closing the task.
 
 - For homepage promos, use the shared slot and the responsive dimensions and image corners in [docs/BANNERS.md](docs/BANNERS.md).
+
+## VPS migration handoff
+
+For this repository’s VPS migration and recovery, read the [private VPS recovery journal](https://github.com/mike-sabadash/ghostriff-deploy/issues/6) before changing deployment settings. Check the latest entry for ownership, approved scope, and verification results. Coordinate shared infrastructure changes in the journal and record the PR, checks, and outstanding work after each stage.
