@@ -2,7 +2,7 @@
 
 ## Status
 
-P0 source audit and connector access checks completed. Reproducible dependency lock, full execution and P1 parity remain open. No new render has been accepted. The only inspected video is the existing Claude Iron Man Patreon v2 reference.
+This records the branch and asset audit and the inspection of Claude's Iron Man Patreon v2 reference. Production now starts when Mike assigns a new riff. Use the [Riff DNA Video Studio skill](../../.agents/skills/riff-dna-video-studio/SKILL.md). The reference recreation commands document what to try if explicitly requested.
 
 ## Source inventory
 
@@ -43,13 +43,13 @@ The local reference matched Git blob `657aefe015e1fd4f3efdf2009b9fef8e002272ec` 
 - FFmpeg `ebur128=peak=true,volumedetect` measured −7.5 LUFS integrated, 5.4 LU range, +0.1 dBTP and 0.0 dBFS maximum sample volume. The true peak overshoot warrants inspection during reproduction. Audible clipping and splice continuity remain unverified.
 - Contact sheet timestamps in seconds, left-to-right and top-to-bottom, are 1, 4, 12, 39, 83, 87, 90, 94, 105, 117, 127, 148 and 154. The samples show the B&W intro, synced-tab layout with both hands, main riff and verse cards, 1/2 and 2/2 labels, DNA/Mutate and Patreon packshot. The picking hand enters at the left edge in gameplay frames. Check its full boundary on consecutive frames before approving the crop. Motion cadence, player-safe margins at full scale, note timing, and source-to-output visual/audio parity remain unverified.
 
-## P1 acceptance and next runs
+## Validation on assignment
 
-1. Recover matching Blues footage and finished reference, then run auto and saved timing paths. For Iron Man, build the dependency lock and regenerate both cuts. Record source and output hashes and exact commands.
+1. Match the new performance and tab, verify the dependencies for the selected renderer, and record source and output hashes and exact commands. If assigned a reference recreation, recover that fixture's matching footage and compare the requested cuts.
 2. Transcribe the sequence of performed attacks independently. Mark pitch, legato/chord boundaries, confidence and clock/frame position. Pair tab events with anchors in each take or section and record missing/extra events, signed timing errors, median absolute error, p95 and worst errors. Proposed thresholds are one source frame for median and two for p95. Review piecewise drift and sections with loops, cuts or explicit retiming independently.
 3. At native resolution review both hands, scale/crop, overlay collisions and cursor/color policy. Check PTS intervals and duplicated/dropped frames with original FPS/VFR context. Inspect audio at entrances, splices and outro, report LUFS/dBTP and listen for distortions. Save MP4s, timings, anchor CSV, probe output, control frames and per-variant QA in private storage or the authorized Cloud task.
 
-## Improvement plan after baseline
+## Improvement candidates for future assignments
 
 - `reels.py` hardcodes a 30 FPS filter and timestamp math. Preserve source PTS during composition and define an explicit retiming preset. Add regression fixtures for 60 FPS and VFR, matching frames outside the overlay to the input.
 - The alignment uses fixed standard tuning, pYIN 70–1000 Hz, and a 35 ms minimum DP interval. Quantify low/drop tuning, fast repetitions, bends, slides, muted notes, chords and quiet legato. Use explicit tuning metadata and expose unresolved event spans when there are too few candidates. Add calibration on independently annotated takes.
