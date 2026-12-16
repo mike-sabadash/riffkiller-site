@@ -11,3 +11,5 @@ This repository holds two products:
 GitHub is the shared memory for Claude Code, Codex and ChatGPT — don't rely on a previous chat.
 
 Don't change one product while working on the other unless the owner asks.
+
+**Riff Killer content ingestion** (new riff from Mike's video): read `docs/RIFF_INGEST_CODEX.md` and `docs/TAB_AGENT.md` before doing anything. Reuse the existing Riff media workflow; no changes to published riffs or production writes without Mike's approval. `riff-media/**` branch pushes write directly to production; docs/engineering work uses a separate ordinary branch and PR.
