@@ -382,7 +382,7 @@ html[data-theme='light'] .dna-stage.done::before, html[data-theme='light'] .dna-
 }
 .practice-page .tabs-overlay.below-video.has-practice-score.hidden,
 .practice-page .has-practice-score [hidden] { display: none; }
-.practice-page .has-practice-score.is-fretboard .tab-live {
+.practice-page .tabs-overlay.is-fretboard .tab-live {
     position: absolute;
     inset-inline: 0;
     visibility: hidden;
