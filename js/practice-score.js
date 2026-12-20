@@ -243,7 +243,7 @@
             grid.replaceChildren(fragment);
         }
 
-        function drawGrid(current) {
+        function drawGrid(current, playing) {
             const start = model.plan.fixed ? model.plan.start : fretStart(current, firstFret || model.plan.start);
             const key = [start, ...current.map(note => note.tick + '/' + positionKey(note) + '/' + note.muted)].join('|');
             if (key === previousKey) return;
@@ -255,6 +255,7 @@
                 const dot = marked.get(position);
                 if (!dot || active.has(position)) return;
                 dot.classList.remove('is-sounding');
+                dot.classList.toggle('is-releasing', playing);
                 dot.disabled = true;
                 dot.setAttribute('aria-hidden', 'true');
             });
@@ -265,6 +266,7 @@
                     dot.style.removeProperty('--neck-x');
                     dot.style.removeProperty('--neck-y');
                 }
+                dot.classList.remove('is-releasing');
                 dot.classList.add('is-sounding');
                 dot.disabled = false;
                 dot.removeAttribute('aria-hidden');
@@ -432,7 +434,7 @@
             }
             if (view === 'fretboard') {
                 const notes = notesAt(model.music, tick);
-                drawGrid(notes);
+                drawGrid(notes, playing);
                 drawStrings(notes, time, tick, playing);
             }
             if (selected) updateLoop();
