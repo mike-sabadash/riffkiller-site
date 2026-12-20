@@ -473,7 +473,7 @@ html[data-theme='light'] .dna-stage.done::before, html[data-theme='light'] .dna-
     height: 5px;
     border-radius: 50%;
     background: #b8b2c2;
-    opacity: .48;
+    opacity: .24;
     pointer-events: none;
 }
 .practice-fretboard-note {
@@ -492,7 +492,6 @@ html[data-theme='light'] .dna-stage.done::before, html[data-theme='light'] .dna-
     opacity: 0;
     pointer-events: none;
     transform: translate(var(--neck-x, 0), var(--neck-y, 0));
-    transition: opacity 80ms ease-out;
 }
 .practice-fretboard-note.is-sounding {
     color: #fff;
@@ -500,18 +499,23 @@ html[data-theme='light'] .dna-stage.done::before, html[data-theme='light'] .dna-
     opacity: 1;
     cursor: pointer;
     pointer-events: auto;
-    transition-duration: 55ms;
+    animation: fret-note-on 92ms cubic-bezier(.18,.75,.32,1) both;
+}
+.practice-fretboard-note.is-releasing {
+    animation: fret-note-off 110ms ease-out both;
 }
 .practice-fretboard-note.is-sounding::after {
     content: '';
     position: absolute;
     pointer-events: none;
-    inset: -2px;
-    border: 1px solid rgba(187,156,245,.65);
+    inset: -3px;
     border-radius: inherit;
-    animation: practice-attack .25s ease-out both;
+    box-shadow: 0 0 5px 1px rgba(187,156,245,.62);
+    animation: practice-attack 155ms ease-out both;
 }
-@keyframes practice-attack { from { opacity: .75; } to { opacity: 0; } }
+@keyframes fret-note-on { from { opacity: .52; } to { opacity: 1; } }
+@keyframes fret-note-off { from { opacity: .22; } to { opacity: 0; } }
+@keyframes practice-attack { from { opacity: .62; } to { opacity: 0; } }
 
 .practice-score-detail {
     display: flex;
@@ -549,5 +553,6 @@ html[data-theme='light'] .dna-stage.done::before, html[data-theme='light'] .dna-
 @media (prefers-reduced-motion: reduce) {
     .practice-page .has-practice-score .tab-live-score, .practice-score-markers,
     .practice-score-pin, .practice-score-chip, .practice-score-loop, .practice-fretboard-note { transition: none; }
+    .practice-fretboard-note.is-sounding, .practice-fretboard-note.is-releasing { animation: none; }
     .practice-fretboard-note.is-sounding::after { animation: none; opacity: 0; }
 }

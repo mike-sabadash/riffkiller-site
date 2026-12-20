@@ -41,6 +41,9 @@
         .method-card:hover { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.15); }
         .method-icon { font-size: 32px; margin-bottom: 12px; }
         .method-card h3 { font-size: var(--font-size-lg); font-weight: 500; margin-bottom: 4px; }
+        .usdt-method-heading { display: grid; grid-template-columns: minmax(0, 1fr) min(46%, 10rem); align-items: start; gap: 8px; margin-bottom: 12px; }
+        .usdt-method-heading .method-tag { margin-bottom: 0; }
+        .usdt-method-badge { display: block; width: 100%; height: auto; transform: translate(6%, -27%); }
         .method-tag { font-size: var(--font-size-xs); color: var(--color-text-tertiary); margin-bottom: 12px; }
         .method-desc { font-size: var(--font-size-sm); color: var(--color-text-secondary); margin-bottom: 12px; line-height: 1.5; }
         .billing-legal { margin: 20px auto 0; font-size: 12px; line-height: 1.55; color: rgba(244, 247, 255, 0.5); max-width: 720px; text-align: center; text-wrap: balance; }
@@ -282,8 +285,13 @@
                             </div>
                         </div>
                         <div class="method-card" id="methodUsdt" data-provider="usdt" hidden>
-                            <h3>USDT</h3>
-                            <span class="method-tag">TRON network (TRC20)</span>
+                            <div class="usdt-method-heading">
+                                <div>
+                                    <h3>USDT</h3>
+                                    <span class="method-tag">TRON network (TRC20)</span>
+                                </div>
+                                <img class="usdt-method-badge" src="assets/img/usdt-badge.webp" alt="" width="660" height="220">
+                            </div>
                             <p class="method-desc">Send USDT from any wallet or exchange. Premium switches on by itself within a few minutes after the transfer. Does not renew automatically.</p>
                             <div class="method-cta">
                                 <button type="button" class="pay-btn" data-provider="usdt"><span class="pay-label">Pay</span> <span class="pay-price" data-usdt></span></button>
