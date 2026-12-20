@@ -74,8 +74,8 @@
         return riff && riff.dna && typeof riff.dna === 'object' ? riff.dna : {};
     }
 
-    function segments() {
-        var list = activeRiff && Array.isArray(activeRiff.segments) ? activeRiff.segments : [];
+    function segments(riff = activeRiff) {
+        var list = riff && Array.isArray(riff.segments) ? riff.segments : [];
         return list.map(function (s, i) {
             var key = V.roleFromLegacy(s);
             return {
@@ -94,9 +94,9 @@
         return null;
     }
 
-    function atoms() {
-        var segs = segments();
-        var list = Array.isArray(dnaOf(activeRiff).atoms) ? dnaOf(activeRiff).atoms : [];
+    function atoms(riff = activeRiff) {
+        var segs = segments(riff);
+        var list = Array.isArray(dnaOf(riff).atoms) ? dnaOf(riff).atoms : [];
         return list.map(function (a, i) {
             var hasTime = typeof a.time === 'number' && isFinite(a.time);
             var seg = hasTime ? segmentAt(segs, a.time) : null;
@@ -150,7 +150,7 @@
         var atom = atoms().filter(function (a) { return a.index === index; })[0];
         if (!atom) return;
         var segIndex = atom.segment ? atom.segment.index : 0;
-        if (typeof global.playPracticeSegment === 'function') {
+        if (!global.focusTechniqueInScore?.(atom) && typeof global.playPracticeSegment === 'function') {
             global.playPracticeSegment(segIndex, { view: atom.view, speed: atom.speed || 0.5 });
         }
         document.querySelectorAll('[data-dna-atom]').forEach(function (el) {
@@ -259,7 +259,9 @@
         if (!list.length) {
             return '<p class="dna-copy-lead">No techniques marked for this riff yet.</p><p class="dna-copy-note">Use the left and right hand cameras and the slow-down on the left.</p>';
         }
-        return '<p class="dna-copy-note" style="margin:0 0 6px">Tap one to loop it slowly from the best camera. While the riff plays, the current one lights up.</p>' +
+        var synced = activeRiff.segments.some(function (segment) { return global.TabLive?.syncOf(segment); });
+        var instruction = synced ? 'Tap a technique to find it in the tab.' : 'Tap one to loop it slowly from the best camera. While the riff plays, the current one lights up.';
+        return '<p class="dna-copy-note" style="margin:0 0 6px">' + instruction + '</p>' +
             '<ul class="dna-list">' + list.map(function (a) {
                 var where = a.segment && a.segment.role ? ' · in ' + a.segment.role.label : '';
                 return '<li class="dna-atom-item"><button type="button" class="dna-detail dna-atom-card" data-dna-atom="' + a.index + '" data-time="' + a.time + '">' +
@@ -560,5 +562,5 @@
         tick();
     }
 
-    global.RiffDNA = { init: init, renderStage: renderStage, segmentChanged: segmentChanged, decorateSegmentControls: decorateSegmentControls };
+    global.RiffDNA = { init: init, renderStage: renderStage, segmentChanged: segmentChanged, decorateSegmentControls: decorateSegmentControls, atomsForRiff: atoms };
 })(window);

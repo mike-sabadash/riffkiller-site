@@ -744,6 +744,38 @@ test('a riff with a tab file shows a live tab strip whose cursor follows the vid
     assert.ok(await x()!==first,'cursor moves while the video plays');
     if(process.env.QA_SCREENSHOTS)await page.locator('.video-player-container').screenshot({path:path.join(process.env.QA_SCREENSHOTS,'practice-live-tab.png')});
 });
+test('a synced technique seeks the tab and fretboard together and loops only its excerpt', async t => {
+    const page = await pageFor(t, 390);
+    const riff = JSON.parse(fs.readFileSync(path.join(site.dir, 'data/riffs.json')))[0];
+    const shot = riff.segments[0];
+    riff.tab = { tex: '\\tempo 150\n.\n7.4.4 9.4{pm}.4 10.4.4 12.4.4' };
+    shot.tabBars = [1, 1];
+    shot.tabSync = [[1, 0, 0], [1, 960, .4], [1, 1920, .8], [1, 2880, 1.2], [1, 3839, shot.end]];
+    riff.dna = { atoms: [{ technique: 'palm', time: .4, segmentIndex: 0, tip: 'Mute at the bridge.' }] };
+    await page.route('**/api/riffs/list.php', route => route.fulfill({ json: [riff] }));
+    await practice(page);
+    await page.waitForFunction(() => videosFullyLoaded);
+    await page.click('#toggleTabs');
+    await page.waitForSelector('.practice-score-pin[data-graphic="palm"]');
+    assert.equal(await page.locator('#practiceFretboard').isVisible(), false);
+    await page.locator('.practice-score-pin[data-graphic="palm"]').click();
+    await page.waitForFunction(() => Math.abs(clockTime() - .4) < .035);
+    await page.getByRole('button', { name: 'Fretboard', exact: true }).click();
+    await page.waitForSelector('.practice-fretboard-note.is-sounding[data-fret="9"]');
+    assert.equal(await page.locator('.tab-live').isVisible(), false);
+    await page.getByRole('button', { name: 'Tablature', exact: true }).click();
+    assert.equal(await page.locator('.tab-live').isVisible(), true);
+    assert.equal(await page.locator('#practiceFretboard').isVisible(), false);
+    await page.getByRole('button', { name: 'Loop technique', exact: true }).click();
+    await page.waitForFunction(() => techniqueLoop && practiceTransport.intendedPlaying);
+    const { start, end } = await page.evaluate(() => techniqueLoop);
+    assert.ok(start > shot.start && end < shot.end);
+    await page.waitForFunction(end => clockTime() > end - .25, end);
+    await page.waitForFunction(start => clockTime() < start + .4, start);
+    await page.getByRole('button', { name: 'Loop technique', exact: true }).click();
+    assert.equal(await page.evaluate(() => loopActive), false);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+});
 test('on a phone, bars wider than the screen scroll so the last notes of a part stay in view',async t=>{
     const file=path.join(site.dir,'data/riffs.json');const original=fs.readFileSync(file,'utf8');t.after(()=>fs.writeFileSync(file,original));
     const riffs=JSON.parse(original);const riff=Array.isArray(riffs)?riffs[0]:Object.values(riffs)[0];

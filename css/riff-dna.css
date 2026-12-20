@@ -366,3 +366,212 @@ html[data-theme='light'] .segment-btn .dna-segment-role--drill { color: rgba(20,
 .dna-stage.done::before { content: '✓'; margin-right: 4px; color: #86efac; font-weight: 700; }
 .dna-mark.is-done { opacity: 1; cursor: default; color: #86efac; border-color: rgba(134, 239, 172, 0.4); background: rgba(34, 197, 94, 0.08); }
 html[data-theme='light'] .dna-stage.done::before, html[data-theme='light'] .dna-mark.is-done { color: #15803d; }
+
+/* Interactive score. Draw the tab, technique rail and fretboard as one practice surface. */
+.practice-page .tabs-overlay.has-practice-score {
+    --score-accent: #d3fa68;
+    --score-ground: #101318;
+    --score-line: #303741;
+    --score-muted: #aab4c3;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0;
+    overflow: hidden;
+    display: block;
+    color: #f1f4f8;
+    background: var(--score-ground);
+    border: 1px solid var(--score-line);
+    border-radius: 14px;
+}
+.practice-page .has-practice-score [hidden] { display: none; }
+.practice-page .has-practice-score.is-fretboard .tab-live {
+    position: absolute;
+    inset-inline: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+.practice-page .video-top-controls .practice-score-toggle {
+    min-height: 36px;
+    flex: none;
+    white-space: nowrap;
+}
+.practice-page .video-top-controls .practice-score-toggle[hidden] { display: none; }
+.practice-score-toggle, .practice-score-loop, .practice-score-chip {
+    pointer-events: auto;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 650;
+    line-height: 1.3;
+    min-height: 34px;
+    padding: 5px 10px;
+    border-radius: 7px;
+    color: #edf2f8;
+    background: #202630;
+    border: 1px solid #3c4655;
+    cursor: pointer;
+}
+.practice-score-toggle[aria-expanded="true"], .practice-score-loop[aria-pressed="true"], .practice-score-chip[aria-pressed="true"] {
+    color: var(--score-accent);
+    background: #252e20;
+    border-color: #667a3c;
+}
+.practice-score-toggle:hover, .practice-score-loop:hover:not(:disabled), .practice-score-chip:hover { border-color: var(--score-accent); }
+.practice-score-loop:disabled { opacity: .48; cursor: default; }
+.practice-page .has-practice-score .tab-live.has-techniques { padding-bottom: 38px; }
+.practice-page .has-practice-score .tab-live-cursor {
+    background: rgba(211,250,104,.11);
+    border-color: rgba(211,250,104,.68);
+    box-shadow: inset 0 0 12px rgba(211,250,104,.12);
+}
+.practice-score-markers {
+    position: absolute;
+    z-index: 2;
+    inset: auto 0 0;
+    height: 36px;
+    pointer-events: none;
+    transition: transform .28s ease;
+}
+.practice-score-pin {
+    --mark-color: #aeb8ca;
+    position: absolute;
+    top: 5px;
+    min-width: 25px;
+    height: 27px;
+    padding: 0 3px;
+    pointer-events: auto;
+    cursor: pointer;
+    background: #1b222d;
+    border: 1px solid #404b5d;
+    border-radius: 5px;
+    font: 650 11px/1 ui-monospace, monospace;
+    color: var(--mark-color);
+}
+.practice-score-pin::before {
+    content: '';
+    position: absolute;
+    left: 3px;
+    top: -6px;
+    height: 5px;
+    border-left: 1px solid var(--mark-color);
+}
+.practice-score-pin[data-graphic="slide"] { --mark-color: #69dce9; }
+.practice-score-pin[data-graphic="legato"] { --mark-color: #c5afff; }
+.practice-score-pin[data-graphic="bend"] { --mark-color: #f6a4d5; }
+.practice-score-pin[data-graphic="palm"] { --mark-color: #ffd383; }
+.practice-score-pin.is-sounding, .practice-score-pin:hover { border-color: var(--mark-color); box-shadow: 0 0 10px color-mix(in srgb, var(--mark-color) 25%, transparent); }
+.practice-score-pin.is-chosen { background: color-mix(in srgb, var(--mark-color) 16%, #1b222d); border-color: var(--mark-color); }
+.practice-score-pin-count { padding-inline-start: 2px; font-size: 8px; }
+.practice-fretboard { padding: 8px 11px 9px; }
+.practice-fretboard-neck {
+    --neck-label: 1.65rem;
+    --neck-number: 22px;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 9px;
+    background:
+        linear-gradient(90deg, #131417, transparent 12%, transparent 90%, rgba(12,11,10,.64)),
+        linear-gradient(180deg, #292825, #191a19 52%, #2f2922);
+}
+.practice-fretboard-strings {
+    position: absolute;
+    left: var(--neck-label);
+    top: var(--neck-number);
+    width: calc(100% - var(--neck-label));
+    height: calc(100% - var(--neck-number));
+    pointer-events: none;
+    background:
+        linear-gradient(180deg, rgba(208,177,128,.1), transparent 16%, rgba(17,14,12,.26) 96%),
+        repeating-linear-gradient(3deg, rgba(208,173,123,.035) 0 1px, transparent 1px 5px),
+        linear-gradient(90deg, #292621, #322b23 50%, #282321);
+    box-shadow: inset 0 1px #60574d, inset 0 -1px #776554;
+}
+.practice-fretboard-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--neck-label) var(--neck-frets);
+    grid-template-rows: var(--neck-number);
+    grid-auto-rows: 23px;
+    font: 600 11px/1 ui-monospace, monospace;
+}
+.practice-fretboard-number, .practice-fretboard-string {
+    display: grid;
+    place-items: center;
+    color: #a9a49a;
+}
+.practice-fretboard-number[data-inlay="true"] { color: #f0ede6; }
+.practice-fretboard-string { color: #c1bdaf; }
+.practice-fretboard-cell { display: grid; place-items: center; min-width: 0; }
+.practice-fretboard-note {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    min-width: 21px;
+    height: 21px;
+    padding: 0 3px;
+    border: 1px solid #86c3b4;
+    border-radius: 50%;
+    color: #d7fff1;
+    background: #19322e;
+    box-shadow: 0 0 8px rgba(118,230,200,.22);
+    font: inherit;
+    cursor: pointer;
+    pointer-events: auto;
+}
+.practice-fretboard-note.is-sounding {
+    color: #162009;
+    border-color: #e0ffa4;
+    background: radial-gradient(circle at 42% 32%, #f6ffd4, #c8f568 63%, #94bc43);
+    box-shadow: 0 0 10px rgba(196,244,99,.69), 0 0 22px rgba(192,244,94,.31);
+    transform: translate(var(--neck-x, 0), var(--neck-y, 0));
+}
+.practice-fretboard-note.is-sounding::after {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    inset: -2px;
+    border: 1px solid rgba(222,255,164,.75);
+    border-radius: inherit;
+    animation: practice-attack .36s ease-out both;
+}
+@keyframes practice-attack {
+    from { opacity: .8; transform: scale(.9); }
+    to { opacity: 0; transform: scale(1.7); }
+}
+.practice-score-detail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    gap: 6px 12px;
+    align-items: center;
+    padding: 8px 12px 9px;
+    border-top: 1px solid var(--score-line);
+    background: #171b22;
+}
+.practice-score-choices { grid-column: 1; display: flex; flex-wrap: wrap; gap: 5px; }
+.practice-score-chip { min-height: 27px; padding: 3px 7px; }
+.practice-score-hint { grid-column: 1; margin: 0; line-height: 1.4; font-size: 12px; color: var(--score-muted); }
+.practice-score-loop { grid-column: 2; grid-row: 1 / span 2; }
+.has-practice-score button:focus-visible { outline: 2px solid var(--score-accent); outline-offset: 2px; }
+@media (max-width: 600px) {
+    .practice-score-detail { padding-inline: 9px; }
+    .practice-fretboard { padding-inline: 6px; }
+    .practice-fretboard-neck { --neck-label: 1.2rem; }
+    .practice-fretboard-grid { grid-auto-rows: 21px; }
+    .practice-page .video-top-controls .practice-score-toggle { min-height: 34px; padding-inline: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .practice-page .has-practice-score .tab-live-score, .practice-score-markers { transition: none; }
+    .practice-fretboard-note.is-sounding::after { animation: none; opacity: 0; }
+}
+.practice-score-pin.is-chosen::after, .practice-score-pin.is-sounding::after {
+    content: '';
+    position: absolute;
+    inset: auto auto calc(100% + 6px) 2px;
+    width: 3px;
+    height: 48px;
+    pointer-events: none;
+    border-radius: 2px;
+    background: linear-gradient(transparent, var(--mark-color));
+    opacity: .46;
+}
