@@ -78,10 +78,6 @@
     }
 
     function create(host, overlay, riff, actions) {
-        const toggle = element('button', 'practice-score-toggle', 'Fretboard');
-        toggle.setAttribute('aria-controls', 'practiceFretboard');
-        document.getElementById('practiceHelp').before(toggle);
-
         const rail = element('div', 'practice-score-markers');
         host.append(rail);
 
@@ -107,26 +103,20 @@
         const totalWidth = widths.reduce((a, b) => a + b, 0);
         const fretEdges = widths.map((_, i) => widths.slice(0, i + 1).reduce((a, b) => a + b, 0) / totalWidth);
         grid.style.setProperty('--neck-frets', widths.map(width => width + 'fr').join(' '));
-        let expanded = false, scoreVisible = true, lastDraw = '';
+        let view = null, lastDraw = '';
 
         let model, selected, pins = [], activePin, chosenPin, previousKey = '', firstFret = 0, lastShift = 0, lastRailWidth = 0;
         let cells = new Map(), marked = new Map();
         const atoms = global.RiffDNA ? global.RiffDNA.atomsForRiff(riff) : [];
         const techniquesByPart = riff.segments.map((seg, index) => atoms.filter(atom => atom.segment?.index === index));
 
-        function showBoard() {
-            const show = !!model && expanded && scoreVisible;
-            board.hidden = !show;
-            toggle.hidden = !model || !scoreVisible;
-            toggle.textContent = expanded ? 'Tablature' : 'Fretboard';
-            toggle.setAttribute('aria-expanded', String(show));
-            overlay.classList.toggle('is-fretboard', show);
+        function setView(nextView) {
+            view = nextView;
+            const showBoard = view === 'fretboard';
+            board.hidden = !showBoard;
+            overlay.classList.toggle('is-fretboard', showBoard);
         }
-        toggle.onclick = () => { expanded = !expanded; showBoard(); };
-        function setVisible(visible) {
-            scoreVisible = visible;
-            showBoard();
-        }
+
         loop.onclick = () => {
             if (selected) actions.loop(model.index, selected);
             updateLoop();
@@ -256,9 +246,11 @@
             rail.style.transform = '';
             rail.replaceChildren();
             host.classList.remove('has-techniques');
-            overlay.classList.remove('has-practice-score');
-            toggle.hidden = board.hidden = detail.hidden = true;
-            overlay.classList.remove('is-fretboard');
+            overlay.classList.toggle('has-practice-score', view === 'fretboard');
+            detail.hidden = true;
+            grid.replaceChildren();
+            if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+            setView(view);
             lastDraw = '';
         }
 
@@ -269,7 +261,7 @@
             clear();
             model = { index, tuning, timeline, music: readNotes(staff, range, timeline, tuning.length) };
             overlay.classList.add('has-practice-score');
-            showBoard();
+            setView(view);
             markers(index, layout, timeline);
             if (restore != null) focus(restore, false);
         }
@@ -324,7 +316,7 @@
                 const x = xAt(i), fret = firstFret + i - 1;
                 ctx.fillStyle = 'rgba(0,0,0,.54)';
                 ctx.fillRect(x - 1, 0, i === 0 ? 5 : 4, height);
-                ctx.fillStyle = i === 0 ? '#d2c7af' : '#9a9892';
+                ctx.fillStyle = i === 0 ? '#a4a4b0' : '#777780';
                 ctx.fillRect(x, 0, i === 0 ? 2 : 1, height);
                 ctx.fillStyle = 'rgba(223,225,222,.32)';
                 ctx.fillRect(x + 1, 0, 1, height);
@@ -332,7 +324,7 @@
                 const ys = fret % 12 ? [height / 2] : [height * .29, height * .71];
                 ys.forEach(y => {
                     ctx.beginPath();
-                    ctx.fillStyle = 'rgba(193,175,145,.32)';
+                    ctx.fillStyle = 'rgba(181,181,198,.28)';
                     ctx.arc((x + xAt(i - 1)) / 2, y, i <= 3 ? 2.4 : 2.1, 0, Math.PI * 2);
                     ctx.fill();
                 });
@@ -372,11 +364,11 @@
                     ctx.lineTo(x, y + dy * (1 - relative) + amplitude * flex);
                 }
                 ctx.lineTo(width, y);
-                ctx.strokeStyle = note ? '#e5f9a2' : row < totalStrings / 2 ? '#a7b3bb' : '#bab0a0';
+                ctx.strokeStyle = note ? '#dacaef' : row < totalStrings / 2 ? '#a4a4af' : '#8c8c96';
                 ctx.lineWidth = .55 + row * .16 + (note ? .35 : 0);
                 if (note) {
-                    ctx.shadowColor = '#c4f15b';
-                    ctx.shadowBlur = ringing ? 6 + amplitude * 2 : 4;
+                    ctx.shadowColor = 'rgba(147,85,229,.5)';
+                    ctx.shadowBlur = ringing ? 3 + amplitude : 0;
                 }
                 ctx.stroke();
                 ctx.shadowBlur = 0;
@@ -401,7 +393,7 @@
                 if (sounding) sounding.button.classList.add('is-sounding');
                 activePin = sounding;
             }
-            if (expanded && scoreVisible) {
+            if (view === 'fretboard') {
                 const notes = notesAt(model.music, tick);
                 drawGrid(notes.current, notes.next);
                 drawStrings(notes.current, time, tick, playing);
@@ -410,7 +402,7 @@
         }
 
         clear();
-        return { part, frame, clear, focus, setVisible, destroy() { toggle.remove(); rail.remove(); board.remove(); detail.remove(); } };
+        return { part, frame, clear, focus, setView, destroy() { rail.remove(); board.remove(); detail.remove(); } };
     }
 
     global.PracticeScore = { create, readNotes, notesAt, fretStart };

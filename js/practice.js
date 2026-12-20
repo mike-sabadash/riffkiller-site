@@ -1614,9 +1614,9 @@ function updateSegmentButtons() {
     }
 
     // Если табы включены, обновляем картинку под текущий сегмент
-    if (tabsVisible) {
-        updateTabsForCurrentSegment();
-    }
+    if (scoreView === 'fretboard' && !fretboardAvailable()) showScoreView('tab');
+    else if (tabsVisible) updateTabsForCurrentSegment();
+    if (currentRiff) updateScoreControls();
 
     updatePracticeProgressUI();
     updateSpeedTrainerTimelineLabel();
@@ -1935,47 +1935,42 @@ function initLessonMode() {
 }
 
 // Инициализация кнопки табов
+let scoreView = null;
+
+function fretboardAvailable() {
+    return !tabLiveFailed && window.TabLive?.hasTab(currentRiff) &&
+        !!TabLive.syncOf(currentRiff.segments[currentSegment]);
+}
+
+function updateScoreControls() {
+    const tabs = document.getElementById('toggleTabs');
+    const fretboard = document.getElementById('toggleFretboard');
+    for (const [view, button] of [['tab', tabs], ['fretboard', fretboard]]) {
+        const active = scoreView === view;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-pressed', String(active));
+    }
+    fretboard.disabled = !fretboardAvailable();
+    tabsOverlay?.classList.toggle('hidden', !scoreView);
+    practiceScore?.setView(scoreView);
+}
+
+function showScoreView(view) {
+    if (lessonModeActive) return;
+    scoreView = view;
+    tabsVisible = !!view;
+    updateScoreControls();
+    if (tabsVisible && !updateTabsForCurrentSegment()) {
+        showScoreView(null);
+        showNotification('Tab not available');
+    }
+}
+
 function initTabsToggle() {
-    const toggleBtn = document.getElementById('toggleTabs');
-    if (!toggleBtn) return;
-    
     ensureTabsOverlay();
-    
-    toggleBtn.setAttribute('aria-expanded', 'false');
-    toggleBtn.addEventListener('click', function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-        if (lessonModeActive) { showNotification(LESSON_MODE_MSG); return; }
-        
-        tabsVisible = !tabsVisible;
-        
-        if (tabsVisible) {
-            // При включении пытаемся загрузить табы для текущего сегмента
-            const updated = updateTabsForCurrentSegment();
-            if (!updated) {
-                tabsVisible = false;
-                showNotification('Tab not available');
-                return;
-            }
-            toggleBtn.classList.add('active');
-            toggleBtn.setAttribute('aria-expanded', 'true');
-            practiceScore?.setVisible(true);
-            var label = toggleBtn.querySelector('.tab-text');
-            if (label) label.textContent = 'Hide Tabs';
-            if (tabsOverlay) {
-                tabsOverlay.classList.remove('hidden');
-            }
-        } else {
-            toggleBtn.classList.remove('active');
-            toggleBtn.setAttribute('aria-expanded', 'false');
-            practiceScore?.setVisible(false);
-            var label = toggleBtn.querySelector('.tab-text');
-            if (label) label.textContent = 'Show Tabs';
-            if (tabsOverlay) {
-                tabsOverlay.classList.add('hidden');
-            }
-        }
-    });
+    document.getElementById('toggleTabs').onclick = () => showScoreView(scoreView === 'tab' ? null : 'tab');
+    document.getElementById('toggleFretboard').onclick = () => showScoreView(scoreView === 'fretboard' ? null : 'fretboard');
+    updateScoreControls();
 }
 
 // Создание/поиск оверлея для табов
@@ -2105,7 +2100,7 @@ function focusTechniqueInScore(atom) {
     if (index == null || !window.TabLive?.syncOf(currentRiff?.segments[index]) ||
         tabLiveFailed || !seekScoreTime(index, atom.time)) return false;
     scoreFocus = atom.index;
-    if (!tabsVisible) document.getElementById('toggleTabs').click();
+    if (!tabsVisible) showScoreView('tab');
     if (practiceScore?.focus(atom.index, false)) scoreFocus = null;
     tabsOverlay?.scrollIntoView({ block: 'nearest' });
     return true;
@@ -2137,6 +2132,7 @@ function liveTabForCurrentRiff(overlay) {
         loop: loopScoreTechnique,
         looping: (index, atom) => techniqueLoop?.index === index && techniqueLoop.atom === atom.index
     });
+    practiceScore?.setView(scoreView);
     tabLive = TabLive.create(host, currentRiff, practiceScore && {
         clear: () => practiceScore.clear(),
         part(...args) {
@@ -2144,14 +2140,16 @@ function liveTabForCurrentRiff(overlay) {
             placeTabsStrip();
             if (scoreFocus != null && practiceScore.focus(scoreFocus, false)) scoreFocus = null;
         },
-        frame: (time, tick, shift) => practiceScore.frame(time, tick, shift, isPlaying)
+        frame: (time, tick, shift) => practiceScore.frame(time, tick, shift, isPlaying),
+        seek: seekScoreTime,
+        time: clockTime
     });
     tabLive.ready.catch(() => {
         tabLiveFailed = true;
         practiceScore?.clear();
         placeTabsStrip();
         overlay.classList.remove('is-live');
-        if (tabsVisible) updateTabsForCurrentSegment();
+        if (tabsVisible) showScoreView('tab');
     });
     return tabLive;
 }
@@ -2193,19 +2191,8 @@ function updateTabsForCurrentSegment() {
     tabsImage.onerror = null;
     
     tabsImage.onerror = () => {
+        showScoreView(null);
         showNotification('Tab not available');
-        tabsVisible = false;
-        const toggleBtn = document.getElementById('toggleTabs');
-        if (toggleBtn) {
-            toggleBtn.classList.remove('active');
-            toggleBtn.setAttribute('aria-expanded', 'false');
-            practiceScore?.setVisible(false);
-            var label = toggleBtn.querySelector('.tab-text');
-            if (label) label.textContent = 'Show Tabs';
-        }
-        if (tabsOverlay) {
-            tabsOverlay.classList.add('hidden');
-        }
     };
     
     tabsImage.onload = () => { if (window.TabStrip) TabStrip.apply(tabsImage); };

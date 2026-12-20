@@ -76,3 +76,14 @@ test('notes of bars shared with the neighbouring parts are not this part\'s',()=
     assert.equal(playedIn(anchors,7,0),false);
     assert.equal(playedIn(null,7,0),true,'without sync every note shows');
 });
+
+
+test('clicking the tab picks the nearest visible attack and skips rests', () => {
+    const { attackAtX } = require('../js/tab-live.js').TabLive;
+    const bars = [{ beats: [{ x: 14, start: 0, playable: true }, { x: 37, start: 480, playable: false }] },
+        { beats: [{ x: 60, start: 0, playable: true }, { x: 80, start: 960, playable: true }] }];
+    assert.deepEqual(attackAtX(bars, 16), { bar: 0, tick: 0 });
+    assert.deepEqual(attackAtX(bars, 43), { bar: 1, tick: 0 });
+    assert.deepEqual(attackAtX(bars, 78), { bar: 1, tick: 960 });
+    assert.equal(attackAtX([{ beats: [] }], 80), null);
+});

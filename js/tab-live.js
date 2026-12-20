@@ -65,6 +65,22 @@
 
     function xAtTick(bar, tick) { return beatAt(bar, tick).x; }
 
+    /** The closest visible attack to a point on the staff. */
+    function attackAtX(layout, x) {
+        var closest = null, distance = Infinity;
+        layout.forEach(function (bar, index) {
+            bar.beats.forEach(function (beat) {
+                if (!beat.playable) return;
+                var delta = Math.abs(x - beat.x);
+                if (delta < distance) {
+                    closest = { bar: index, tick: beat.start };
+                    distance = delta;
+                }
+            });
+        });
+        return closest;
+    }
+
     /**
      * Suggests bars for every shot. Shots with the same role play the same bars; a new role takes the next
      * bars of the file, as many as best fill the shot's length. Practice-only shots (no role) stay empty.
@@ -269,6 +285,39 @@
         host.appendChild(canvas);
         host.appendChild(cursor);
         host.appendChild(loading);
+        var staffHit = visuals && document.createElement('div');
+        if (staffHit) {
+            staffHit.className = 'tab-live-hit';
+            staffHit.setAttribute('role', 'group');
+            staffHit.setAttribute('aria-label', 'Tab notes. Use the left and right arrows to seek.');
+            staffHit.tabIndex = 0;
+            staffHit.hidden = true;
+            host.appendChild(staffHit);
+            staffHit.addEventListener('click', function (event) {
+                if (!timeline) return;
+                // The canvas may still be sliding. Read its drawn position, not the next scroll target.
+                var x = event.clientX - canvas.getBoundingClientRect().left;
+                if (!layout.length || x < layout[0].x0 || x > layout[layout.length - 1].x1) return;
+                var attack = attackAtX(layout, x);
+                if (attack) visuals.seek(current, timeline.timeAt(timeline.startOf[attack.bar] + attack.tick));
+            });
+            staffHit.addEventListener('keydown', function (event) {
+                if (!timeline || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+                event.preventDefault();
+                event.stopPropagation();
+                var position = timeline.positionAt(visuals.time());
+                var tick = timeline.startOf[position.bar] + position.tick;
+                var attacks = layout.flatMap(function (bar, index) {
+                    return bar.beats.filter(function (beat) { return beat.playable; }).map(function (beat) {
+                        return timeline.startOf[index] + beat.start;
+                    });
+                });
+                var next = event.key === 'ArrowRight'
+                    ? attacks.find(function (at) { return at > tick + 1; })
+                    : attacks.reverse().find(function (at) { return at < tick - 1; });
+                if (next != null) visuals.seek(current, timeline.timeAt(next));
+            });
+        }
 
         ready = loadLib().then(function (at) {
             var track = Number(riff.tab.track) || 0;
@@ -342,10 +391,16 @@
                 var mbb = lookup.findMasterBarByIndex(n - 1);
                 if (!bar || !mbb) continue;
                 var beats = [];
-                (bar.voices[0] ? bar.voices[0].beats : []).forEach(function (beat) {
-                    var b = lookup.findBeat(beat);
-                    if (b) beats.push({ start: beat.playbackStart, x: b.onNotesX || b.visualBounds.x });
+                bar.voices.forEach(function (voice) {
+                    voice.beats.forEach(function (beat) {
+                        var bounds = lookup.findBeat(beat);
+                        if (!bounds) return;
+                        var existing = beats.find(function (item) { return item.start === beat.playbackStart; });
+                        if (existing) existing.playable = existing.playable || beat.notes.length > 0;
+                        else beats.push({ start: beat.playbackStart, x: bounds.onNotesX || bounds.visualBounds.x, playable: beat.notes.length > 0 });
+                    });
                 });
+                beats.sort(function (a, b) { return a.start - b.start; });
                 layout.push({
                     ticks: durations[n - 1].ticks, ms: durations[n - 1].ms, beats: beats,
                     x0: mbb.realBounds.x, x1: mbb.realBounds.x + mbb.realBounds.w
@@ -371,6 +426,11 @@
             cursor.style.top = Math.round(top - pad) + 'px';
             cursor.style.height = Math.round(lines.h + 2 * pad) + 'px';
             cursor.style.bottom = 'auto';
+            if (staffHit) {
+                staffHit.hidden = !timeline;
+                staffHit.style.top = cursor.style.top;
+                staffHit.style.height = cursor.style.height;
+            }
         }
 
         // One fixed size for every riff, so fret numbers look the same in Black Dog, Paranoid, Iron Man and any
@@ -392,12 +452,14 @@
             return ready.then(function () {
                 var range = barsOf(riff.segments[index], durations.length);
                 if (!range) {
+                    if (staffHit) staffHit.hidden = true;
                     current = index; layout = []; timeline = null;
                     if (visuals) visuals.clear();
                     host.classList.remove('is-ready');
                     return false;
                 }
                 if (index === current && layout.length) return true;
+                if (staffHit) staffHit.hidden = true;
                 current = index;
                 layout = []; timeline = null;
                 if (visuals) visuals.clear();
@@ -451,6 +513,10 @@
                 shift = next;
                 canvas.style.transform = shift ? 'translateX(' + (-shift).toFixed(0) + 'px)' : '';
             }
+            if (staffHit && p) {
+                var exposed = Math.max(0, Math.min(width, Math.round(layout[layout.length - 1].x1 - shift)));
+                if (staffHit.style.width !== exposed + 'px') staffHit.style.width = exposed + 'px';
+            }
             if (visuals && p) visuals.frame(time, timeline.startOf[p.bar] + p.tick, shift);
             cursor.style.transform = 'translateX(' + Math.round(at.x - shift) + 'px)'; // whole pixels: even edges
         }
@@ -466,6 +532,6 @@
     global.TabLive = {
         barDurations: barDurations, cursorAt: cursorAt, barsOf: barsOf, autoMap: autoMap, parseBars: parseBars, formatBars: formatBars,
         hasTab: hasTab, create: create, preload: preload, readScore: readScore, summarize: summarize,
-        positionAt: positionAt, timeOf: timeOf, syncOf: syncOf, playedIn: playedIn, xAtTick: xAtTick
+        positionAt: positionAt, timeOf: timeOf, syncOf: syncOf, playedIn: playedIn, xAtTick: xAtTick, attackAtX: attackAtX
     };
 })(typeof window !== 'undefined' ? window : this);

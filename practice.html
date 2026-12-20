@@ -5,7 +5,7 @@
     <script src="js/rk-theme-init.js"></script>
     <script>if(/[?&]drop=/.test(location.search))document.documentElement.classList.add('rk-drop')</script>
     <style>html{background:#0a0a0a;color:#fff}html[data-theme="light"]{background:#f4f4f8;color:#12121a}</style>
-    <script src="js/i18n.js?v=score1"></script>
+    <script src="js/i18n.js?v=score2"></script>
     <meta name="theme-color" content="#0a0a0a" id="rk-theme-color">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Riff Killer - Practice Mode</title>
@@ -22,8 +22,8 @@
     <link rel="stylesheet" href="css/components.css?v=s1">
     <link rel="stylesheet" href="css/rk-header.css?v=white1">
     <link rel="stylesheet" href="css/rk-site-footer.css">
-    <link rel="stylesheet" href="css/practice.css?v=fp1">
-    <link rel="stylesheet" href="css/riff-dna.css?v=score1">
+    <link rel="stylesheet" href="css/practice.css?v=notation1">
+    <link rel="stylesheet" href="css/riff-dna.css?v=score2">
     <link rel="stylesheet" href="css/rk-hint.css?v=1">
     <link rel="stylesheet" href="css/riffs-hub.css?v=fp1">
     <link rel="stylesheet" href="css/practice-progress.css?v=scroll1">
@@ -87,13 +87,10 @@
         </button>
 
 
-<button class="tab-toggle-btn" id="toggleTabs">
-    <svg class="tab-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-        <g class="tab-icon-on"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></g>
-        <g class="tab-icon-off"><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c4.7 0 8.7 3 9.94 6.65a1 1 0 0 1 0 .7 10.75 10.75 0 0 1-1.44 2.49"/><path d="M14.08 14.16a3 3 0 0 1-4.24-4.24"/><path d="M17.48 17.5A10.75 10.75 0 0 1 2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 4.45-5.14"/><path d="m2 2 20 20"/></g>
-    </svg>
-    <span class="tab-text">Show Tabs</span>
-</button>
+<div class="practice-notation-controls" role="group" aria-label="Notation view">
+    <button type="button" class="tab-toggle-btn" id="toggleTabs" aria-pressed="false">Tabs</button>
+    <button type="button" class="tab-toggle-btn" id="toggleFretboard" aria-pressed="false" disabled>Fretboard</button>
+</div>
 <button type="button" class="practice-help-btn" id="practiceHelp" aria-label="How to practice: a short tour" data-tip="How to practice"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7.7 7.6a2.4 2.4 0 0 1 4.6.9c0 1.6-2.3 2-2.3 3.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="10" cy="14.4" r=".95" fill="currentColor"/></svg></button>
             </div>
 
@@ -336,12 +333,12 @@
 <script src="js/riff-dna-vocab.js?v=dna7"></script>
 <script src="js/riff-dna.js?v=score1"></script>
 <script src="js/tab-strip.js?v=1"></script>
-<script src="js/tab-live.js?v=12"></script>
+<script src="js/tab-live.js?v=13"></script>
 <script src="js/practice-tour.js?v=3"></script>
 <script src="js/rk-progress.js?v=dna1"></script>
 <script src="js/practice-progress.js?v=nm1"></script>
-<script src="js/practice-score.js?v=1"></script>
-<script src="js/practice.js?v=score1"></script>
+<script src="js/practice-score.js?v=2"></script>
+<script src="js/practice.js?v=score2"></script>
 </body>
 </html>
 
