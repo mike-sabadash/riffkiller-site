@@ -996,7 +996,10 @@ test('phone: a looped part plays from its own video with the sound inside, per v
     await page.route(/fonts\.(googleapis|gstatic)\.com/,route=>route.abort());
     await page.addInitScript(()=>localStorage.setItem('rkPracticeTourSeen2','1'));
     await page.goto(site.base+'/practice.html?riff=1&cameras=one',{waitUntil:'domcontentloaded'});
-    await page.waitForFunction(()=>Array.from(document.querySelectorAll('#videoWrapper video')).slice(0,2).every(v=>v.readyState>=3));
+    await page.waitForFunction(() => {
+        const cameras = [...document.querySelectorAll('#videoWrapper video')].slice(0, 2);
+        return !!currentRiff && cameras.length === 2 && cameras.every(video => video.readyState >= 3);
+    });
     assert.ok(await page.evaluate(()=>currentRiff.partClips&&currentRiff.partClips.left.length===currentRiff.segments.length));
     await page.locator('.segment-btn').nth(2).click();
     await page.waitForFunction(()=>practiceTransport.clip&&!practiceTransport.clip.video.paused,null,{timeout:20000});
