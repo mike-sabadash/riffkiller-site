@@ -473,7 +473,7 @@ html[data-theme='light'] .dna-stage.done::before, html[data-theme='light'] .dna-
     height: 5px;
     border-radius: 50%;
     background: #b8b2c2;
-    opacity: .48;
+    opacity: .24;
     pointer-events: none;
 }
 .practice-fretboard-note {
@@ -514,7 +514,7 @@ html[data-theme='light'] .dna-stage.done::before, html[data-theme='light'] .dna-
     animation: practice-attack 155ms ease-out both;
 }
 @keyframes fret-note-on { from { opacity: .52; } to { opacity: 1; } }
-@keyframes fret-note-off { from { opacity: .42; } to { opacity: 0; } }
+@keyframes fret-note-off { from { opacity: .22; } to { opacity: 0; } }
 @keyframes practice-attack { from { opacity: .62; } to { opacity: 0; } }
 
 .practice-score-detail {
