@@ -2,37 +2,51 @@ const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const { PracticeScore } = require('../js/practice-score.js');
 
-test('the fretboard follows score voices, rests, chords and upcoming notes', () => {
-    const beat = (playbackStart, playbackDuration, ...positions) => ({
-        playbackStart, playbackDuration,
-        notes: positions.map(([string, fret]) => ({ string, fret }))
-    });
-    const music = PracticeScore.readNotes({ bars: [
-        { voices: [
-            { beats: [beat(0, 480, [6, 12], [5, 12]), beat(480, 480), beat(960, 960, [5, 14])] },
-            { beats: [beat(0, 960, [2, 0])] }
-        ] },
-        { voices: [{ beats: [beat(0, 960, [3, 5])] }] }
-    ] }, { from: 1, to: 2 }, { startOf: [0, 1920] }, 6);
+const beat = (playbackStart, playbackDuration, ...positions) => ({
+    playbackStart, playbackDuration,
+    notes: positions.map(([string, fret, isDead]) => ({ string, fret, isDead }))
+});
+const score = (...voices) => PracticeScore.readNotes({
+    bars: [{ voices: voices.map(beats => ({ beats })) }]
+}, { from: 1, to: 1 }, { startOf: [0] }, 6);
+const pitches = notes => notes.map(note => [note.string, note.fret]);
 
-    const pitches = notes => notes.map(note => [note.string, note.fret]);
-    const at = tick => {
-        const { current, next } = PracticeScore.notesAt(music, tick);
-        return [pitches(current), pitches(next)];
-    };
-
-    assert.deepEqual(at(0), [[[6, 12], [5, 12], [2, 0]], [[5, 14]]]);
-    assert.deepEqual(at(480), [[[2, 0]], [[5, 14]]]);
-    assert.deepEqual(at(960), [[[5, 14]], [[3, 5]]]);
-    assert.deepEqual(at(1920), [[[3, 5]], []]);
-    assert.deepEqual(at(1920 - 1e-9), [[[3, 5]], []]);
+test('the fretboard shows sounding notes across voices, rests and open strings', () => {
+    const music = score([beat(0, 480, [6, 12], [5, 12]), beat(480, 480), beat(960, 960, [5, 14])],
+        [beat(0, 960, [2, 0])]);
+    assert.deepEqual(pitches(PracticeScore.notesAt(music, 0)), [[6, 12], [5, 12], [2, 0]]);
+    assert.deepEqual(pitches(PracticeScore.notesAt(music, 480)), [[2, 0]]);
+    assert.deepEqual(pitches(PracticeScore.notesAt(music, 960 - 1e-9)), [[5, 14]]);
+    assert.deepEqual(PracticeScore.notesAt(music, 1920), []);
 });
 
-test('the visible frets stay in position while the phrase fits and ignore open strings', () => {
-    const notes = (...frets) => frets.map(fret => ({ fret }));
-    assert.equal(PracticeScore.fretStart(notes(0, 12), notes(14), 0), 11);
-    assert.equal(PracticeScore.fretStart(notes(14), notes(15), 11), 11);
-    assert.equal(PracticeScore.fretStart(notes(14), notes(3), 11), 13);
-    assert.equal(PracticeScore.fretStart(notes(3), notes(5), 13), 2);
-    assert.equal(PracticeScore.fretStart(notes(0), [], 11), 11);
+test('three chord shapes share a fixed window and have no melodic map', () => {
+    const music = score([beat(0, 480, [6, 3], [5, 5], [4, 5]),
+        beat(480, 480, [6, 5], [5, 7], [4, 7]), beat(960, 480, [5, 8], [4, 10], [3, 10])]);
+    const plan = PracticeScore.fretboardPlan(music);
+    assert.equal(plan.fixed, true);
+    assert.equal(plan.start, 3);
+    assert.equal(plan.positions.size, 0);
+    assert.deepEqual(pitches(PracticeScore.notesAt(music, 479)), [[6, 3], [5, 5], [4, 5]]);
+    assert.deepEqual(pitches(PracticeScore.notesAt(music, 480)), [[6, 5], [5, 7], [4, 7]]);
+    assert.deepEqual(pitches(PracticeScore.notesAt(music, 960)), [[5, 8], [4, 10], [3, 10]]);
+});
+
+test('a melody has a stable map of actual pitched positions and excludes dead notes', () => {
+    const music = score([beat(0, 480, [6, 0]), beat(480, 480, [5, 12]),
+        beat(960, 480, [5, 14]), beat(1440, 480, [4, 13, true])]);
+    const plan = PracticeScore.fretboardPlan(music, 10);
+    assert.equal(plan.fixed, true);
+    assert.equal(plan.start, 10);
+    assert.deepEqual([...plan.positions], ['6:0', '5:12', '5:14']);
+});
+
+test('wide phrases move the window when the sounding note moves out of it', () => {
+    const music = score([beat(0, 480, [6, 3]), beat(480, 480, [5, 16])]);
+    const plan = PracticeScore.fretboardPlan(music);
+    assert.equal(plan.fixed, false);
+    assert.equal(plan.start, 2);
+    assert.equal(plan.positions.size, 0);
+    assert.equal(PracticeScore.fretStart(PracticeScore.notesAt(music, 479), plan.start), 2);
+    assert.equal(PracticeScore.fretStart(PracticeScore.notesAt(music, 480), plan.start), 15);
 });

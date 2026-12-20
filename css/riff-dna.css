@@ -466,7 +466,16 @@ html[data-theme='light'] .dna-stage.done::before, html[data-theme='light'] .dna-
     color: var(--score-muted);
 }
 .practice-fretboard-number[data-inlay="true"] { color: #f4f4f6; }
-.practice-fretboard-cell { display: grid; place-items: center; min-width: 0; }
+.practice-fretboard-cell { position: relative; display: grid; place-items: center; min-width: 0; }
+.practice-fretboard-position {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #b8b2c2;
+    opacity: .48;
+    pointer-events: none;
+}
 .practice-fretboard-note {
     position: relative;
     z-index: 1;
@@ -477,17 +486,21 @@ html[data-theme='light'] .dna-stage.done::before, html[data-theme='light'] .dna-
     padding: 0;
     border: 1px solid rgba(187,156,245,.65);
     border-radius: 50%;
-    color: #e5d7fd;
-    background: #25202c;
+    color: transparent;
+    background: #7651b2;
     font: inherit;
-    cursor: pointer;
-    pointer-events: auto;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(var(--neck-x, 0), var(--neck-y, 0));
+    transition: opacity 80ms ease-out;
 }
 .practice-fretboard-note.is-sounding {
     color: #fff;
     border-color: #b89aef;
-    background: #7651b2;
-    transform: translate(var(--neck-x, 0), var(--neck-y, 0));
+    opacity: 1;
+    cursor: pointer;
+    pointer-events: auto;
+    transition-duration: 55ms;
 }
 .practice-fretboard-note.is-sounding::after {
     content: '';
@@ -535,6 +548,6 @@ html[data-theme='light'] .dna-stage.done::before, html[data-theme='light'] .dna-
 }
 @media (prefers-reduced-motion: reduce) {
     .practice-page .has-practice-score .tab-live-score, .practice-score-markers,
-    .practice-score-pin, .practice-score-chip, .practice-score-loop { transition: none; }
+    .practice-score-pin, .practice-score-chip, .practice-score-loop, .practice-fretboard-note { transition: none; }
     .practice-fretboard-note.is-sounding::after { animation: none; opacity: 0; }
 }

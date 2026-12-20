@@ -59,22 +59,41 @@
     function notesAt(music, tick) {
         // A media seek can report the exact attack as a fraction of a tick early.
         tick += 1e-6;
-        const current = music.voices.flatMap(voice => {
+        return music.voices.flatMap(voice => {
             const beat = voice[upperBound(voice, tick) - 1];
             return beat && tick < beat.end ? beat.notes : [];
         });
-        const next = music.attacks[upperBound(music.attacks, tick)];
-        return { current, next: next ? next.notes : [] };
     }
 
-    function fretStart(current, next, previous) {
-        const sounding = current.concat(next).map(note => note.fret).filter(fret => fret > 0);
-        if (!sounding.length) return previous || 1;
-        const low = Math.min(...sounding), high = Math.max(...sounding);
-        const first = current.find(note => note.fret > 0);
-        const focus = high - low < FRET_COUNT ? low : (first ? first.fret : low);
+    function positionKey(note) {
+        return note.string + ':' + note.fret;
+    }
+
+    function fretStart(notes, previous) {
+        const frets = notes.flatMap(note => [note.fret, note.slide]).filter(fret => fret > 0);
+        if (!frets.length) return previous || 1;
+        const low = Math.min(...frets), high = Math.max(...frets);
+        const span = high - low;
         if (previous && low >= previous && high < previous + FRET_COUNT) return previous;
-        return Math.max(1, focus - 1);
+        if (span < FRET_COUNT) return Math.max(1, low - (span < FRET_COUNT - 1 ? 1 : 0));
+        return Math.max(1, (notes.find(note => note.fret > 0)?.fret || low) - 1);
+    }
+
+    function fretboardPlan(music, previous) {
+        const notes = music.attacks.flatMap(attack => attack.notes);
+        const frets = notes.flatMap(note => [note.fret, note.slide]).filter(fret => fret > 0);
+        const fixed = !frets.length || Math.max(...frets) - Math.min(...frets) < FRET_COUNT;
+        const monophonic = music.attacks.every(attack => {
+            const strings = new Set(notesAt(music, attack.tick).filter(note => !note.muted).map(note => note.string));
+            return strings.size <= 1;
+        });
+        return {
+            start: fretStart(fixed ? notes : music.attacks[0]?.notes || [], previous),
+            fixed,
+            // A melodic map shows positions actually played in the shot. Chord parts only show sounding notes.
+            positions: monophonic && fixed ? new Set(notes.filter(note => !note.muted).map(positionKey)) : new Set(),
+            notePositions: new Set(notes.map(positionKey))
+        };
     }
 
     function create(host, overlay, riff, actions) {
@@ -105,8 +124,8 @@
         grid.style.setProperty('--neck-frets', widths.map(width => width + 'fr').join(' '));
         let view = null, lastDraw = '';
 
-        let model, selected, pins = [], activePin, chosenPin, previousKey = '', firstFret = 0, lastShift = 0, lastRailWidth = 0;
-        let cells = new Map(), marked = new Map();
+        let model, selected, pins = [], activePin, chosenPin, previousKey = '', firstFret = 0, gridStart = null, lastShift = 0, lastRailWidth = 0;
+        let marked = new Map(), soundingNotes = new Map();
         const atoms = global.RiffDNA ? global.RiffDNA.atomsForRiff(riff) : [];
         const techniquesByPart = riff.segments.map((seg, index) => atoms.filter(atom => atom.segment?.index === index));
 
@@ -181,9 +200,9 @@
         }
 
         function buildGrid(start) {
-            firstFret = start;
-            cells = new Map();
+            firstFret = gridStart = start;
             marked = new Map();
+            soundingNotes = new Map();
             const frets = [0, ...Array.from({ length: FRET_COUNT }, (_, i) => i + start)];
             const fragment = document.createDocumentFragment();
             fragment.append(element('span', 'practice-fretboard-corner'));
@@ -198,51 +217,68 @@
                 fragment.append(element('span', 'practice-fretboard-string', name));
                 frets.forEach(fret => {
                     const cell = element('div', 'practice-fretboard-cell');
-                    cells.set(string + ':' + fret, { cell, name });
+                    const key = string + ':' + fret;
+                    if (model.plan.positions.has(key)) {
+                        const position = element('span', 'practice-fretboard-position');
+                        position.setAttribute('aria-hidden', 'true');
+                        cell.append(position);
+                    }
+                    if (model.plan.notePositions.has(key)) {
+                        const dot = element('button', 'practice-fretboard-note', String(fret));
+                        dot.dataset.string = string;
+                        dot.dataset.fret = fret;
+                        dot.setAttribute('aria-label', name + ' · ' + fret);
+                        dot.disabled = true;
+                        dot.setAttribute('aria-hidden', 'true');
+                        dot.onclick = () => {
+                            const note = soundingNotes.get(key);
+                            if (note) actions.seek(model.index, model.timeline.timeAt(note.tick));
+                        };
+                        marked.set(key, dot);
+                        cell.append(dot);
+                    }
                     fragment.append(cell);
                 });
             });
             grid.replaceChildren(fragment);
         }
 
-        function drawGrid(current, next) {
-            const start = fretStart(current, next, firstFret);
-            const key = [start, ...current.map(note => 'c' + note.tick + '/' + note.string + '/' + note.fret),
-                ...next.map(note => 'n' + note.tick + '/' + note.string + '/' + note.fret)].join('|');
+        function drawGrid(current) {
+            const start = model.plan.fixed ? model.plan.start : fretStart(current, firstFret || model.plan.start);
+            const key = [start, ...current.map(note => note.tick + '/' + positionKey(note) + '/' + note.muted)].join('|');
             if (key === previousKey) return;
             previousKey = key;
-            if (start !== firstFret) buildGrid(start);
+            if (start !== gridStart) buildGrid(start);
 
-            const visible = new Map();
-            next.forEach(note => visible.set(note.string + ':' + note.fret, { note, playing: false }));
-            current.forEach(note => visible.set(note.string + ':' + note.fret, { note, playing: true }));
-            marked.forEach((dot, position) => {
-                if (!visible.has(position)) { dot.remove(); marked.delete(position); }
+            const active = new Map(current.map(note => [positionKey(note), note]));
+            soundingNotes.forEach((_, position) => {
+                const dot = marked.get(position);
+                if (!dot || active.has(position)) return;
+                dot.classList.remove('is-sounding');
+                dot.disabled = true;
+                dot.setAttribute('aria-hidden', 'true');
             });
-            visible.forEach(({ note, playing }, position) => {
-                const target = cells.get(position);
-                if (!target) return;
-                let dot = marked.get(position);
-                if (!dot) {
-                    dot = element('button', 'practice-fretboard-note');
-                    dot.dataset.string = note.string;
-                    dot.dataset.fret = note.fret;
-                    dot.setAttribute('aria-label', target.name + ' · ' + note.fret);
-                    marked.set(position, dot);
-                    target.cell.append(dot);
+            active.forEach((note, position) => {
+                const dot = marked.get(position);
+                if (!dot) return;
+                if (soundingNotes.get(position)?.tick !== note.tick) {
+                    dot.style.removeProperty('--neck-x');
+                    dot.style.removeProperty('--neck-y');
                 }
-                dot.classList.toggle('is-sounding', playing);
-                dot.classList.toggle('is-next', !playing);
+                dot.classList.add('is-sounding');
+                dot.disabled = false;
+                dot.removeAttribute('aria-hidden');
                 dot.textContent = note.muted ? '×' : String(note.fret);
-                dot.onclick = () => actions.seek(model.index, model.timeline.timeAt(note.tick));
             });
+            soundingNotes = active;
         }
 
         function clear() {
             model = selected = chosenPin = activePin = null;
             pins = [];
             previousKey = '';
-            firstFret = lastShift = lastRailWidth = 0;
+            gridStart = null;
+            lastShift = lastRailWidth = 0;
             rail.style.transform = '';
             rail.replaceChildren();
             host.classList.remove('has-techniques');
@@ -259,7 +295,8 @@
             if (!timeline || !tuning?.length) { clear(); return; }
             const restore = model?.index === index ? selected?.index : null;
             clear();
-            model = { index, tuning, timeline, music: readNotes(staff, range, timeline, tuning.length) };
+            const music = readNotes(staff, range, timeline, tuning.length);
+            model = { index, tuning, timeline, music, plan: fretboardPlan(music, firstFret) };
             overlay.classList.add('has-practice-score');
             setView(view);
             markers(index, layout, timeline);
@@ -395,8 +432,8 @@
             }
             if (view === 'fretboard') {
                 const notes = notesAt(model.music, tick);
-                drawGrid(notes.current, notes.next);
-                drawStrings(notes.current, time, tick, playing);
+                drawGrid(notes);
+                drawStrings(notes, time, tick, playing);
             }
             if (selected) updateLoop();
         }
@@ -405,5 +442,5 @@
         return { part, frame, clear, focus, setView, destroy() { rail.remove(); board.remove(); detail.remove(); } };
     }
 
-    global.PracticeScore = { create, readNotes, notesAt, fretStart };
+    global.PracticeScore = { create, readNotes, notesAt, fretStart, fretboardPlan };
 })(typeof window !== 'undefined' ? window : this);
