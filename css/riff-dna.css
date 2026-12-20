@@ -489,7 +489,7 @@ html[data-theme='light'] .dna-stage.done::before, html[data-theme='light'] .dna-
     border-radius: 50%;
     color: transparent;
     background: #7651b2;
-    font: inherit;
+    font: 600 11px/1 var(--font-family-primary, Inter, system-ui, sans-serif);
     opacity: 0;
     pointer-events: none;
     transform: translate(var(--neck-x, 0), var(--neck-y, 0));
@@ -507,18 +507,8 @@ html[data-theme='light'] .dna-stage.done::before, html[data-theme='light'] .dna-
     border-color: #b89aef;
     animation: fret-note-off 160ms ease-out both;
 }
-.practice-fretboard-note.is-sounding::after {
-    content: '';
-    position: absolute;
-    pointer-events: none;
-    inset: -3px;
-    border-radius: inherit;
-    box-shadow: 0 0 5px 1px rgba(187,156,245,.62);
-    animation: practice-attack 155ms ease-out both;
-}
 @keyframes fret-note-on { from { opacity: .32; } to { opacity: 1; } }
 @keyframes fret-note-off { from { opacity: .72; } to { opacity: 0; } }
-@keyframes practice-attack { from { opacity: .62; } to { opacity: 0; } }
 
 .practice-score-detail {
     display: flex;
@@ -557,5 +547,4 @@ html[data-theme='light'] .dna-stage.done::before, html[data-theme='light'] .dna-
     .practice-page .has-practice-score .tab-live-score, .practice-score-markers,
     .practice-score-pin, .practice-score-chip, .practice-score-loop, .practice-fretboard-note { transition: none; }
     .practice-fretboard-note.is-sounding, .practice-fretboard-note.is-releasing { animation: none; }
-    .practice-fretboard-note.is-sounding::after { animation: none; opacity: 0; }
 }

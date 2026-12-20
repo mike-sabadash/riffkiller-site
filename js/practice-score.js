@@ -265,6 +265,12 @@
                 if (soundingNotes.get(position)?.tick !== note.tick) {
                     dot.style.removeProperty('--neck-x');
                     dot.style.removeProperty('--neck-y');
+                    if (playing && !reducedMotion.matches) {
+                        dot.animate(
+                            [{ boxShadow: '0 0 7px 2px rgba(187,156,245,.75)' }, { boxShadow: '0 0 3px 0 rgba(187,156,245,0)' }],
+                            { duration: 150, easing: 'ease-out' }
+                        );
+                    }
                 }
                 dot.classList.remove('is-releasing');
                 dot.classList.add('is-sounding');
