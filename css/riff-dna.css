@@ -489,7 +489,7 @@ html[data-theme='light'] .dna-stage.done::before, html[data-theme='light'] .dna-
     border-radius: 50%;
     color: transparent;
     background: #7651b2;
-    font: inherit;
+    font: 600 11px/1 var(--font-family-primary, Inter, system-ui, sans-serif);
     opacity: 0;
     pointer-events: none;
     transform: translate(var(--neck-x, 0), var(--neck-y, 0));
