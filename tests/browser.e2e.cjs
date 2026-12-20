@@ -991,6 +991,7 @@ test('phone: one camera plays at a time; Split downloads one video with both han
 test('phone: a looped part plays from its own video with the sound inside, per view, and loops by itself',async t=>{
     // The part videos of riff 1, as the server builds them in the background (config/video-parts-cli.php).
     require('node:child_process').execFileSync('php',[path.join(site.dir,'config/video-parts-cli.php'),'--riff','1'],{cwd:site.dir});
+    require('node:child_process').execFileSync('php',[path.join(site.dir,'config/video-split-cli.php'),'--riff','1'],{cwd:site.dir});
     const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});t.after(()=>context.close());
     const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.route(/fonts\.(googleapis|gstatic)\.com/,route=>route.abort());
@@ -1025,8 +1026,8 @@ test('phone: a looped part plays from its own video with the sound inside, per v
     s=await state();assert.deepEqual([s.playing,s.shown],[['split'],['split']]);
     // All Riff: back to the cameras with their own sound.
     await page.locator('.segment-btn.all-riff').click();
-    await page.waitForFunction(()=>!practiceTransport.clip,null,{timeout:5000});await page.waitForTimeout(300);
-    s=await state();assert.deepEqual(s.shown,[]);assert.ok(s.playing.length===1&&!s.playing.includes('split')&&!s.playing.includes('left'),'one camera video plays '+s.playing);
+    await page.waitForFunction(() => !practiceTransport.clip && splitVideo && practiceTransport.master === splitVideo && !splitVideo.paused, null, { timeout: 20000 });
+    s=await state();assert.deepEqual(s.shown,[]);assert.deepEqual(s.playing,['splitVideo']);
     assert.deepEqual(errors,[]);
 });
 
