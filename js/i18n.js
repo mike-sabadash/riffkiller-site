@@ -17,7 +17,7 @@
         { code: 'es', short: 'ES', name: 'Español', html: 'es-419' }
     ];
     var STORE = 'rk-lang';
-    var VERSION = 'i27';
+    var VERSION = 'i29';
     var ATTRS = ['title', 'alt', 'placeholder', 'aria-label', 'data-tip', 'data-tooltip', 'data-short'];
 
     function known(code) {

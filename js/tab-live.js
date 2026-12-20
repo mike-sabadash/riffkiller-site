@@ -65,6 +65,22 @@
 
     function xAtTick(bar, tick) { return beatAt(bar, tick).x; }
 
+    /** The closest visible attack to a point on the staff. */
+    function attackAtX(layout, x) {
+        var closest = null, distance = Infinity;
+        layout.forEach(function (bar, index) {
+            bar.beats.forEach(function (beat) {
+                if (!beat.playable) return;
+                var delta = Math.abs(x - beat.x);
+                if (delta < distance) {
+                    closest = { bar: index, tick: beat.start };
+                    distance = delta;
+                }
+            });
+        });
+        return closest;
+    }
+
     /**
      * Suggests bars for every shot. Shots with the same role play the same bars; a new role takes the next
      * bars of the file, as many as best fill the shot's length. Practice-only shots (no role) stay empty.
@@ -132,38 +148,47 @@
 
     // ---- Shots synced to the sound (segment.tabSync, written by js/tab-sync.js in the admin) ----
 
-    /**
-     * Where the music is at video time t for a part synced to the sound.
-     * anchors: [[bar, tick, seconds]]; layout: [{ ticks }] for bars from..; returns { bar: index into layout, tick }.
-     * Before the first note the cursor runs from the part start, after the last note to the end of the bars.
-     */
-    function positionAt(anchors, from, layout, segStart, segEnd, t) {
+    /** Monotone conversion between video seconds and ticks for a synced shot. */
+    function syncTimeline(anchors, from, layout, segStart, segEnd) {
         if (!anchors || !anchors.length || !layout.length) return null;
-        var startOf = [], acc = 0;
-        layout.forEach(function (b) { startOf.push(acc); acc += b.ticks; });
-        var pos = function (a) { var i = a[0] - from; return i >= 0 && i < layout.length ? startOf[i] + a[1] : null; };
-        // A part cut mid-bar carries its start and end as anchors; otherwise it starts and ends on its bar lines.
-        var pts = [];
-        anchors.forEach(function (a) {
-            var p = pos(a), last = pts[pts.length - 1];
-            if (p == null || (last && (a[2] <= last[0] || p < last[1]))) return;
-            pts.push([a[2], p]);
+        var startOf = [], total = 0;
+        layout.forEach(function (bar) { startOf.push(total); total += bar.ticks; });
+        var points = [];
+        anchors.forEach(function (anchor) {
+            var bar = anchor[0] - from, last = points[points.length - 1];
+            if (bar < 0 || bar >= layout.length) return;
+            var tick = startOf[bar] + anchor[1];
+            if (last && (anchor[2] <= last[0] || tick < last[1])) return;
+            points.push([anchor[2], tick]);
         });
-        if (!pts.length || pts[0][0] > segStart) pts.unshift([segStart, 0]);
-        if (segEnd > pts[pts.length - 1][0]) pts.push([segEnd, acc]);
-        var at;
-        if (t <= pts[0][0]) at = pts[0][1];
-        else if (t >= pts[pts.length - 1][0]) at = pts[pts.length - 1][1];
-        else {
-            var k = 0;
-            while (k < pts.length - 2 && pts[k + 1][0] <= t) k++;
-            var p0 = pts[k], p1 = pts[k + 1];
-            at = p0[1] + (p1[1] - p0[1]) * (t - p0[0]) / (p1[0] - p0[0]);
+        if (!points.length || points[0][0] > segStart) points.unshift([segStart, 0]);
+        if (segEnd > points[points.length - 1][0]) points.push([segEnd, total]);
+
+        function interpolate(value, axis) {
+            var other = 1 - axis, i = 0;
+            if (value <= points[0][axis]) return points[0][other];
+            while (i < points.length - 1 && points[i + 1][axis] < value) i++;
+            var left = points[i], right = points[i + 1];
+            if (!right) return left[other];
+            var span = right[axis] - left[axis];
+            return span ? left[other] + (right[other] - left[other]) * (value - left[axis]) / span : left[other];
         }
-        at = Math.min(acc, Math.max(0, at));
-        var bar = 0;
-        while (bar < layout.length - 1 && at >= startOf[bar + 1]) bar++;
-        return { bar: bar, tick: at - startOf[bar] };
+
+        return {
+            timeAt: function (tick) { return interpolate(tick, 1); },
+            positionAt: function (time) {
+                var at = Math.min(total, Math.max(0, interpolate(time, 0))), bar = 0;
+                while (bar < layout.length - 1 && at >= startOf[bar + 1]) bar++;
+                return { bar: bar, tick: at - startOf[bar] };
+            },
+            startOf: startOf
+        };
+    }
+
+    /** Where the music is at video time t for a shot synced to the sound. */
+    function positionAt(anchors, from, layout, segStart, segEnd, t) {
+        var timeline = syncTimeline(anchors, from, layout, segStart, segEnd);
+        return timeline && timeline.positionAt(t);
     }
 
     /** Video time of a bar/tick in a synced part (inverse of positionAt between anchors), or null. */
@@ -246,8 +271,9 @@
      *   showSegment(index) - render that shot's bars (false when the shot has no bars)
      *   update(time)       - move the cursor to video time
      */
-    function create(host, riff) {
+    function create(host, riff, visuals) {
         var api = null, score = null, durations = [], current = -1, layout = [], ready = null, shift = 0, lastTime = -1;
+        var timeline = null;
         var canvas = document.createElement('div');
         canvas.className = 'tab-live-score';
         var cursor = document.createElement('div');
@@ -259,6 +285,39 @@
         host.appendChild(canvas);
         host.appendChild(cursor);
         host.appendChild(loading);
+        var staffHit = visuals && document.createElement('div');
+        if (staffHit) {
+            staffHit.className = 'tab-live-hit';
+            staffHit.setAttribute('role', 'group');
+            staffHit.setAttribute('aria-label', 'Tab notes. Use the left and right arrows to seek.');
+            staffHit.tabIndex = 0;
+            staffHit.hidden = true;
+            host.appendChild(staffHit);
+            staffHit.addEventListener('click', function (event) {
+                if (!timeline) return;
+                // The canvas may still be sliding. Read its drawn position, not the next scroll target.
+                var x = event.clientX - canvas.getBoundingClientRect().left;
+                if (!layout.length || x < layout[0].x0 || x > layout[layout.length - 1].x1) return;
+                var attack = attackAtX(layout, x);
+                if (attack) visuals.seek(current, timeline.timeAt(timeline.startOf[attack.bar] + attack.tick));
+            });
+            staffHit.addEventListener('keydown', function (event) {
+                if (!timeline || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+                event.preventDefault();
+                event.stopPropagation();
+                var position = timeline.positionAt(visuals.time());
+                var tick = timeline.startOf[position.bar] + position.tick;
+                var attacks = layout.flatMap(function (bar, index) {
+                    return bar.beats.filter(function (beat) { return beat.playable; }).map(function (beat) {
+                        return timeline.startOf[index] + beat.start;
+                    });
+                });
+                var next = event.key === 'ArrowRight'
+                    ? attacks.find(function (at) { return at > tick + 1; })
+                    : attacks.reverse().find(function (at) { return at < tick - 1; });
+                if (next != null) visuals.seek(current, timeline.timeAt(next));
+            });
+        }
 
         ready = loadLib().then(function (at) {
             var track = Number(riff.tab.track) || 0;
@@ -332,15 +391,24 @@
                 var mbb = lookup.findMasterBarByIndex(n - 1);
                 if (!bar || !mbb) continue;
                 var beats = [];
-                (bar.voices[0] ? bar.voices[0].beats : []).forEach(function (beat) {
-                    var b = lookup.findBeat(beat);
-                    if (b) beats.push({ start: beat.playbackStart, x: b.onNotesX || b.visualBounds.x });
+                bar.voices.forEach(function (voice) {
+                    voice.beats.forEach(function (beat) {
+                        var bounds = lookup.findBeat(beat);
+                        if (!bounds) return;
+                        var existing = beats.find(function (item) { return item.start === beat.playbackStart; });
+                        if (existing) existing.playable = existing.playable || beat.notes.length > 0;
+                        else beats.push({ start: beat.playbackStart, x: bounds.onNotesX || bounds.visualBounds.x, playable: beat.notes.length > 0 });
+                    });
                 });
+                beats.sort(function (a, b) { return a.start - b.start; });
                 layout.push({
                     ticks: durations[n - 1].ticks, ms: durations[n - 1].ms, beats: beats,
                     x0: mbb.realBounds.x, x1: mbb.realBounds.x + mbb.realBounds.w
                 });
             }
+            var seg = riff.segments[current];
+            timeline = syncTimeline(syncOf(seg), range.from, layout, seg.start, seg.end);
+            if (visuals) visuals.part(current, staff, range, layout, timeline);
             host.classList.toggle('is-ready', layout.length > 0);
             fitCursor(lookup.findMasterBarByIndex(range.from - 1));
             fitWidth();
@@ -358,6 +426,11 @@
             cursor.style.top = Math.round(top - pad) + 'px';
             cursor.style.height = Math.round(lines.h + 2 * pad) + 'px';
             cursor.style.bottom = 'auto';
+            if (staffHit) {
+                staffHit.hidden = !timeline;
+                staffHit.style.top = cursor.style.top;
+                staffHit.style.height = cursor.style.height;
+            }
         }
 
         // One fixed size for every riff, so fret numbers look the same in Black Dog, Paranoid, Iron Man and any
@@ -378,9 +451,18 @@
         function showSegment(index) {
             return ready.then(function () {
                 var range = barsOf(riff.segments[index], durations.length);
-                if (!range) { current = index; layout = []; host.classList.remove('is-ready'); return false; }
+                if (!range) {
+                    if (staffHit) staffHit.hidden = true;
+                    current = index; layout = []; timeline = null;
+                    if (visuals) visuals.clear();
+                    host.classList.remove('is-ready');
+                    return false;
+                }
                 if (index === current && layout.length) return true;
+                if (staffHit) staffHit.hidden = true;
                 current = index;
+                layout = []; timeline = null;
+                if (visuals) visuals.clear();
                 shift = 0; lastTime = -1; canvas.style.transform = '';
                 hideNeighbours(riff.segments[index], range);
                 api.settings.display.startBar = range.from;
@@ -412,19 +494,14 @@
             }
         }
 
-        function update(time) {
+        function update(time, seeking) {
             var seg = riff.segments[current];
             if (!seg || !layout.length) return;
             // The two cameras are kept in step by small seeks; a step back of a few frames is not a move back.
-            if (lastTime >= 0 && time < lastTime && lastTime - time < 0.25) time = lastTime;
+            if (!seeking && lastTime >= 0 && time < lastTime && lastTime - time < 0.25) time = lastTime;
             lastTime = time;
-            var sync = syncOf(seg), at;
-            if (sync) {
-                var p = positionAt(sync, barsOf(seg, durations.length).from, layout, seg.start, seg.end, time);
-                at = p && { x: xAtTick(layout[p.bar], p.tick) };
-            } else {
-                at = cursorAt(layout, seg.start, seg.end, time);
-            }
+            var p = timeline && timeline.positionAt(time);
+            var at = p ? { x: xAtTick(layout[p.bar], p.tick) } : cursorAt(layout, seg.start, seg.end, time);
             if (!at) return;
             // Bars wider than the strip turn like pages: the view stays put while the cursor crosses it and
             // moves on once the cursor nears the right edge (or jumps back when the part loops).
@@ -436,6 +513,11 @@
                 shift = next;
                 canvas.style.transform = shift ? 'translateX(' + (-shift).toFixed(0) + 'px)' : '';
             }
+            if (staffHit && p) {
+                var exposed = Math.max(0, Math.min(width, Math.round(layout[layout.length - 1].x1 - shift)));
+                if (staffHit.style.width !== exposed + 'px') staffHit.style.width = exposed + 'px';
+            }
+            if (visuals && p) visuals.frame(time, timeline.startOf[p.bar] + p.tick, shift);
             cursor.style.transform = 'translateX(' + Math.round(at.x - shift) + 'px)'; // whole pixels: even edges
         }
 
@@ -444,12 +526,12 @@
             host.innerHTML = '';
         }
 
-        return { ready: ready, showSegment: showSegment, update: update, destroy: destroy };
+        return { ready: ready, showSegment: showSegment, update: update, resetClock: function () { lastTime = -1; }, destroy: destroy };
     }
 
     global.TabLive = {
         barDurations: barDurations, cursorAt: cursorAt, barsOf: barsOf, autoMap: autoMap, parseBars: parseBars, formatBars: formatBars,
         hasTab: hasTab, create: create, preload: preload, readScore: readScore, summarize: summarize,
-        positionAt: positionAt, timeOf: timeOf, syncOf: syncOf, playedIn: playedIn, xAtTick: xAtTick
+        positionAt: positionAt, timeOf: timeOf, syncOf: syncOf, playedIn: playedIn, xAtTick: xAtTick, attackAtX: attackAtX
     };
 })(typeof window !== 'undefined' ? window : this);

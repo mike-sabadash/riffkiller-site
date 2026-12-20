@@ -366,3 +366,188 @@ html[data-theme='light'] .segment-btn .dna-segment-role--drill { color: rgba(20,
 .dna-stage.done::before { content: '✓'; margin-right: 4px; color: #86efac; font-weight: 700; }
 .dna-mark.is-done { opacity: 1; cursor: default; color: #86efac; border-color: rgba(134, 239, 172, 0.4); background: rgba(34, 197, 94, 0.08); }
 html[data-theme='light'] .dna-stage.done::before, html[data-theme='light'] .dna-mark.is-done { color: #15803d; }
+
+/* One notation surface, reached from either of the two Practice view controls. */
+.practice-page .tabs-overlay.below-video.has-practice-score {
+    --score-accent: #bb9cf5;
+    --score-line: rgba(255,255,255,.1);
+    --score-muted: rgba(244,244,246,.66);
+    display: block;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 10px;
+    background: #141414;
+    color: #f4f4f6;
+}
+.practice-page .tabs-overlay.below-video.has-practice-score.hidden,
+.practice-page .has-practice-score [hidden] { display: none; }
+.practice-page .tabs-overlay.is-fretboard .tab-live {
+    position: absolute;
+    inset-inline: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+.practice-page .has-practice-score .tab-live.has-techniques { padding-bottom: 30px; }
+.practice-page .has-practice-score .tab-live-cursor {
+    background: rgba(147,85,229,.2);
+    border-color: rgba(179,139,255,.82);
+}
+
+.practice-score-markers {
+    position: absolute;
+    z-index: 2;
+    inset: auto 0 0;
+    height: 30px;
+    pointer-events: none;
+    transition: transform .28s ease;
+}
+.practice-score-pin {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    min-width: 24px;
+    height: 28px;
+    padding: 0 3px;
+    pointer-events: auto;
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+    border-radius: 6px;
+    font: 600 11px/1 ui-monospace, monospace;
+    color: var(--score-muted);
+    transition: color .14s ease, background-color .14s ease;
+}
+.practice-score-pin::before {
+    content: '';
+    position: absolute;
+    top: 1px;
+    left: 50%;
+    width: 1px;
+    height: 4px;
+    background: currentColor;
+    opacity: .6;
+    pointer-events: none;
+}
+.practice-score-pin:is(.is-chosen, .is-sounding, :hover) {
+    color: #eee5fd;
+    background: rgba(147,85,229,.23);
+}
+.practice-score-pin-count { margin-inline-start: 2px; font-size: 8px; }
+
+.practice-fretboard { padding: 2px 9px 5px 0; }
+.practice-fretboard-neck {
+    --neck-label: 1.65rem;
+    --neck-number: 22px;
+    position: relative;
+    min-height: 148px;
+}
+.practice-fretboard-strings {
+    position: absolute;
+    left: var(--neck-label);
+    top: var(--neck-number);
+    width: calc(100% - var(--neck-label));
+    height: calc(100% - var(--neck-number));
+    pointer-events: none;
+    background: linear-gradient(180deg, #242426, #1a1a1c 72%, #222225);
+    box-shadow: inset 0 1px var(--score-line), inset 0 -1px var(--score-line);
+}
+.practice-fretboard-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--neck-label) var(--neck-frets);
+    grid-template-rows: var(--neck-number);
+    grid-auto-rows: 21px;
+    font: 600 11px/1 ui-monospace, monospace;
+}
+.practice-fretboard-number, .practice-fretboard-string {
+    display: grid;
+    place-items: center;
+    color: var(--score-muted);
+}
+.practice-fretboard-number[data-inlay="true"] { color: #f4f4f6; }
+.practice-fretboard-cell { position: relative; display: grid; place-items: center; min-width: 0; }
+.practice-fretboard-position {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #b8b2c2;
+    opacity: .48;
+    pointer-events: none;
+}
+.practice-fretboard-note {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 21px;
+    height: 21px;
+    padding: 0;
+    border: 1px solid rgba(187,156,245,.65);
+    border-radius: 50%;
+    color: transparent;
+    background: #7651b2;
+    font: inherit;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(var(--neck-x, 0), var(--neck-y, 0));
+    transition: opacity 80ms ease-out;
+}
+.practice-fretboard-note.is-sounding {
+    color: #fff;
+    border-color: #b89aef;
+    opacity: 1;
+    cursor: pointer;
+    pointer-events: auto;
+    transition-duration: 55ms;
+}
+.practice-fretboard-note.is-sounding::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    inset: -2px;
+    border: 1px solid rgba(187,156,245,.65);
+    border-radius: inherit;
+    animation: practice-attack .25s ease-out both;
+}
+@keyframes practice-attack { from { opacity: .75; } to { opacity: 0; } }
+
+.practice-score-detail {
+    display: flex;
+    align-items: baseline;
+    gap: 5px 10px;
+    flex-wrap: wrap;
+    min-height: 30px;
+    padding: 4px 10px 6px;
+    border-top: 1px solid var(--score-line);
+    font-size: 12px;
+}
+.practice-score-choices { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; }
+.practice-score-chip, .practice-score-loop {
+    pointer-events: auto;
+    appearance: none;
+    background: none;
+    border: 0;
+    min-height: 28px;
+    padding: 0;
+    font: 600 12px/1.35 var(--font-family-primary, Inter, system-ui, sans-serif);
+    color: var(--score-muted);
+    cursor: pointer;
+    transition: color .14s ease;
+}
+.practice-score-chip:is([aria-pressed="true"], :hover),
+.practice-score-loop:is([aria-pressed="true"], :hover:not(:disabled)) { color: var(--score-accent); }
+.practice-score-hint { flex: 1 1 155px; margin: 0; line-height: 1.4; color: var(--score-muted); }
+.practice-score-loop { margin-inline-start: auto; }
+.practice-score-loop:disabled { opacity: .45; cursor: default; }
+.practice-page .has-practice-score button:focus-visible { outline: 2px solid rgba(179,139,255,.9); outline-offset: 1px; }
+@media (max-width: 600px) {
+    .practice-fretboard-neck { --neck-label: 1.2rem; }
+    .practice-score-detail { gap: 2px 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .practice-page .has-practice-score .tab-live-score, .practice-score-markers,
+    .practice-score-pin, .practice-score-chip, .practice-score-loop, .practice-fretboard-note { transition: none; }
+    .practice-fretboard-note.is-sounding::after { animation: none; opacity: 0; }
+}

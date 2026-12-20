@@ -91,6 +91,7 @@ let currentMode = 'left';
 let playbackSpeed = 1;
 let currentSegment = 0;
 let loopActive = false;
+let techniqueLoop = null;
 let loopAllRiff = false;
 let isInitialized = false;
 let tabsVisible = false;
@@ -184,6 +185,7 @@ function setPracticeMode(mode) {
     const nextMode = mode === 'speed' ? 'speed' : 'normal';
     if (nextMode === practiceMode) return;
     if (nextMode === 'speed') {
+        stopTechniqueLoop();
         normalPracticeSettings = { speed: playbackSpeed, loop: loopActive, all: loopAllRiff };
         // The ladder operates on the current segment, including after All Riff.
         loopAllRiff = false;
@@ -710,6 +712,7 @@ function initPracticePage() {
                     pendingSegmentIndex = null;
                     jumpToSegment(idx);
                 }
+                showDefaultFretboard();
             })
             .catch(function() { showVideoErrorState(); });
         document.getElementById('videoRetryBtn')?.addEventListener('click', function() {
@@ -735,6 +738,7 @@ function initPracticePage() {
                             pendingSegmentIndex = null;
                             jumpToSegment(idx);
                         }
+                        showDefaultFretboard();
                     })
                     .catch(function() { showVideoErrorState(); });
             }
@@ -1030,7 +1034,7 @@ function showPartClip() {
 }
 function partClipWanted() {
     return PHONE_SOLO && practiceTransport && videosFullyLoaded && currentRiff && currentRiff.partClips &&
-        loopActive && !loopAllRiff && !lessonModeActive && currentSegment >= 0 && currentSegment < currentRiff.segments.length;
+        loopActive && !techniqueLoop && !loopAllRiff && !lessonModeActive && currentSegment >= 0 && currentSegment < currentRiff.segments.length;
 }
 function syncPartClip() {
     if (!practiceTransport) return;
@@ -1208,6 +1212,7 @@ function updatePlayButtonState() {
 function rewindVideo(seconds) {
     if (lessonModeActive) { showNotification(LESSON_MODE_MSG); return; }
     if (!practiceTransport) return;
+    stopTechniqueLoop();
     practiceTransport.seek(practiceTransport.time + seconds);
     updateCurrentSegmentFromTime();
 }
@@ -1226,7 +1231,8 @@ function syncPartVoice() {
         if (partVoiceKey) { partVoiceKey = ''; practiceTransport.clearVoice(); }
         return;
     }
-    const start = getSegmentStartRaw(segment), end = getSegmentEndRaw(segment);
+    const start = techniqueLoop?.start ?? getSegmentStartRaw(segment);
+    const end = techniqueLoop?.end ?? getSegmentEndRaw(segment);
     const key = leftVideo.src + '|' + start + '|' + end;
     if (key === partVoiceKey) return;
     partVoiceKey = key;
@@ -1329,6 +1335,7 @@ function jumpToSegment(index) {
         pendingSegmentIndex = index;
         return;
     }
+    stopTechniqueLoop();
     loopAllRiff = false;
     currentSegment = index;
     if (practiceMode === 'speed') {
@@ -1388,10 +1395,14 @@ function loopSegmentEnd() {
     const segment = currentRiff.segments[currentSegment];
     // One frame early, so the first note of the next part never starts before the jump. With the part's own
     // sound, earlier still by the time a seek takes here, so the picture lands on the start as the sound loops.
-    return segment ? getSegmentEndRaw(segment) - 0.02 * (practiceTransport.rate || 1) - practiceTransport.loopLead() : null;
+    return segment ? (techniqueLoop?.end ?? getSegmentEndRaw(segment)) - 0.02 * (practiceTransport.rate || 1) - practiceTransport.loopLead() : null;
 }
 function loopBack(byTimer) {
     if (loopSegmentEnd() == null) return;
+    if (techniqueLoop) {
+        practiceTransport.loopTo(techniqueLoop.start, HARD_LOOP);
+        return;
+    }
     const segment = currentRiff.segments[currentSegment];
     if (loopDebug) loopDebug.jump(segment, byTimer === true);
     if (window.PracticeProgress) window.PracticeProgress.loop(currentSegment);
@@ -1522,6 +1533,7 @@ function checkSegmentBoundary() {
 function toggleLoop() {
     if (lessonModeActive) { showNotification(LESSON_MODE_MSG); return; }
     const nextLoop = !loopActive;
+    stopTechniqueLoop();
     if (practiceMode === 'speed') {
         setPracticeMode('normal');
         showNotification('Speed Trainer off — loop turned off.');
@@ -1537,6 +1549,11 @@ function toggleLoop() {
 // Обработка окончания видео
 function handleVideoEnd() {
     if (!practiceTransport || lessonModeActive) return;
+    if (techniqueLoop) {
+        practiceTransport.seek(techniqueLoop.start);
+        practiceTransport.play();
+        return;
+    }
     if (loopActive) {
         const segment = currentRiff.segments[currentSegment];
         if (window.PracticeProgress) {
@@ -1599,9 +1616,9 @@ function updateSegmentButtons() {
     }
 
     // Если табы включены, обновляем картинку под текущий сегмент
-    if (tabsVisible) {
-        updateTabsForCurrentSegment();
-    }
+    if (scoreView === 'fretboard' && !fretboardAvailable()) showScoreView('tab');
+    else if (tabsVisible) updateTabsForCurrentSegment();
+    if (currentRiff) updateScoreControls();
 
     updatePracticeProgressUI();
     updateSpeedTrainerTimelineLabel();
@@ -1713,6 +1730,7 @@ function initSegmentControls() {
         if (stopIcon) stopIcon.style.display = 'block';
         
         if (practiceMode === 'speed') setPracticeMode('normal');
+        stopTechniqueLoop();
         loopAllRiff = true;
         if (leftVideo && rightVideo) {
             practiceTransport.seek(0);
@@ -1919,42 +1937,51 @@ function initLessonMode() {
 }
 
 // Инициализация кнопки табов
+let scoreView = null;
+let scoreViewChosen = false;
+
+function fretboardAvailable() {
+    return !tabLiveFailed && window.TabLive?.hasTab(currentRiff) &&
+        !!TabLive.syncOf(currentRiff.segments[currentSegment]);
+}
+
+function updateScoreControls() {
+    const tabs = document.getElementById('toggleTabs');
+    const fretboard = document.getElementById('toggleFretboard');
+    for (const [view, button] of [['tab', tabs], ['fretboard', fretboard]]) {
+        const active = scoreView === view;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-pressed', String(active));
+    }
+    fretboard.disabled = !fretboardAvailable();
+    tabsOverlay?.classList.toggle('hidden', !scoreView);
+    practiceScore?.setView(scoreView);
+}
+
+function showScoreView(view) {
+    if (lessonModeActive) return;
+    scoreView = view;
+    tabsVisible = !!view;
+    updateScoreControls();
+    if (tabsVisible && !updateTabsForCurrentSegment()) {
+        showScoreView(null);
+        showNotification('Tab not available');
+    }
+}
+
+function showDefaultFretboard() {
+    if (!scoreViewChosen && !scoreView && fretboardAvailable()) showScoreView('fretboard');
+}
+
 function initTabsToggle() {
-    const toggleBtn = document.getElementById('toggleTabs');
-    if (!toggleBtn) return;
-    
     ensureTabsOverlay();
-    
-    toggleBtn.addEventListener('click', function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-        if (lessonModeActive) { showNotification(LESSON_MODE_MSG); return; }
-        
-        tabsVisible = !tabsVisible;
-        
-        if (tabsVisible) {
-            // При включении пытаемся загрузить табы для текущего сегмента
-            const updated = updateTabsForCurrentSegment();
-            if (!updated) {
-                tabsVisible = false;
-                showNotification('Tab not available');
-                return;
-            }
-            toggleBtn.classList.add('active');
-            var label = toggleBtn.querySelector('.tab-text');
-            if (label) label.textContent = 'Hide Tabs';
-            if (tabsOverlay) {
-                tabsOverlay.classList.remove('hidden');
-            }
-        } else {
-            toggleBtn.classList.remove('active');
-            var label = toggleBtn.querySelector('.tab-text');
-            if (label) label.textContent = 'Show Tabs';
-            if (tabsOverlay) {
-                tabsOverlay.classList.add('hidden');
-            }
-        }
-    });
+    const toggle = view => () => {
+        scoreViewChosen = true;
+        showScoreView(scoreView === view ? null : view);
+    };
+    document.getElementById('toggleTabs').onclick = toggle('tab');
+    document.getElementById('toggleFretboard').onclick = toggle('fretboard');
+    updateScoreControls();
 }
 
 // Создание/поиск оверлея для табов
@@ -1997,10 +2024,16 @@ const TABS_BELOW_VIDEO = '(min-height: 501px), (orientation: portrait)';
 function placeTabsStrip() {
     const videoWrapper = document.getElementById('videoWrapper');
     if (!tabsOverlay || !videoWrapper) return;
-    const below = !!(window.matchMedia && window.matchMedia(TABS_BELOW_VIDEO).matches);
+    const interactive = tabsOverlay.classList.contains('has-practice-score');
+    const below = interactive || window.matchMedia(TABS_BELOW_VIDEO).matches;
     tabsOverlay.classList.toggle('below-video', below);
-    if (below && tabsOverlay.parentElement === videoWrapper) videoWrapper.after(tabsOverlay);
-    else if (!below && tabsOverlay.parentElement !== videoWrapper) videoWrapper.appendChild(tabsOverlay);
+    if (below) {
+        const controls = interactive && videoWrapper.parentElement.querySelector('.video-controls-below');
+        const anchor = controls || videoWrapper;
+        if (anchor.nextElementSibling !== tabsOverlay) anchor.after(tabsOverlay);
+    } else if (tabsOverlay.parentElement !== videoWrapper) {
+        videoWrapper.appendChild(tabsOverlay);
+    }
 }
 
 // Построение пути к табам для текущего сегмента
@@ -2031,9 +2064,64 @@ function getTabsImagePathForSegment(index) {
     return parts.join('/');
 }
 
+function stopTechniqueLoop() {
+    if (!techniqueLoop) return;
+    techniqueLoop = null;
+    loopActive = false;
+    const button = document.getElementById('loopButton');
+    button?.classList.remove('active');
+    button?.setAttribute('aria-pressed', 'false');
+    practiceTransport?.clearVoice();
+}
+
+function seekScoreTime(index, time) {
+    if (!videosFullyLoaded || !practiceTransport || lessonModeActive) return false;
+    if (practiceMode === 'speed') setPracticeMode('normal');
+    stopTechniqueLoop();
+    loopAllRiff = false;
+    currentSegment = index;
+    // Keep an ordinary shot loop on the existing clip, but do not reset it to the shot start.
+    partClips.fromStart = -1;
+    const segment = currentRiff.segments[index];
+    const target = Math.max(getSegmentStartRaw(segment), Math.min(time, getSegmentEndRaw(segment) - 0.001));
+    tabLive?.resetClock();
+    practiceTransport.seek(target);
+    updateSegmentButtons();
+    return true;
+}
+
+function loopScoreTechnique(index, atom) {
+    if (techniqueLoop?.index === index && techniqueLoop.atom === atom.index) {
+        stopTechniqueLoop();
+        return;
+    }
+    if (!seekScoreTime(index, atom.start)) return;
+    techniqueLoop = { index, atom: atom.index, start: atom.start, end: atom.end };
+    loopActive = true;
+    const button = document.getElementById('loopButton');
+    button?.classList.add('active');
+    button?.setAttribute('aria-pressed', 'true');
+    syncPartClip();
+    syncPartVoice();
+    practiceTransport.play();
+}
+
+function focusTechniqueInScore(atom) {
+    const index = atom.segment?.index;
+    if (index == null || !window.TabLive?.syncOf(currentRiff?.segments[index]) ||
+        tabLiveFailed || !seekScoreTime(index, atom.time)) return false;
+    scoreFocus = atom.index;
+    if (!tabsVisible) showScoreView('tab');
+    if (practiceScore?.focus(atom.index, false)) scoreFocus = null;
+    tabsOverlay?.scrollIntoView({ block: 'nearest' });
+    return true;
+}
+
 // Live tab (alphaTab) for riffs that have a tab file; pictures stay the fallback.
 let tabLive = null;
 let tabLiveRiff = null;
+let practiceScore = null;
+let scoreFocus = null;
 let tabLiveFailed = false;
 let tabLiveRaf = 0;
 
@@ -2041,6 +2129,7 @@ function liveTabForCurrentRiff(overlay) {
     if (!window.TabLive || !TabLive.hasTab(currentRiff) || tabLiveFailed) return null;
     if (tabLive && tabLiveRiff === currentRiff) return tabLive;
     if (tabLive) tabLive.destroy();
+    if (practiceScore) practiceScore.destroy();
     let host = overlay.querySelector('.tab-live');
     if (!host) {
         host = document.createElement('div');
@@ -2048,18 +2137,37 @@ function liveTabForCurrentRiff(overlay) {
         overlay.appendChild(host);
     }
     tabLiveRiff = currentRiff;
-    tabLive = TabLive.create(host, currentRiff);
+    practiceScore = window.PracticeScore && PracticeScore.create(host, overlay, currentRiff, {
+        ready: () => videosFullyLoaded && !lessonModeActive,
+        seek: seekScoreTime,
+        loop: loopScoreTechnique,
+        looping: (index, atom) => techniqueLoop?.index === index && techniqueLoop.atom === atom.index
+    });
+    practiceScore?.setView(scoreView);
+    tabLive = TabLive.create(host, currentRiff, practiceScore && {
+        clear: () => practiceScore.clear(),
+        part(...args) {
+            practiceScore.part(...args);
+            placeTabsStrip();
+            if (scoreFocus != null && practiceScore.focus(scoreFocus, false)) scoreFocus = null;
+        },
+        frame: (time, tick, shift) => practiceScore.frame(time, tick, shift, isPlaying),
+        seek: seekScoreTime,
+        time: clockTime
+    });
     tabLive.ready.catch(() => {
         tabLiveFailed = true;
+        practiceScore?.clear();
+        placeTabsStrip();
         overlay.classList.remove('is-live');
-        if (tabsVisible) updateTabsForCurrentSegment();
+        if (tabsVisible) showScoreView('tab');
     });
     return tabLive;
 }
 
 function tabLiveTick() {
     if (!tabsVisible || !tabLive || !leftVideo) { tabLiveRaf = 0; return; }
-    tabLive.update(clockTime());
+    tabLive.update(clockTime(), clockVideo()?.seeking);
     tabLiveRaf = requestAnimationFrame(tabLiveTick);
 }
 
@@ -2072,7 +2180,10 @@ function updateTabsForCurrentSegment() {
     if (live) {
         const index = currentSegment || 0;
         live.showSegment(index).then(shown => {
-            if (index === (currentSegment || 0)) overlay.classList.toggle('is-idle', !shown);
+            if (index === (currentSegment || 0)) {
+                overlay.classList.toggle('is-idle', !shown);
+                if (!shown) placeTabsStrip();
+            }
         }).catch(() => {});
         if (!tabLiveRaf) tabLiveRaf = requestAnimationFrame(tabLiveTick);
         return true;
@@ -2091,17 +2202,8 @@ function updateTabsForCurrentSegment() {
     tabsImage.onerror = null;
     
     tabsImage.onerror = () => {
+        showScoreView(null);
         showNotification('Tab not available');
-        tabsVisible = false;
-        const toggleBtn = document.getElementById('toggleTabs');
-        if (toggleBtn) {
-            toggleBtn.classList.remove('active');
-            var label = toggleBtn.querySelector('.tab-text');
-            if (label) label.textContent = 'Show Tabs';
-        }
-        if (tabsOverlay) {
-            tabsOverlay.classList.add('hidden');
-        }
     };
     
     tabsImage.onload = () => { if (window.TabStrip) TabStrip.apply(tabsImage); };

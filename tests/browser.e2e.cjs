@@ -21,7 +21,7 @@ async function pageFor(t,width=1440) {
 async function practice(page,id=1) {
     await page.goto(site.base+'/practice.html?riff='+id,{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>document.querySelectorAll('#segmentControls .segment-btn').length>1);
-    await page.waitForFunction(()=>Array.from(document.querySelectorAll('#videoWrapper video')).slice(0,2).every(v=>v.readyState>=3));
+    await page.waitForFunction(() => videosFullyLoaded);
 }
 test('home opens the library; normal sign-up and login survive reload without a promo gate',async t=>{
     const page=await pageFor(t);await page.goto(site.base+'/',{waitUntil:'domcontentloaded'});
@@ -744,6 +744,69 @@ test('a riff with a tab file shows a live tab strip whose cursor follows the vid
     assert.ok(await x()!==first,'cursor moves while the video plays');
     if(process.env.QA_SCREENSHOTS)await page.locator('.video-player-container').screenshot({path:path.join(process.env.QA_SCREENSHOTS,'practice-live-tab.png')});
 });
+test('a synced technique seeks the tab and fretboard together and loops only its excerpt', async t => {
+    const page = await pageFor(t, 390);
+    const riff = JSON.parse(fs.readFileSync(path.join(site.dir, 'data/riffs.json')))[0];
+    const shot = riff.segments[0];
+    riff.tab = { tex: '\\tempo 150\n.\n7.4.4 9.4{pm}.4 10.4.4 12.4.4' };
+    shot.tabBars = [1, 1];
+    shot.tabSync = [[1, 0, 0], [1, 960, .4], [1, 1920, .8], [1, 2880, 1.2], [1, 3839, shot.end]];
+    riff.dna = { atoms: [{ technique: 'palm', time: .4, segmentIndex: 0, tip: 'Mute at the bridge.' }] };
+    await page.route('**/api/riffs/list.php', route => route.fulfill({ json: [riff] }));
+    await practice(page);
+    await page.waitForFunction(() => videosFullyLoaded);
+    const tabButton = page.locator('#toggleTabs');
+    const fretboardButton = page.locator('#toggleFretboard');
+    assert.equal(await fretboardButton.isEnabled(), true);
+    assert.equal(await tabButton.getAttribute('aria-pressed'), 'false');
+    await page.waitForSelector('#practiceFretboard');
+    assert.equal(await tabButton.getAttribute('aria-pressed'), 'false');
+    assert.equal(await fretboardButton.getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('.tab-live').isVisible(), false);
+    await tabButton.click();
+    await page.waitForSelector('.practice-score-pin[data-graphic="palm"]');
+    assert.equal(await page.locator('#practiceFretboard').isVisible(), false);
+    await page.locator('.practice-score-pin[data-graphic="palm"]').click();
+    await page.waitForFunction(() => Math.abs(clockTime() - .4) < .035);
+    const hit = page.locator('.tab-live-hit');
+    await hit.scrollIntoViewIfNeeded();
+    const glyph = page.locator('.tab-live-score .at-surface svg text').filter({ hasText: /^9$/ }).first();
+    await glyph.waitFor();
+    await page.evaluate(() => seekScoreTime(0, 0));
+    const cursor = await page.locator('.tab-live-cursor').boundingBox();
+    const staffHit = await hit.boundingBox();
+    const fretNumber = await glyph.boundingBox();
+    assert.ok(Math.abs(cursor.y - staffHit.y) < 1 && Math.abs(cursor.height - staffHit.height) < 1);
+    const x = fretNumber.x + fretNumber.width / 2;
+    const y = fretNumber.y + fretNumber.height / 2;
+    assert.equal(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.className, { x, y }), 'tab-live-hit');
+    await page.mouse.click(x, y);
+    await page.waitForFunction(() => Math.abs(clockTime() - .4) < .035);
+    await page.locator('.tab-live-hit').press('ArrowRight');
+    await page.waitForFunction(() => Math.abs(clockTime() - .8) < .035);
+    await page.locator('.tab-live-hit').press('ArrowLeft');
+    await page.waitForFunction(() => Math.abs(clockTime() - .4) < .035);
+    await fretboardButton.click();
+    const note = page.locator('.practice-fretboard-note.is-sounding[data-fret="9"]');
+    await note.waitFor();
+    assert.equal(await note.evaluate(el => {
+        const rect = el.getBoundingClientRect();
+        return document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2) === el;
+    }), true);
+    await page.getByRole('button', { name: 'Loop technique', exact: true }).click();
+    await page.waitForFunction(() => techniqueLoop && practiceTransport.intendedPlaying);
+    await tabButton.click();
+    assert.equal(await page.evaluate(() => !!techniqueLoop && practiceTransport.intendedPlaying), true);
+    await fretboardButton.click();
+    assert.equal(await page.evaluate(() => !!techniqueLoop && practiceTransport.intendedPlaying), true);
+    const { start, end } = await page.evaluate(() => techniqueLoop);
+    assert.ok(start > shot.start && end < shot.end);
+    await page.waitForFunction(end => clockTime() > end - .25, end);
+    await page.waitForFunction(start => clockTime() < start + .4, start);
+    await page.getByRole('button', { name: 'Loop technique', exact: true }).click();
+    assert.equal(await page.evaluate(() => loopActive), false);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+});
 test('on a phone, bars wider than the screen scroll so the last notes of a part stay in view',async t=>{
     const file=path.join(site.dir,'data/riffs.json');const original=fs.readFileSync(file,'utf8');t.after(()=>fs.writeFileSync(file,original));
     const riffs=JSON.parse(original);const riff=Array.isArray(riffs)?riffs[0]:Object.values(riffs)[0];
@@ -905,7 +968,7 @@ test('phone: one camera plays at a time; Split downloads one video with both han
     await page.route(/fonts\.(googleapis|gstatic)\.com/,route=>route.abort());
     await page.addInitScript(()=>localStorage.setItem('rkPracticeTourSeen2','1'));
     await page.goto(site.base+'/practice.html?riff=1&cameras=one',{waitUntil:'domcontentloaded'});
-    await page.waitForFunction(()=>Array.from(document.querySelectorAll('#videoWrapper video')).slice(0,2).every(v=>v.readyState>=3));
+    await page.waitForFunction(() => videosFullyLoaded);
     assert.match(await page.evaluate(()=>currentRiff.videoFileSplit||''),/-split\.mp4$/);
     await page.locator('.segment-btn').nth(2).click();await page.waitForTimeout(500);
     const state=()=>page.evaluate(()=>({clock:practiceTransport.clock.id,playing:Array.from(document.querySelectorAll('#videoWrapper video.video-element')).filter(v=>!v.paused).map(v=>v.id)}));
@@ -927,12 +990,13 @@ test('phone: one camera plays at a time; Split downloads one video with both han
 test('phone: a looped part plays from its own video with the sound inside, per view, and loops by itself',async t=>{
     // The part videos of riff 1, as the server builds them in the background (config/video-parts-cli.php).
     require('node:child_process').execFileSync('php',[path.join(site.dir,'config/video-parts-cli.php'),'--riff','1'],{cwd:site.dir});
+    require('node:child_process').execFileSync('php',[path.join(site.dir,'config/video-split-cli.php'),'--riff','1'],{cwd:site.dir});
     const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});t.after(()=>context.close());
     const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.route(/fonts\.(googleapis|gstatic)\.com/,route=>route.abort());
     await page.addInitScript(()=>localStorage.setItem('rkPracticeTourSeen2','1'));
     await page.goto(site.base+'/practice.html?riff=1&cameras=one',{waitUntil:'domcontentloaded'});
-    await page.waitForFunction(()=>Array.from(document.querySelectorAll('#videoWrapper video')).slice(0,2).every(v=>v.readyState>=3));
+    await page.waitForFunction(() => videosFullyLoaded);
     assert.ok(await page.evaluate(()=>currentRiff.partClips&&currentRiff.partClips.left.length===currentRiff.segments.length));
     await page.locator('.segment-btn').nth(2).click();
     await page.waitForFunction(()=>practiceTransport.clip&&!practiceTransport.clip.video.paused,null,{timeout:20000});
@@ -958,8 +1022,8 @@ test('phone: a looped part plays from its own video with the sound inside, per v
     s=await state();assert.deepEqual([s.playing,s.shown],[['split'],['split']]);
     // All Riff: back to the cameras with their own sound.
     await page.locator('.segment-btn.all-riff').click();
-    await page.waitForFunction(()=>!practiceTransport.clip,null,{timeout:5000});await page.waitForTimeout(300);
-    s=await state();assert.deepEqual(s.shown,[]);assert.ok(s.playing.length===1&&!s.playing.includes('split')&&!s.playing.includes('left'),'one camera video plays '+s.playing);
+    await page.waitForFunction(() => !practiceTransport.clip && splitVideo && practiceTransport.master === splitVideo && !splitVideo.paused, null, { timeout: 20000 });
+    s=await state();assert.deepEqual(s.shown,[]);assert.deepEqual(s.playing,['splitVideo']);
     assert.deepEqual(errors,[]);
 });
 
