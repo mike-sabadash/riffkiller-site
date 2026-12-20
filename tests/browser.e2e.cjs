@@ -759,7 +759,6 @@ test('a synced technique seeks the tab and fretboard together and loops only its
     const fretboardButton = page.locator('#toggleFretboard');
     assert.equal(await fretboardButton.isEnabled(), true);
     assert.equal(await tabButton.getAttribute('aria-pressed'), 'false');
-    await fretboardButton.click();
     await page.waitForSelector('#practiceFretboard');
     assert.equal(await tabButton.getAttribute('aria-pressed'), 'false');
     assert.equal(await fretboardButton.getAttribute('aria-pressed'), 'true');

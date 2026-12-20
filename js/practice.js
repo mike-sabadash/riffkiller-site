@@ -712,6 +712,7 @@ function initPracticePage() {
                     pendingSegmentIndex = null;
                     jumpToSegment(idx);
                 }
+                showDefaultFretboard();
             })
             .catch(function() { showVideoErrorState(); });
         document.getElementById('videoRetryBtn')?.addEventListener('click', function() {
@@ -737,6 +738,7 @@ function initPracticePage() {
                             pendingSegmentIndex = null;
                             jumpToSegment(idx);
                         }
+                        showDefaultFretboard();
                     })
                     .catch(function() { showVideoErrorState(); });
             }
@@ -1936,6 +1938,7 @@ function initLessonMode() {
 
 // Инициализация кнопки табов
 let scoreView = null;
+let scoreViewChosen = false;
 
 function fretboardAvailable() {
     return !tabLiveFailed && window.TabLive?.hasTab(currentRiff) &&
@@ -1966,10 +1969,18 @@ function showScoreView(view) {
     }
 }
 
+function showDefaultFretboard() {
+    if (!scoreViewChosen && !scoreView && fretboardAvailable()) showScoreView('fretboard');
+}
+
 function initTabsToggle() {
     ensureTabsOverlay();
-    document.getElementById('toggleTabs').onclick = () => showScoreView(scoreView === 'tab' ? null : 'tab');
-    document.getElementById('toggleFretboard').onclick = () => showScoreView(scoreView === 'fretboard' ? null : 'fretboard');
+    const toggle = view => () => {
+        scoreViewChosen = true;
+        showScoreView(scoreView === view ? null : view);
+    };
+    document.getElementById('toggleTabs').onclick = toggle('tab');
+    document.getElementById('toggleFretboard').onclick = toggle('fretboard');
     updateScoreControls();
 }
 
