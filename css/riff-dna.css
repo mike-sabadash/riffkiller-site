@@ -465,6 +465,7 @@ html[data-theme='light'] .dna-stage.done::before, html[data-theme='light'] .dna-
     place-items: center;
     color: var(--score-muted);
 }
+.practice-fretboard-number[data-inlay="false"] { opacity: .48; }
 .practice-fretboard-number[data-inlay="true"] { color: #f4f4f6; }
 .practice-fretboard-cell { position: relative; display: grid; place-items: center; min-width: 0; }
 .practice-fretboard-position {
